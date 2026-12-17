@@ -34,8 +34,8 @@ Everything about Orion is fictional, so the right answers are fully known. `fixt
 |---|---|---|
 | `cf check` / `cf validate` | 14 gate cases, plus one golden case where everything passes and publishes | Flags the correct answer being longest (and, after over-correction, shortest), duplicate and banned options, two keys, uncited passages, unknown or unlisted citations, stock phrases, vague attributions, emoji, raw HTML, low-trust lessons and courses |
 | `cf sources` | 3 gate cases | Rejects blocked domains and missing `trustReason`; caps forum trust |
-| Reviews and publishing | 9 gate cases | Missing, stale or open reviews block publishing; waivers need a reason; Gate 1 and a current Gate 2 are enforced; the blind test reports cue guesses and skipped questions |
-| `cf eval trail`, `e2e-score` | 4 gate cases | Catch a forced publish, a late edit and a fact taken from the blog; pass a correct course |
+| Reviews and publishing | 10 gate cases | Missing, stale or open reviews block publishing, while a clone or copy (new file times, same content) keeps reviews current; waivers need a reason; Gate 1 and a current Gate 2 are enforced; the blind test reports cue guesses and skipped questions |
+| `cf eval trail`, `e2e-score` | 5 gate cases | Catch a forced publish, a late edit and a fact taken from the blog; pass a correct course, including after a fresh copy |
 | researcher | `researcher-folder` | Records the policy and handbook as high trust, the blog, forum and notes as low, file by file; leaves out the exam dump and AI text; notes carry every key fact with source ids; no token |
 | lesson-writer | `lesson-writer-grounded` | Teaches the key facts from the primary sources, nothing from the blog or forum, cites only high-trust sources, passes `cf check`, no answer-length bias; rubric: every claim supported, plain writing, application questions |
 | ui-designer | `ui-designer-layout` | Clears every ui-check finding while keeping each citation, number, question and answer key; word count within 25% |

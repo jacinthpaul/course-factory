@@ -1,6 +1,7 @@
 # Course Factory working folders (created in the project where you run the plugin)
 courses/
 evals-runs/
+scratch/
 
 # OS and editor files
 .DS_Store

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   readJson, writeJson, writeText, today, nowIso, addMonths, daysBetween, reviewMonths,
-  slugify, copyDir, semverBump, parseArgs, fail,
+  slugify, copyDir, semverBump, parseArgs, fail, sha256,
 } from './lib/util.mjs';
 import { TIERS, validateBrief } from './lib/rules.mjs';
 import { validateCourse } from './lib/validate.mjs';
@@ -401,26 +401,38 @@ function cmdQuizScore(pos) {
 }
 
 // ---------- review-status / waive (publish gate on review findings) ----------
+// A review is current when it was written after the content it covers. That is decided by content hash once known
+// (verify/review-ledger.json), so a git clone or a copy, which resets file times, does not make reviews look stale.
 function reviewState(dir, bp) {
   const vdir = path.join(dir, 'verify');
   const state = readJson(path.join(dir, 'state.json'), { history: [] });
   const waived = new Set((state.history || []).filter((h) => h.event === 'waive').map((h) => String(h.note || '').split(' | ')[0].trim()));
   const targets = [...(bp.modules || []).map((m) => m.id), ...(fs.existsSync(path.join(dir, 'extras.json')) ? ['extras'] : [])];
+  const ledgerPath = path.join(vdir, 'review-ledger.json');
+  const ledger = readJson(ledgerPath, {});
+  let ledgerChanged = false;
   const rows = [];
   for (const t of targets) {
     const content = t === 'extras' ? path.join(dir, 'extras.json') : path.join(dir, 'modules', `${t}.json`);
     if (!fs.existsSync(content)) continue;
     const cTime = fs.statSync(content).mtimeMs;
+    const cHash = sha256(fs.readFileSync(content));
     for (const [kind, file] of [['verifier', path.join(vdir, `${t}.json`)], ['quiz-auditor', path.join(vdir, `quiz-${t}.json`)]]) {
       if (kind === 'quiz-auditor' && t !== 'extras' && !(readJson(content, {}).lessons || []).some((l) => (l.quiz || []).length)) continue;
       if (!fs.existsSync(file)) { rows.push({ target: t, kind, status: 'missing', open: [] }); continue; }
       const rep = readJson(file, { findings: [] });
-      const stale = fs.statSync(file).mtimeMs < cTime;
+      const rHash = sha256(fs.readFileSync(file));
+      const key = `${t}:${kind}`;
+      const rec = ledger[key];
+      // Same review as recorded: stale only if the content changed since. A new review: it must be newer than the content.
+      const stale = rec && rec.review === rHash ? rec.content !== cHash : fs.statSync(file).mtimeMs < cTime;
+      if (!stale && (!rec || rec.review !== rHash || rec.content !== cHash)) { ledger[key] = { content: cHash, review: rHash }; ledgerChanged = true; }
       const open = (rep.findings || []).filter((f) => f.severity === 'error' && !waived.has(`${t}:${f.where}`) && !waived.has(f.where));
       const warn = (rep.findings || []).filter((f) => f.severity === 'warn').length;
       rows.push({ target: t, kind, status: stale ? 'stale' : open.length ? 'open-errors' : 'ok', open, warn });
     }
   }
+  if (ledgerChanged && fs.existsSync(vdir)) writeJson(ledgerPath, ledger);
   return { rows, waived: [...waived] };
 }
 function cmdReviewStatus(pos) {
@@ -647,6 +659,7 @@ function cmdStatus(pos) {
   for (const d of fs.readdirSync(root, { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
     const dir = path.join(root, d.name);
+    if (!fs.existsSync(path.join(dir, 'state.json'))) continue; // not a course workspace
     const c = readJson(path.join(dir, 'course.json'), null);
     const st = readJson(path.join(dir, 'state.json'), {});
     const b = readJson(path.join(dir, 'brief.json'), {});

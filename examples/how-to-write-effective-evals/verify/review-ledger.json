@@ -1,0 +1,26 @@
+{
+  "M1:verifier": {
+    "content": "6e9fa719b113f76926490ac5b3be84b1c563945f4c4af90e3733b5927f074adc",
+    "review": "8766a5e19b6b93f8ff90c3d51c44414aad5989a50608b80c4b72398d64926f28"
+  },
+  "M1:quiz-auditor": {
+    "content": "6e9fa719b113f76926490ac5b3be84b1c563945f4c4af90e3733b5927f074adc",
+    "review": "5ff2209b8b2139e29bb2c1df50ae8003eb323cb6185604ccffbfbe8370c635c1"
+  },
+  "M2:verifier": {
+    "content": "5b8e40c27854f4f8747156dead96ce4a2a80dd992708495db28577abc1dc7fd8",
+    "review": "d261590bd3308d92f7b5efaf4e3f8a6899f69aa0d87d30fb8af74d324bf648a7"
+  },
+  "M2:quiz-auditor": {
+    "content": "5b8e40c27854f4f8747156dead96ce4a2a80dd992708495db28577abc1dc7fd8",
+    "review": "d8ac0f2788a9c45f5b58fda906678bd59150b17dcf7ace8d2c9a22cf7febd4c0"
+  },
+  "extras:verifier": {
+    "content": "601adffa328ef3d8dfb8e7cd0d3204dad3d15d98907cfe109b9bc5e9201d1205",
+    "review": "177bc6add84cd797e58c5fafd5a49b26949b6abc3a6b1089335c1d236e9515f2"
+  },
+  "extras:quiz-auditor": {
+    "content": "601adffa328ef3d8dfb8e7cd0d3204dad3d15d98907cfe109b9bc5e9201d1205",
+    "review": "417d31404604aeb0181feef1f4f4d5a42801e5fe8b3cccb92edf7ea7621996b1"
+  }
+}

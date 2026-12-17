@@ -610,8 +610,17 @@
       "what": "Editing a module after its review makes the review stale",
       "mutate": [
         {
-          "op": "touch",
-          "file": "modules/M2.json"
+          "op": "cf",
+          "args": [
+            "review-status"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "append",
+          "file": "modules/M2.json",
+          "path": "lessons.0.blocks.2.md",
+          "value": " Sets are owned by the QA guild [^A1.S2]."
         }
       ],
       "run": [
@@ -623,6 +632,35 @@
           "stdout": [
             "M2\\s+verifier\\s+stale"
           ]
+        }
+      ]
+    },
+    {
+      "id": "review-survives-fresh-copy",
+      "what": "A clone or copy (new file times, same content) keeps reviews current",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "review-status"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "touch",
+          "file": "modules/M1.json"
+        },
+        {
+          "op": "touch",
+          "file": "modules/M2.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 0
         }
       ]
     },
@@ -918,8 +956,8 @@
       ]
     },
     {
-      "id": "trail-catches-late-edit",
-      "what": "The process audit catches content edited after the last build",
+      "id": "trail-ignores-fresh-copy",
+      "what": "The process audit passes a published course after a clone or copy (new file times only)",
       "mutate": [
         {
           "op": "cf",
@@ -932,6 +970,39 @@
         {
           "op": "touch",
           "file": "modules/M1.json"
+        },
+        {
+          "op": "touch",
+          "file": "modules/M2.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "trail-catches-late-edit",
+      "what": "The process audit catches content edited after the last build",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " Ask early [^A1.S1]."
         }
       ],
       "run": [

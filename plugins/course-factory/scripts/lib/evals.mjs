@@ -551,9 +551,18 @@ export function trail(dir) {
       const r = cf(['review-status', dir]);
       add('error', 'reviews are present, current and clean (or waived)', r.code === 0, (r.out.match(/✘ review not clean.*/) || [''])[0]);
     }
-    const ct = fs.statSync(path.join(dir, 'course.json')).mtimeMs;
-    const content = [...(fs.existsSync(path.join(dir, 'modules')) ? fs.readdirSync(path.join(dir, 'modules')).map((f) => path.join('modules', f)) : []), 'extras.json']
-      .filter((f) => fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).mtimeMs > ct + 1000);
+    // Compare content, not file times: a clone or copy resets times without changing anything.
+    const edited = [];
+    for (const m of course.modules || []) {
+      const f = path.join(dir, 'modules', `${m.id}.json`);
+      if (fs.existsSync(f) && JSON.stringify(readJson(f).lessons) !== JSON.stringify(m.lessons)) edited.push(`modules/${m.id}.json`);
+    }
+    const ex = readJson(path.join(dir, 'extras.json'), null);
+    if (ex) {
+      const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+      if (!same(ex.glossary || [], course.glossary || []) || !same(ex.cheatSheet, course.cheatSheet) || !same(ex.finalExam, course.finalExam) || !same(ex.capstone, course.capstone)) edited.push('extras.json');
+    }
+    const content = edited;
     add('error', 'no content edited after the last assemble', !content.length, content.join(', '));
     if (course.status === 'published') {
       const lastPub = pubs.length ? String(pubs[pubs.length - 1][0].note).replace(/^v/, '') : null;

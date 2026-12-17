@@ -10,9 +10,9 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
   - Sources: exam-dump and AI-chat sites are rejected, forums and social sites are capped at low trust and blogs at medium, and every source needs a one-line `trustReason`.
 - **Citations on the site:** numbered superscripts in lessons that open the lesson's Sources tab.
 - **Independent reviews:** the `verifier` checks claim by claim against each cited source, plus source quality and writing quality. A new `quiz-auditor` answers every question blind (stems and options only) to catch answers guessable from wording, then checks the key, ambiguity and whether the lesson teaches it.
-- **Publish gate on reviews:** `cf review-status` shows each module's reviews. `cf publish` refuses while any review is missing, older than the content or has open errors. Only the person can accept a finding, with `cf waive` and a reason.
+- **Publish gate on reviews:** `cf review-status` shows each module's reviews. `cf publish` refuses while any review is missing, out of date (the content changed after it) or has open errors. Only the person can accept a finding, with `cf waive` and a reason.
 - **Evals for the factory itself** (`/course-factory:run-evals`, details in `evals/README.md`):
-  - 31 deterministic gate cases: a clean course passes, and each planted defect trips its check.
+  - 33 deterministic gate cases: a clean course passes, and each planted defect trips its check.
   - 7 agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
