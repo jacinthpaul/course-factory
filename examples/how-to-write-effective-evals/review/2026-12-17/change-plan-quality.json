@@ -1,0 +1,35 @@
+{
+  "fromVersion": "1.1.0",
+  "toVersion": "1.2.0",
+  "summary": "Quality pass: every claim now cites its source, and answer options no longer give the answer away by length.",
+  "items": [
+    {
+      "action": "update",
+      "target": "M1L1",
+      "why": "Added citations to every passage; rebalanced answer options"
+    },
+    {
+      "action": "update",
+      "target": "M1L2",
+      "why": "Added citations; table now introduced by its source; rebalanced options"
+    },
+    {
+      "action": "update",
+      "target": "M2L1",
+      "why": "Removed a mitigation the paper does not propose; added citations; rebalanced options"
+    },
+    {
+      "action": "update",
+      "target": "M2L2",
+      "why": "Removed advice no source supports; added citations; rebalanced options"
+    },
+    {
+      "action": "update",
+      "target": "FX1",
+      "title": "Final exam",
+      "why": "Rebalanced option lengths across all six questions"
+    }
+  ],
+  "depthChange": null,
+  "approved": true
+}

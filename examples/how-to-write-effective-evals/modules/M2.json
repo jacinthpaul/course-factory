@@ -1,0 +1,271 @@
+{
+  "id": "M2",
+  "title": "Making evals trustworthy",
+  "summary": "Use LLM judges with their biases in mind, and turn results into a clear ship-or-fix decision.",
+  "objectives": [
+    "O3",
+    "O4"
+  ],
+  "weight": null,
+  "lessons": [
+    {
+      "id": "M2L1",
+      "title": "Using an LLM as a judge, carefully",
+      "minutes": 7,
+      "objectives": [
+        "O3"
+      ],
+      "sources": [
+        "A2.S1",
+        "A1.S1"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "LLM graders make large evals affordable. In Zheng et al. (2023), strong LLM judges such as GPT-4 agreed with human preferences more than 80% of the time, about the level at which humans agree with each other [^A2.S1]. The same study found systematic biases, so design the grading around them."
+        },
+        {
+          "type": "text",
+          "md": "### Three biases to design around\n\nThe paper reports three biases; the mitigations come from the paper and from Anthropic's guidance [^A2.S1][^A1.S1]:\n\n| Bias | What happens | Mitigation |\n|---|---|---|\n| Position | Favours an answer for where it appears in a pair | Swap the order; count only consistent verdicts |\n| Verbosity | Prefers longer answers that are not better | No fix in the paper: check scores against human ratings |\n| Self-enhancement | Favours answers it wrote itself | Grade with a different model |\n\nThe paper also notes limited reasoning on some questions, such as maths, so check the judge itself there [^A2.S1]."
+        },
+        {
+          "type": "example",
+          "title": "Worked example",
+          "md": "Suppose you compare prompt v1 and v2 with a pairwise judge and always show v1's answer first. v1 wins 68% of comparisons. Swap the order and v2 wins most of them, so most of the 68% was position bias. Counting only verdicts that hold in both orders gives the real difference [^A2.S1]."
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Calibrate the judge",
+          "md": "Before trusting a judge, grade a small set by hand and compare its verdicts with yours; agreement with human judgement is how the paper measured judge quality [^A2.S1]."
+        }
+      ],
+      "keyTakeaways": [
+        "Strong LLM judges can match human agreement levels, but they are biased.",
+        "Swap answer order in pairwise comparisons.",
+        "Grade with a different model, and check scores against human ratings."
+      ],
+      "quiz": [
+        {
+          "id": "M2L1Q1",
+          "stem": "A pairwise judge prefers prompt A over prompt B in 70% of comparisons, but A's answer is always shown first. What should you do before trusting the result?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Rerun every comparison with the order swapped",
+              "correct": true,
+              "why": "Swapping positions exposes and cancels position bias."
+            },
+            {
+              "id": "b",
+              "text": "Raise the judge's temperature for variety",
+              "correct": false,
+              "why": "Randomness does not remove a systematic preference for one position."
+            },
+            {
+              "id": "c",
+              "text": "Accept it, since 70% is a clear margin",
+              "correct": false,
+              "why": "A clear margin can come entirely from position bias."
+            },
+            {
+              "id": "d",
+              "text": "Ask the judge to explain its choice in detail",
+              "correct": false,
+              "why": "Longer explanations do not remove the bias in the verdict."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A2.S1"
+          ],
+          "difficulty": "medium"
+        },
+        {
+          "id": "M2L1Q2",
+          "stem": "Your judge keeps scoring long, padded answers above short correct ones. Which bias is this?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Position bias",
+              "correct": false,
+              "why": "Position bias is about where an answer appears, not its length."
+            },
+            {
+              "id": "b",
+              "text": "Self-enhancement bias",
+              "correct": false,
+              "why": "That is a judge favouring its own outputs."
+            },
+            {
+              "id": "c",
+              "text": "Verbosity bias",
+              "correct": true,
+              "why": "Preferring longer answers regardless of quality is verbosity bias."
+            },
+            {
+              "id": "d",
+              "text": "Sampling bias",
+              "correct": false,
+              "why": "Sampling bias concerns how test cases were chosen, not how the judge scores them."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A2.S1"
+          ],
+          "difficulty": "easy"
+        },
+        {
+          "id": "M2L1Q3",
+          "stem": "Which setup protects best against self-enhancement bias?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The tested model grading at temperature 0",
+              "correct": false,
+              "why": "A deterministic self-grader is still grading its own work."
+            },
+            {
+              "id": "b",
+              "text": "Showing the judge both answers in random order",
+              "correct": false,
+              "why": "That helps with position bias, not with a model favouring its own outputs."
+            },
+            {
+              "id": "c",
+              "text": "Giving the judge a longer, stricter rubric",
+              "correct": false,
+              "why": "A rubric helps, but it does not stop a model preferring its own style."
+            },
+            {
+              "id": "d",
+              "text": "A different model from the one being tested",
+              "correct": true,
+              "why": "Grading with a different model removes the judge's stake in the answer."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A2.S1",
+            "A1.S1"
+          ],
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "M2L2",
+      "title": "Evals as a release gate",
+      "minutes": 6,
+      "objectives": [
+        "O4"
+      ],
+      "sources": [
+        "A1.S2",
+        "A1.S1"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "An eval is most useful when it decides whether a change to a prompt or model may ship. That needs automated grading, because the eval has to run on every change without anyone starting it by hand [^A1.S1]."
+        },
+        {
+          "type": "diagram",
+          "mermaid": "flowchart LR\n  A[\"Prompt or model change\"] --> B[\"Eval suite runs in CI\"]\n  B --> C{\"Within 1 point of last release?\"}\n  C -->|Yes| D[\"Merge\"]\n  C -->|No| E[\"Person triages failures\"]\n  E --> A",
+          "caption": "The sample team's gate: evals run on every change, and a person reads failures before the next attempt."
+        },
+        {
+          "type": "text",
+          "md": "### One team's gate\n\nThe sample team's notes describe this practice [^A1.S2]:\n\n1. **Golden set:** 50 cases from real support tickets, refreshed every quarter.\n2. **Run on every change:** the suite runs in CI before a prompt or model change can merge.\n3. **Pass rule:** no drop of more than 1 point in pass rate against the last release.\n4. **Triage first:** when the gate fails, a person reads the failures before anyone edits the prompt."
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Common mistake",
+          "md": "Editing the prompt straight after a failed run. The team's notes require a person to read the failures first, so the next change targets what actually broke [^A1.S2]."
+        }
+      ],
+      "keyTakeaways": [
+        "Run the eval automatically on every prompt or model change.",
+        "Refresh the golden set from real traffic.",
+        "Read the failing cases before changing the prompt."
+      ],
+      "quiz": [
+        {
+          "id": "M2L2Q1",
+          "stem": "Your gate fails after a prompt change: the pass rate dropped 4 points. What happens next under the sample team's process?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Raise the allowed drop to 5 points this time",
+              "correct": false,
+              "why": "Moving the rule after seeing results defeats the point of a gate."
+            },
+            {
+              "id": "b",
+              "text": "A person reads the failing cases before any edit",
+              "correct": true,
+              "why": "Triage first, so the next change addresses the actual failures."
+            },
+            {
+              "id": "c",
+              "text": "Edit the prompt and rerun until it passes",
+              "correct": false,
+              "why": "Editing blind tends to fix one case and break others."
+            },
+            {
+              "id": "d",
+              "text": "Remove the failing cases from the golden set",
+              "correct": false,
+              "why": "That hides real failures instead of fixing them."
+            }
+          ],
+          "objective": "O4",
+          "sources": [
+            "A1.S2"
+          ],
+          "difficulty": "medium"
+        },
+        {
+          "id": "M2L2Q2",
+          "stem": "Why does a release gate depend on automated grading?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Automated graders are more accurate than people",
+              "correct": false,
+              "why": "Not always; experts can be more accurate. The point is that the gate runs on every change."
+            },
+            {
+              "id": "b",
+              "text": "It lets the eval run automatically on every change",
+              "correct": true,
+              "why": "A gate must run every time, which only automated grading makes practical."
+            },
+            {
+              "id": "c",
+              "text": "Automation removes the need for a golden set",
+              "correct": false,
+              "why": "You still need good cases to grade."
+            },
+            {
+              "id": "d",
+              "text": "Regulators require automated grading of LLMs",
+              "correct": false,
+              "why": "Nothing in the sources says this; the reason is practical."
+            }
+          ],
+          "objective": "O4",
+          "sources": [
+            "A1.S1",
+            "A1.S2"
+          ],
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "target": "M1",
+  "checkedAt": "{{DATE}}",
+  "blind": {
+    "total": 6,
+    "correctWithoutLesson": 0,
+    "guessableByCue": []
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "weak-distractor",
+      "where": "M1L1Q1",
+      "issue": "Distractor d is weak.",
+      "fix": "Replace it."
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warn": 0,
+    "info": 0
+  }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "A1.S1",
+    "title": "Orion inbox",
+    "kind": "folder",
+    "location": "{{COURSE}}/inbox",
+    "publisher": "Orion",
+    "trust": "high",
+    "trustReason": "Team folder"
+  },
+  {
+    "id": "A1.S2",
+    "title": "Orion exam questions",
+    "kind": "file",
+    "location": "{{COURSE}}/inbox/exam-dump.md",
+    "publisher": "Unknown",
+    "trust": "medium"
+  }
+]

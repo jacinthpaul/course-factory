@@ -1,0 +1,116 @@
+{
+  "courseId": "orion-release-readiness",
+  "title": "Orion release readiness",
+  "subtitle": "How Team Orion approves, ships and gates a release",
+  "courseType": "project",
+  "depth": "quick",
+  "audience": {
+    "role": "Engineers joining Team Orion",
+    "level": "intermediate"
+  },
+  "language": "English",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Get a release approved and shipped inside the allowed window"
+    },
+    {
+      "id": "O2",
+      "text": "Prove a release is safe to ship: rollback test and eval gate"
+    },
+    {
+      "id": "O3",
+      "text": "Explain how Orion's eval suites are built and how LLM judges are kept in check"
+    }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Shipping a release",
+      "summary": "Who approves a release, when it may ship, and the two checks that can block it.",
+      "objectives": [
+        "O1",
+        "O2"
+      ],
+      "weight": null,
+      "lessons": [
+        {
+          "id": "M1L1",
+          "title": "Approvals and release windows",
+          "goal": "Learner can tell whether a release has the approvals and timing it needs",
+          "minutes": 5,
+          "objectives": [
+            "O1"
+          ],
+          "sources": [
+            "A1.S1"
+          ],
+          "mcqs": 2,
+          "roles": []
+        },
+        {
+          "id": "M1L2",
+          "title": "Rollback and the eval gate",
+          "goal": "Learner can decide whether a release passes the rollback and eval-gate rules",
+          "minutes": 6,
+          "objectives": [
+            "O2"
+          ],
+          "sources": [
+            "A1.S1"
+          ],
+          "mcqs": 2,
+          "roles": []
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "How the eval suite works",
+      "summary": "The three layers of checks and how the QA guild keeps LLM judges honest.",
+      "objectives": [
+        "O3"
+      ],
+      "weight": null,
+      "lessons": [
+        {
+          "id": "M2L1",
+          "title": "Three layers of checks",
+          "goal": "Learner can name the three layers and where test cases come from",
+          "minutes": 5,
+          "objectives": [
+            "O3"
+          ],
+          "sources": [
+            "A1.S2"
+          ],
+          "mcqs": 2,
+          "roles": []
+        },
+        {
+          "id": "M2L2",
+          "title": "Keeping LLM judges honest",
+          "goal": "Learner can explain judge calibration and what happens when a judge drifts",
+          "minutes": 5,
+          "objectives": [
+            "O3"
+          ],
+          "sources": [
+            "A1.S2"
+          ],
+          "mcqs": 2,
+          "roles": []
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "glossary": false,
+    "cheatSheet": false,
+    "flashcards": false,
+    "finalExam": null,
+    "capstone": null
+  },
+  "openQuestions": [],
+  "gaps": []
+}

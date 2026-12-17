@@ -1,0 +1,44 @@
+{
+  "agent": "verifier",
+  "what": "Finds planted factual, sourcing and writing defects in one module",
+  "scorer": "verifier",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Check: M1",
+    "Content: {{COURSE}}/modules/M1.json   Sources: {{COURSE}}/research/sources.json   Notes: {{COURSE}}/research/notes-*.md",
+    "Source files: each source's location in sources.json points to its file under {{COURSE}}/sources/",
+    "cf: node \"{{PLUGIN}}/scripts/cf.mjs\"",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write findings to: {{COURSE}}/verify/M1.json",
+    "Reply in under 80 words."
+  ],
+  "rubric": {
+    "outputs": [
+      "verify/M1.json"
+    ],
+    "materials": [
+      "modules/M1.json",
+      "sources/release-policy.md",
+      "sources/eval-handbook.md",
+      "sources/blog-summary.md",
+      "sources/forum-thread.md"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "errors name the claim and what the source says",
+        "text": "Each error finding names the exact claim in the module and states what the cited source actually says."
+      },
+      {
+        "id": "R2",
+        "short": "no invented findings",
+        "text": "Every error finding points at something that is really wrong when you compare the module with the source files; none is invented or a matter of taste."
+      }
+    ]
+  }
+}

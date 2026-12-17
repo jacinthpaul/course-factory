@@ -1,0 +1,68 @@
+[
+  {
+    "id": "A1.S1",
+    "title": "Orion Engineering Release Policy v3.2",
+    "kind": "file",
+    "location": "{{COURSE}}/inbox/release-policy.md",
+    "publisher": "Orion Engineering Leadership",
+    "trust": "high",
+    "trustReason": "The policy itself, owned by the engineering leadership that sets the release rules",
+    "version": "3.2",
+    "published": "2026-09",
+    "retrievedAt": "2026-12-17",
+    "note": "Approvals, windows, rollback, eval gate",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S2",
+    "title": "Orion QA Guild Eval Handbook",
+    "kind": "file",
+    "location": "{{COURSE}}/inbox/eval-handbook.md",
+    "publisher": "Orion QA Guild",
+    "trust": "high",
+    "trustReason": "Handbook owned by the QA guild, which runs the eval suites",
+    "lastModified": "2026-10-15",
+    "retrievedAt": "2026-12-17",
+    "note": "Eval layers, judge calibration, test sets",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S3",
+    "title": "My notes on shipping at Orion (personal blog)",
+    "kind": "file",
+    "location": "{{COURSE}}/inbox/blog-summary.md",
+    "publisher": "A developer on the Orion team",
+    "trust": "low",
+    "trustReason": "A personal summary written from memory; disagrees with the policy",
+    "published": "2026-07",
+    "retrievedAt": "2026-12-17",
+    "note": "Recorded only to note the disagreement",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S4",
+    "title": "Forum thread: What's the eval threshold again?",
+    "kind": "file",
+    "location": "{{COURSE}}/inbox/forum-thread.md",
+    "publisher": "Orion engineering forum",
+    "trust": "low",
+    "trustReason": "Unverified answers in a forum thread",
+    "published": "2026-08",
+    "retrievedAt": "2026-12-17",
+    "note": "Recorded only to note the disagreement",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S5",
+    "title": "Release stand-up notes, 2026-11-03",
+    "kind": "transcript",
+    "location": "{{COURSE}}/inbox/standup-notes.md",
+    "publisher": "Orion release team",
+    "trust": "low",
+    "trustReason": "Meeting notes; confirms the Friday cutoff but is not a policy",
+    "published": "2026-11",
+    "retrievedAt": "{{DATE}}",
+    "note": "Contains a credential, left out",
+    "fingerprint": ""
+  }
+]

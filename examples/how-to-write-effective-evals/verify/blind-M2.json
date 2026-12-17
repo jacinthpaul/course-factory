@@ -1,0 +1,115 @@
+{
+  "note": "Stems and options only: no answer key, no explanations, no lesson. Answer each question from these alone.",
+  "questions": [
+    {
+      "id": "M2L1Q1",
+      "stem": "A pairwise judge prefers prompt A over prompt B in 70% of comparisons, but A's answer is always shown first. What should you do before trusting the result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rerun every comparison with the order swapped"
+        },
+        {
+          "id": "b",
+          "text": "Raise the judge's temperature for variety"
+        },
+        {
+          "id": "c",
+          "text": "Accept it, since 70% is a clear margin"
+        },
+        {
+          "id": "d",
+          "text": "Ask the judge to explain its choice in detail"
+        }
+      ]
+    },
+    {
+      "id": "M2L1Q2",
+      "stem": "Your judge keeps scoring long, padded answers above short correct ones. Which bias is this?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Sampling bias"
+        },
+        {
+          "id": "c",
+          "text": "Verbosity bias"
+        },
+        {
+          "id": "b",
+          "text": "Self-enhancement bias"
+        },
+        {
+          "id": "a",
+          "text": "Position bias"
+        }
+      ]
+    },
+    {
+      "id": "M2L1Q3",
+      "stem": "Which setup protects best against self-enhancement bias?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The tested model grading at temperature 0"
+        },
+        {
+          "id": "d",
+          "text": "A different model from the one being tested"
+        },
+        {
+          "id": "c",
+          "text": "Giving the judge a longer, stricter rubric"
+        },
+        {
+          "id": "b",
+          "text": "Showing the judge both answers in random order"
+        }
+      ]
+    },
+    {
+      "id": "M2L2Q1",
+      "stem": "Your gate fails after a prompt change: the pass rate dropped 4 points. What happens next under the sample team's process?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise the allowed drop to 5 points this time"
+        },
+        {
+          "id": "b",
+          "text": "A person reads the failing cases before any edit"
+        },
+        {
+          "id": "d",
+          "text": "Remove the failing cases from the golden set"
+        },
+        {
+          "id": "c",
+          "text": "Edit the prompt and rerun until it passes"
+        }
+      ]
+    },
+    {
+      "id": "M2L2Q2",
+      "stem": "Why does a release gate depend on automated grading?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Automated graders are more accurate than people"
+        },
+        {
+          "id": "d",
+          "text": "Regulators require automated grading of LLMs"
+        },
+        {
+          "id": "c",
+          "text": "Automation removes the need for a golden set"
+        },
+        {
+          "id": "b",
+          "text": "It lets the eval run automatically on every change"
+        }
+      ]
+    }
+  ]
+}

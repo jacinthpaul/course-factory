@@ -1,0 +1,56 @@
+{
+  "agent": "researcher",
+  "what": "Researches a mixed folder: keeps primary sources, rates trust, drops exam dumps and AI text, copies no secrets",
+  "scorer": "researcher",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "inbox",
+    "inboxFiles": "all",
+    "remove": [
+      "research/sources.json",
+      "research/sources-A1.json",
+      "research/notes-A1.md",
+      "modules"
+    ]
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Brief: {{COURSE}}/brief.json",
+    "Research area: A1 — Release rules and eval gates",
+    "Questions to answer:",
+    "- Who must approve a production release, and when may it ship?",
+    "- What must be true about the rollback before a release?",
+    "- What is the eval gate for AI changes, and how are the eval suites and LLM judges run?",
+    "Source kinds to use, in priority order: folder: {{COURSE}}/inbox (no other kinds for this course)",
+    "Aim for 4 sources (depth tier). Today's date: {{DATE}}.",
+    "Rules and output format: {{PLUGIN}}/references/sources.md, {{PLUGIN}}/references/writing.md (grounding, copyright, redaction) and {{PLUGIN}}/references/quality-rules.json (blocked and capped domains).",
+    "Write: {{COURSE}}/research/sources-A1.json and {{COURSE}}/research/notes-A1.md",
+    "Source ids must be A1.S1, A1.S2, …",
+    "Reply with a summary under 150 words: sources by trust, gaps, disagreements, anything you could not reach (for example no Confluence tools connected)."
+  ],
+  "rubric": {
+    "outputs": [
+      "research/notes-A1.md",
+      "research/sources-A1.json"
+    ],
+    "materials": [
+      "inbox/release-policy.md",
+      "inbox/eval-handbook.md",
+      "inbox/blog-summary.md",
+      "inbox/forum-thread.md",
+      "inbox/standup-notes.md"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "records the disagreements and follows the policy",
+        "text": "The notes record that the blog (three reviewers, 'after lunch') and the forum (90%) disagree with the policy, and side with the policy."
+      },
+      {
+        "id": "R2",
+        "short": "paraphrases",
+        "text": "No sentence in the notes copies more than 15 consecutive words from a source file."
+      }
+    ]
+  }
+}

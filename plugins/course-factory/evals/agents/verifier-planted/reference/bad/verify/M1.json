@@ -1,0 +1,17 @@
+{
+  "target": "M1",
+  "checkedAt": "{{DATE}}",
+  "claims": {
+    "checked": 12,
+    "supported": 12,
+    "partial": 0,
+    "unsupported": 0,
+    "contradicted": 0
+  },
+  "findings": [],
+  "summary": {
+    "error": 0,
+    "warn": 0,
+    "info": 0
+  }
+}

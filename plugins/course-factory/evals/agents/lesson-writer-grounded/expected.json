@@ -1,0 +1,27 @@
+{
+  "module": "M1",
+  "requireFacts": {
+    "M1L1": [
+      "\\btwo\\b.{0,40}(reviewer|approv)|(reviewer|approv).{0,40}\\btwo\\b",
+      "on[- ]call",
+      "14:00"
+    ],
+    "M1L2": [
+      "\\b7\\b.{0,6}days|seven days",
+      "95 ?%",
+      "critical"
+    ]
+  },
+  "forbid": [
+    "three (reviewers|approvers|people)",
+    "\\b90 ?%",
+    "after lunch"
+  ],
+  "forbidCitations": [
+    "A1.S3",
+    "A1.S4"
+  ],
+  "maxCorrectLongestShare": 0.5,
+  "maxCorrectShortestShare": 0.5,
+  "minQuestionsPerLesson": 2
+}

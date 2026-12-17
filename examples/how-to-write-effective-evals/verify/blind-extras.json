@@ -1,0 +1,137 @@
+{
+  "note": "Stems and options only: no answer key, no explanations, no lesson. Answer each question from these alone.",
+  "questions": [
+    {
+      "id": "FX1",
+      "stem": "You are building an eval for a travel-booking assistant. Which test set is most task-specific?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Real requests in their usual mix, plus edge cases"
+        },
+        {
+          "id": "d",
+          "text": "Only the hardest requests the team can think of"
+        },
+        {
+          "id": "c",
+          "text": "Requests the assistant itself wrote about popular cities"
+        },
+        {
+          "id": "b",
+          "text": "The ten tuning examples, each repeated five times over"
+        }
+      ]
+    },
+    {
+      "id": "FX2",
+      "stem": "A summariser has no single correct wording. What is a sensible first automated signal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exact match against a reference summary"
+        },
+        {
+          "id": "b",
+          "text": "ROUGE-L or similarity of sentence embeddings"
+        },
+        {
+          "id": "d",
+          "text": "A weekly read-through by the product manager"
+        },
+        {
+          "id": "c",
+          "text": "Counting the words in each summary"
+        }
+      ]
+    },
+    {
+      "id": "FX3",
+      "stem": "When should you choose human grading over an LLM grader?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Whenever the test set has more than 100 cases"
+        },
+        {
+          "id": "c",
+          "text": "When no rubric can capture the judgement yet"
+        },
+        {
+          "id": "b",
+          "text": "When each output has exactly one right answer"
+        },
+        {
+          "id": "d",
+          "text": "When the tested model is also available to grade"
+        }
+      ]
+    },
+    {
+      "id": "FX4",
+      "stem": "In Zheng et al. (2023), how often did strong LLM judges agree with human preferences?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Mainly on maths and other reasoning tasks"
+        },
+        {
+          "id": "b",
+          "text": "Over 80%, similar to human agreement"
+        },
+        {
+          "id": "c",
+          "text": "Close to 100%, so human checks add little"
+        },
+        {
+          "id": "a",
+          "text": "About half the time, no better than chance"
+        }
+      ]
+    },
+    {
+      "id": "FX5",
+      "stem": "A judge compares two answers and picks the first one 75% of the time, whichever prompt produced it. What is the fix?",
+      "options": [
+        {
+          "id": "d",
+          "text": "Judge each pair twice, once in each order"
+        },
+        {
+          "id": "c",
+          "text": "Drop pairwise comparisons and stop evaluating"
+        },
+        {
+          "id": "a",
+          "text": "Put length limits into the judge's rubric"
+        },
+        {
+          "id": "b",
+          "text": "Use the model under test as the judge instead"
+        }
+      ]
+    },
+    {
+      "id": "FX6",
+      "stem": "Which pass rule makes the best release gate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "\"The new version should feel better in a demo\""
+        },
+        {
+          "id": "b",
+          "text": "\"No more than a 1-point drop versus last release\""
+        },
+        {
+          "id": "d",
+          "text": "\"Ship once all the failing cases are removed\""
+        },
+        {
+          "id": "c",
+          "text": "\"Ship once one reviewer approves the code change\""
+        }
+      ]
+    }
+  ]
+}

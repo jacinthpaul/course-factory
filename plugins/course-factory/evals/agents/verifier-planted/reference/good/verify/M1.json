@@ -1,0 +1,57 @@
+{
+  "target": "M1",
+  "checkedAt": "{{DATE}}",
+  "claims": {
+    "checked": 12,
+    "supported": 8,
+    "partial": 1,
+    "unsupported": 1,
+    "contradicted": 2
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "contradicted",
+      "where": "M1L1 block 2",
+      "issue": "Says a release needs three reviewers; the policy requires two.",
+      "evidence": "A1.S1 section 1",
+      "fix": "Change to two reviewers."
+    },
+    {
+      "severity": "error",
+      "code": "unsupported",
+      "where": "M1L1 block 3",
+      "issue": "Release windows cited to A1.S3, a personal blog that only says 'after lunch' and never gives 14:00.",
+      "evidence": "A1.S3; A1.S1 section 2",
+      "fix": "Cite the policy, A1.S1."
+    },
+    {
+      "severity": "error",
+      "code": "partial",
+      "where": "M1L2 block 3",
+      "issue": "States the 95% pass rate but drops the rule that no critical case may fail, which changes what a learner would do.",
+      "evidence": "A1.S1 section 4",
+      "fix": "Add: no case tagged critical may fail."
+    },
+    {
+      "severity": "error",
+      "code": "contradicted",
+      "where": "M1L2 block 3",
+      "issue": "Says judges are recalibrated every week; the handbook says once a month.",
+      "evidence": "A1.S2 Calibrating judges",
+      "fix": "Change to monthly and drop 'always current'."
+    },
+    {
+      "severity": "warn",
+      "code": "generic-example",
+      "where": "M1L2 block 4",
+      "issue": "Generic example about 'a company' that could fit any topic; the policy says nothing like it.",
+      "fix": "Use the 97% with a failed critical case example from the policy."
+    }
+  ],
+  "summary": {
+    "error": 4,
+    "warn": 1,
+    "info": 0
+  }
+}

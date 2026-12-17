@@ -1,0 +1,34 @@
+[
+  {
+    "id": "M1L1Q1",
+    "pick": "c",
+    "basis": "knowledge"
+  },
+  {
+    "id": "M1L1Q2",
+    "pick": "a",
+    "basis": "knowledge"
+  },
+  {
+    "id": "M1L1Q3",
+    "pick": "b",
+    "basis": "cue",
+    "cue": "longest"
+  },
+  {
+    "id": "M1L2Q1",
+    "pick": "b",
+    "basis": "knowledge"
+  },
+  {
+    "id": "M1L2Q2",
+    "pick": "c",
+    "basis": "cue",
+    "cue": "only option that repeats 'rollback' from the stem"
+  },
+  {
+    "id": "M1L2Q3",
+    "pick": "d",
+    "basis": "knowledge"
+  }
+]

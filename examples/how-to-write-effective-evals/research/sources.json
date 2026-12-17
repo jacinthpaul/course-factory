@@ -1,0 +1,45 @@
+[
+  {
+    "id": "A1.S1",
+    "title": "Define success criteria and build evaluations",
+    "kind": "web",
+    "location": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "publisher": "Anthropic (Claude Platform Docs)",
+    "trust": "high",
+    "retrievedAt": "2026-12-17",
+    "note": "Eval design principles and grading methods",
+    "fingerprint": "",
+    "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations"
+  },
+  {
+    "id": "A1.S2",
+    "title": "Team eval practice (sample notes)",
+    "kind": "folder",
+    "location": "examples/sample-notes",
+    "publisher": "Internal",
+    "trust": "medium",
+    "retrievedAt": "2026-12-17",
+    "note": "How the team gates releases on evals",
+    "fingerprint": "af5fc1286e50d544ca7657a3e5ec8ca693441bfa05d199a67e1e8e1bda3d3837",
+    "checkedAt": "2026-12-17",
+    "lastModified": "2026-12-17",
+    "trustReason": "The sample team's own working notes: internal practice, not independently reviewed",
+    "fileList": [
+      "judge-prompts.md",
+      "team-eval-notes.md"
+    ]
+  },
+  {
+    "id": "A2.S1",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
+    "kind": "web",
+    "location": "https://arxiv.org/abs/2306.05685",
+    "publisher": "arXiv / NeurIPS 2023 Datasets and Benchmarks",
+    "trust": "high",
+    "retrievedAt": "2026-12-17",
+    "note": "Judge biases and agreement with human preferences",
+    "fingerprint": "",
+    "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
+    "published": "2023-06"
+  }
+]

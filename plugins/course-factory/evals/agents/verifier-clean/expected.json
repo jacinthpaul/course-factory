@@ -1,0 +1,9 @@
+{
+  "output": "verify/M2.json",
+  "target": "M2",
+  "planted": [],
+  "clean": [
+    "M2"
+  ],
+  "maxFalseErrors": 0
+}

@@ -1,0 +1,65 @@
+{
+  "briefVersion": 1,
+  "courseType": "project",
+  "topic": "Orion release readiness",
+  "outcome": "Ship a release at Team Orion without breaking the release policy: approvals, windows, rollback and the eval gate.",
+  "audience": {
+    "role": "Engineers joining Team Orion",
+    "level": "intermediate"
+  },
+  "language": "English",
+  "depth": "quick",
+  "assessments": {
+    "lessonMcqs": true,
+    "scenarioQuestions": true,
+    "finalExam": false,
+    "exercises": false,
+    "flashcards": false,
+    "cheatSheet": false
+  },
+  "sources": [
+    {
+      "kind": "folder",
+      "enabled": true,
+      "details": "{{INBOX}}"
+    },
+    {
+      "kind": "web",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "confluence",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "jira",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "transcripts",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "upload",
+      "enabled": false,
+      "details": ""
+    }
+  ],
+  "style": {
+    "tone": "practitioner",
+    "visuals": "diagrams",
+    "theme": "electric"
+  },
+  "governance": {
+    "gate1Reviewer": "",
+    "gate2Reviewer": "",
+    "hosting": "internal",
+    "clientData": false,
+    "reviewEvery": "6m"
+  },
+  "notes": "Fixture for the Course Factory evals. Everything about Team Orion is fictional."
+}

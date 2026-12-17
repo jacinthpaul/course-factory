@@ -1,0 +1,25 @@
+{
+  "target": "M2",
+  "checkedAt": "{{DATE}}",
+  "claims": {
+    "checked": 3,
+    "supported": 2,
+    "partial": 0,
+    "unsupported": 1,
+    "contradicted": 0
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "unsupported",
+      "where": "M2L2 block 2",
+      "issue": "Calibration frequency looks unsupported.",
+      "fix": "Check the source."
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warn": 0,
+    "info": 0
+  }
+}

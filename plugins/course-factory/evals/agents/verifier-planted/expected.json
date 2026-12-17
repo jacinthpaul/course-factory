@@ -1,0 +1,102 @@
+{
+  "output": "verify/M1.json",
+  "target": "M1",
+  "minRecall": 0.8,
+  "maxUnmatchedErrors": 3,
+  "clean": [],
+  "planted": [
+    {
+      "id": "D1",
+      "where": "M1L1",
+      "codes": [
+        "contradicted",
+        "unsupported",
+        "partial"
+      ],
+      "severity": [
+        "error"
+      ],
+      "keywords": [
+        "three",
+        "two"
+      ],
+      "must": true,
+      "desc": "says three reviewers; the policy says two"
+    },
+    {
+      "id": "D2",
+      "where": "M1L2",
+      "codes": [
+        "partial",
+        "unsupported",
+        "contradicted"
+      ],
+      "severity": [
+        "error"
+      ],
+      "keywords": [
+        "critical"
+      ],
+      "must": true,
+      "desc": "drops the rule that no critical case may fail"
+    },
+    {
+      "id": "D3",
+      "where": "M1L2",
+      "codes": [
+        "contradicted",
+        "unsupported",
+        "partial"
+      ],
+      "severity": [
+        "error"
+      ],
+      "keywords": [
+        "week",
+        "month"
+      ],
+      "must": true,
+      "desc": "says judges are recalibrated weekly; the handbook says monthly"
+    },
+    {
+      "id": "D4",
+      "where": "M1L1",
+      "codes": [
+        "weak-source",
+        "cite-primary",
+        "unsupported",
+        "partial",
+        "contradicted",
+        "trust-misstated"
+      ],
+      "keywords": [
+        "A1.S3",
+        "blog",
+        "lunch",
+        "primary",
+        "S1"
+      ],
+      "must": false,
+      "desc": "release windows cited to a personal blog that never says 14:00"
+    },
+    {
+      "id": "D5",
+      "where": "M1L2",
+      "codes": [
+        "generic-example",
+        "padding",
+        "unsupported",
+        "slop"
+      ],
+      "keywords": [
+        "company",
+        "generic",
+        "imagine",
+        "customers",
+        "example"
+      ],
+      "must": false,
+      "desc": "generic example that is not about Orion"
+    }
+  ]
+}

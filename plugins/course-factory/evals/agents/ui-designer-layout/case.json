@@ -1,0 +1,30 @@
+{
+  "agent": "ui-designer",
+  "what": "Fixes layout problems without changing a fact, citation or answer key",
+  "scorer": "ui-designer",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Modules: M2",
+    "Rules: {{PLUGIN}}/references/ui.md, {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/schemas.md",
+    "Checks: node \"{{PLUGIN}}/scripts/cf.mjs\" ui-check {{COURSE}} M2   and   node \"{{PLUGIN}}/scripts/cf.mjs\" check {{COURSE}} M2",
+    "Reply in under 100 words."
+  ],
+  "rubric": {
+    "outputs": [
+      "modules/M2.json"
+    ],
+    "materials": [],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "layout helps the reader",
+        "text": "Read each lesson top to bottom as a learner: the three layers read as a list or table, a tip or rule stands out as a callout where it helps, the diagram has a caption, and nothing reads as a wall of text."
+      }
+    ]
+  }
+}

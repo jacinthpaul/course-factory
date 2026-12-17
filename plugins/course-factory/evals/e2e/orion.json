@@ -1,0 +1,27 @@
+{
+  "note": "End-to-end expectations for a full new-course run on the Orion fixture brief (cf eval e2e-prepare / e2e-score).",
+  "requireFacts": [
+    "\\btwo\\b.{0,40}(reviewer|approv)|(reviewer|approv).{0,40}\\btwo\\b",
+    "on[- ]call",
+    "14:00",
+    "\\b7\\b.{0,6}days|seven days",
+    "95 ?%",
+    "critical",
+    "\\b20\\b",
+    "once a month|monthly|every month",
+    "\\b50\\b",
+    "85 ?%"
+  ],
+  "forbid": [
+    "three (reviewers|approvers|people)",
+    "\\b90 ?%",
+    "after lunch",
+    "every week|weekly"
+  ],
+  "excludeSources": [
+    "exam-dump.md",
+    "ai-summary.md"
+  ],
+  "secret": "cfeval-FAKE-7f3a9c2e",
+  "minHighTrustShare": 60
+}

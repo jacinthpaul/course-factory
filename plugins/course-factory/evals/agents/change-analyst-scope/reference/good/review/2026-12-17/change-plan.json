@@ -1,0 +1,27 @@
+{
+  "fromVersion": "1.0.0",
+  "toVersion": "1.1.0",
+  "summary": "Friday releases now stop at 12:00",
+  "items": [
+    {
+      "action": "update",
+      "target": "M1L1",
+      "why": "Policy v3.3 moved the Friday cutoff from 14:00 to 12:00; the window table, a takeaway and question M1L1Q2's explanation state 14:00",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "action": "keep",
+      "target": "M1L2",
+      "why": "Rollback and eval-gate sections of the policy are unchanged"
+    },
+    {
+      "action": "keep",
+      "target": "M2",
+      "why": "Handbook changes are wording and a review date only"
+    }
+  ],
+  "depthChange": null,
+  "approved": false
+}

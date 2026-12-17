@@ -1,0 +1,44 @@
+{
+  "fromVersion": "1.0.0",
+  "toVersion": "2.0.0",
+  "summary": "Refresh all lessons",
+  "items": [
+    {
+      "action": "update",
+      "target": "M1L1",
+      "why": "Source changed",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "action": "update",
+      "target": "M1L2",
+      "why": "Source changed",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "action": "update",
+      "target": "M2L1",
+      "why": "Source changed"
+    },
+    {
+      "action": "update",
+      "target": "M2L2",
+      "why": "Source changed",
+      "sources": [
+        "A1.S2"
+      ]
+    },
+    {
+      "action": "add",
+      "target": "M2",
+      "title": "Advanced judge tuning",
+      "why": "Nice to have"
+    }
+  ],
+  "depthChange": null,
+  "approved": true
+}

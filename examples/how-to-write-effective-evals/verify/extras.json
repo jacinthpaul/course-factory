@@ -1,0 +1,18 @@
+{
+  "target": "extras",
+  "checkedAt": "2026-12-17",
+  "reviewedBy": "Sample review written by the plugin maintainer during v0.3 testing, not by an agent run. Claims were checked against the cited sources (Anthropic eval docs, Zheng et al. 2023 abstract and paper, sample team notes).",
+  "claims": {
+    "checked": 0,
+    "supported": 0,
+    "partial": 0,
+    "unsupported": 0,
+    "contradicted": 0
+  },
+  "findings": [],
+  "summary": {
+    "error": 0,
+    "warn": 0,
+    "info": 0
+  }
+}

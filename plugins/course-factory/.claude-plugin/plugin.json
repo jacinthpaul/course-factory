@@ -1,0 +1,16 @@
+{
+  "name": "course-factory",
+  "description": "Course Factory: research a topic from the web, Confluence, folders and meeting transcripts, get your approval on a blueprint, then build a static course site with modules, lessons and MCQs. Review & update mode refreshes courses when sources change.",
+  "version": "0.3.0",
+  "author": {
+    "name": "Jacinth Paul"
+  },
+  "keywords": [
+    "course",
+    "training",
+    "onboarding",
+    "certification",
+    "e-learning",
+    "mcq"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "courseId": "how-to-write-effective-evals",
+  "title": "How to Write Effective Evals",
+  "subtitle": "A quick primer on testing LLM features before you ship them",
+  "courseType": "general",
+  "depth": "quick",
+  "audience": { "role": "Engineers", "level": "intermediate" },
+  "language": "English",
+  "objectives": [
+    { "id": "O1", "text": "Explain what a task-specific eval is and which cases a test set should include" },
+    { "id": "O2", "text": "Choose a grading method (code, LLM or human) that fits the output you are testing" },
+    { "id": "O3", "text": "Recognise common LLM-judge biases and apply basic mitigations" },
+    { "id": "O4", "text": "Use eval results as a release gate for prompt and model changes" }
+  ],
+  "modules": [
+    {
+      "id": "M1",
+      "title": "What to test, and how to grade it",
+      "summary": "Build a test set that looks like real traffic, then grade it automatically wherever you can.",
+      "objectives": ["O1", "O2"],
+      "weight": null,
+      "lessons": [
+        { "id": "M1L1", "title": "What an eval is, and what goes in the test set", "goal": "Learner can describe a task-specific eval and list the edge cases a test set needs", "minutes": 6, "objectives": ["O1"], "sources": ["A1.S1"], "mcqs": 3, "roles": [] },
+        { "id": "M1L2", "title": "Choosing a grading method", "goal": "Learner can pick code-based, LLM-based or human grading for a given output", "minutes": 7, "objectives": ["O2"], "sources": ["A1.S1"], "mcqs": 3, "roles": [] }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Making evals trustworthy",
+      "summary": "Use LLM judges with their biases in mind, and turn results into a clear ship-or-fix decision.",
+      "objectives": ["O3", "O4"],
+      "weight": null,
+      "lessons": [
+        { "id": "M2L1", "title": "Using an LLM as a judge, carefully", "goal": "Learner can name three judge biases and a mitigation for each", "minutes": 7, "objectives": ["O3"], "sources": ["A2.S1", "A1.S1"], "mcqs": 3, "roles": [] },
+        { "id": "M2L2", "title": "Evals as a release gate", "goal": "Learner can set up evals to run on every change and define a pass rule", "minutes": 6, "objectives": ["O4"], "sources": ["A1.S2", "A1.S1"], "mcqs": 2, "roles": [] }
+      ]
+    }
+  ],
+  "extras": {
+    "glossary": true,
+    "cheatSheet": true,
+    "flashcards": true,
+    "finalExam": { "questions": 6, "passMark": 70 },
+    "capstone": null
+  },
+  "openQuestions": [
+    { "id": "Q1", "question": "Stay tool-agnostic, or teach one eval framework?", "options": ["Tool-agnostic", "Pick one"], "why": "Sources do not favour a single framework" }
+  ],
+  "gaps": ["Release-gate practice rests on one medium-trust internal source"]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "A2.S1",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
+    "kind": "web",
+    "location": "https://arxiv.org/abs/2306.05685",
+    "publisher": "arXiv / NeurIPS 2023 Datasets and Benchmarks",
+    "trust": "high",
+    "retrievedAt": "2026-12-17",
+    "note": "Judge biases and agreement with human preferences",
+    "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
+    "published": "2023-06"
+  }
+]

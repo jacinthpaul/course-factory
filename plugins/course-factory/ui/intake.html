@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course Factory · New course brief</title>
+<style>
+:root{--accent:#0e7490;--accent-soft:#e6f4f7;--bg:#f6f7f9;--surface:#fff;--ink:#111827;--muted:#4b5563;--line:#e5e7eb;--field:#d1d5db;--bad:#b91c1c;--warn:#92400e;--warn-soft:#fef3c7}
+@media (prefers-color-scheme:dark){:root{--accent:#22a3c2;--accent-soft:#10303a;--bg:#0f1115;--surface:#171a21;--ink:#e5e7eb;--muted:#a3acb9;--line:#2a2f3a;--field:#3a4150;--bad:#fca5a5;--warn:#fcd34d;--warn-soft:#3a2c0c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.page{max-width:1120px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.form{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
+aside{flex:1 1 280px;position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+header{width:100%}
+h1{margin:0;font-size:30px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+h2{font-size:17px;margin:0 0 14px}
+label.l,.l{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}
+textarea{resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+.stack{display:flex;flex-direction:column;gap:14px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.choice .box{display:block;height:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.choice input:checked + .box{border:2px solid var(--accent);background:var(--accent-soft);padding:13px}
+.choice input:focus-visible + .box{outline:3px solid var(--accent);outline-offset:2px}
+.choice .t{display:block;font-weight:650}
+.choice .d{display:block;font-size:13px;color:var(--muted);margin-top:4px;white-space:pre-line}
+.choice .big{display:block;font-size:20px;font-weight:700;color:var(--accent);margin:6px 0 2px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{position:relative}
+.pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pill span{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--field);font-size:14px;min-height:40px}
+.pill input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.checks label{display:flex;gap:10px;align-items:center;min-height:32px;font-size:15px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.src{border:1px solid var(--line);border-radius:10px}
+.srow{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.srow:first-child{border-top:0}
+.shead{display:flex;gap:12px;align-items:center}
+.shead .n{flex:1;min-width:0}
+.shead .n b{display:block;font-size:15px}
+.shead .n small{color:var(--muted);font-size:13px}
+.trust{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none}
+.t-high{background:#dcfce7;color:#166534}.t-medium{background:#e0e7ff;color:#3730a3}.t-low{background:#fef3c7;color:#92400e}
+.order{display:flex;gap:4px;flex:none}
+.order button{font:inherit;width:34px;height:34px;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:var(--ink);cursor:pointer}
+.order button:disabled{opacity:.35;cursor:default}
+.panel{background:#0f172a;color:#e5e7eb;border-radius:14px;padding:20px}
+.panel .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
+.panel .v{font-size:19px;font-weight:700;color:#fff;margin:4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#1e293b;border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:20px;color:#fff}.stat span{font-size:12px;color:#cbd5e1}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:650;font-size:15px;padding:13px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--field)}
+.err{color:var(--bad);font-size:13px;margin:6px 0 0}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:260px;overflow:auto}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+.done{display:none}
+.done.show{display:block}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+<h1>New course brief</h1>
+<p class="sub">Fill this in, save the brief, then hand it to Course Factory in Claude Code. Nothing leaves your computer.</p>
+</header>
+
+<form class="form" id="f" novalidate>
+<section aria-labelledby="h1s">
+<h2 id="h1s">1 · Course type</h2>
+<div class="g3" role="radiogroup" aria-label="Course type">
+<label class="choice"><input type="radio" name="courseType" value="certification"><span class="box"><span class="t">Certification prep</span><span class="d">Official exam guide sets the modules and their weighting. Exam-style questions.</span></span></label>
+<label class="choice"><input type="radio" name="courseType" value="project"><span class="box"><span class="t">Project onboarding</span><span class="d">Built from Confluence, Jira, repos and meetings. Paths by role.</span></span></label>
+<label class="choice"><input type="radio" name="courseType" value="general" checked><span class="box"><span class="t">General topic</span><span class="d">Web research plus your own files. Concept, example, practice.</span></span></label>
+</div>
+</section>
+
+<section aria-labelledby="h2s" class="stack">
+<h2 id="h2s" style="margin:0">2 · Topic and audience</h2>
+<div><label class="l" for="topic">Topic</label><input type="text" id="topic" placeholder="e.g. How to Write Effective Evals" required><p class="err" id="topic-err" hidden>Enter a topic.</p></div>
+<div><label class="l" for="outcome">After this course, learners can…</label><textarea id="outcome" rows="3" placeholder="What should someone be able to do at the end?"></textarea><p class="hint">Becomes the learning objectives the blueprint is built against.</p></div>
+<div class="g2">
+<div><label class="l" for="role">Audience</label><input type="text" id="role" list="roles" value="Engineers"><datalist id="roles"><option>Engineers</option><option>QA / test engineers</option><option>TPMs and delivery managers</option><option>Business analysts</option><option>New joiners</option><option>Mixed team</option></datalist></div>
+<div><label class="l" for="language">Language</label><input type="text" id="language" value="English"></div>
+</div>
+<div><span class="l" id="lvl">Starting level</span><div class="pills" role="radiogroup" aria-labelledby="lvl">
+<label class="pill"><input type="radio" name="level" value="beginner"><span>Beginner</span></label>
+<label class="pill"><input type="radio" name="level" value="intermediate" checked><span>Intermediate</span></label>
+<label class="pill"><input type="radio" name="level" value="advanced"><span>Advanced</span></label>
+</div></div>
+</section>
+
+<section aria-labelledby="h3s">
+<h2 id="h3s">3 · Depth</h2>
+<div class="g3" role="radiogroup" aria-label="Depth">
+<label class="choice"><input type="radio" name="depth" value="quick"><span class="box"><span class="t">Quick primer</span><span class="big">30–60 min</span><span class="d">2–3 modules
+One quiz per lesson
+One-page cheat sheet</span></span></label>
+<label class="choice"><input type="radio" name="depth" value="standard" checked><span class="box"><span class="t">Standard</span><span class="big">2–4 hours</span><span class="d">4–6 modules
+Quizzes and a final exam
+Capstone scenario</span></span></label>
+<label class="choice"><input type="radio" name="depth" value="deep"><span class="box"><span class="t">Deep dive</span><span class="big">8+ hours</span><span class="d">8–12 modules
+Exercises and final exam
+Glossary and cheat sheet</span></span></label>
+</div>
+</section>
+
+<section aria-labelledby="h4s">
+<h2 id="h4s">4 · Assessments</h2>
+<div class="checks">
+<label><input type="checkbox" id="lessonMcqs" checked> MCQs after each lesson</label>
+<label><input type="checkbox" id="scenarioQuestions" checked> Scenario questions</label>
+<label><input type="checkbox" id="finalExam" checked> Final exam</label>
+<label><input type="checkbox" id="exercises"> Hands-on exercises</label>
+<label><input type="checkbox" id="flashcards"> Flashcards</label>
+<label><input type="checkbox" id="cheatSheet" checked> Cheat sheet</label>
+</div>
+</section>
+
+<section aria-labelledby="h5s">
+<h2 id="h5s">5 · Sources</h2>
+<p class="hint" style="margin:-6px 0 12px">Turn on what the factory may use. Order sets trust: when sources disagree, the higher one wins. Use the arrows to reorder.</p>
+<div class="src" id="sources"></div>
+<p class="err" id="src-err" hidden>Turn on at least one source.</p>
+</section>
+
+<section aria-labelledby="h6s">
+<h2 id="h6s">6 · Style</h2>
+<div class="g3">
+<div><label class="l" for="tone">Tone</label><select id="tone"><option value="practitioner">Practitioner</option><option value="conversational">Conversational</option><option value="formal">Formal</option></select></div>
+<div><label class="l" for="visuals">Visuals</label><select id="visuals"><option value="diagrams">Diagrams + examples</option><option value="text">Text-first</option><option value="code">Code-heavy</option></select></div>
+<div><label class="l" for="theme">Site theme</label><select id="theme"><option value="electric">UUI Electric (follows light/dark)</option><option value="electric-light">UUI Electric, light only</option><option value="electric-dark">UUI Electric, dark only</option></select></div>
+</div>
+</section>
+
+<section aria-labelledby="h7s" class="stack">
+<h2 id="h7s" style="margin:0">7 · Review, publish and upkeep</h2>
+<div class="g2">
+<div><label class="l" for="g1">Gate 1 reviewer (blueprint)</label><input type="text" id="g1" placeholder="Name or email (leave blank for you)"></div>
+<div><label class="l" for="g2">Gate 2 reviewer (expert sign-off)</label><input type="text" id="g2" placeholder="Name or email (leave blank for you)"></div>
+<div><label class="l" for="hosting">Hosting</label><select id="hosting"><option value="internal">Internal only</option><option value="public">Public (no internal content)</option></select></div>
+<div><label class="l" for="reviewEvery">Review reminder</label><select id="reviewEvery"><option value="3m">Every 3 months</option><option value="6m" selected>Every 6 months</option><option value="12m">Every 12 months</option><option value="on-change">When sources change</option></select></div>
+</div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:15px"><input type="checkbox" id="clientData" style="margin-top:3px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
+<p class="note" id="host-note" hidden>Client data is on, so hosting is set to internal only.</p>
+<div><label class="l" for="notes">Anything else the factory should know</label><textarea id="notes" rows="2" placeholder="e.g. Use our team's terminology; skip vendor-specific tools"></textarea></div>
+</section>
+</form>
+
+<aside aria-label="Summary and save">
+<div class="panel" aria-live="polite">
+<div class="k">Course shape</div>
+<div class="v" id="shape">General topic · Standard</div>
+<div class="stats">
+<div class="stat"><b id="s-mod">4–6</b><span>Modules</span></div>
+<div class="stat"><b id="s-les">12–30</b><span>Lessons</span></div>
+<div class="stat"><b id="s-mcq">3–4</b><span>MCQs per lesson</span></div>
+<div class="stat"><b id="s-time">2–4 h</b><span>Learner time</span></div>
+</div>
+<p style="margin:12px 0 0;font-size:12px;color:#cbd5e1">Build cost and time are estimated after research, at Gate 1.</p>
+</div>
+<button type="button" class="btn" id="save">Save course-brief.json</button>
+<button type="button" class="btn ghost" id="copy">Copy brief as text</button>
+<button type="button" class="btn ghost" id="load">Load a saved brief</button>
+<input type="file" id="file" accept="application/json,.json" hidden>
+<p class="err" id="form-err" role="alert" hidden>Fix the highlighted fields first.</p>
+<div class="done" id="done">
+<p style="margin:0 0 6px;font-weight:650">Next, in Claude Code:</p>
+<pre><code id="cmd">/course-factory:new-course path/to/course-brief.json</code></pre>
+<p class="hint" id="copied" hidden>Copied.</p>
+</div>
+<details><summary style="cursor:pointer;font-size:14px">Preview the brief</summary><pre><code id="preview"></code></pre></details>
+</aside>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SOURCES = [
+    { kind: 'web', name: 'Web research', desc: 'Official docs, standards and papers first; practitioner posts second', trust: 'high', ph: 'Preferred sites, e.g. docs.example.com', on: true },
+    { kind: 'confluence', name: 'Confluence', desc: 'Spaces and page trees via a connected Confluence MCP', trust: 'high', ph: 'Space keys or page links', on: false },
+    { kind: 'folder', name: 'Folders and files', desc: 'Local or shared folders: docs, decks, PDFs, repos', trust: 'high', ph: 'Full folder path(s), one per line', on: true },
+    { kind: 'jira', name: 'Jira / ADO', desc: 'Epics, decisions and recurring issues', trust: 'medium', ph: 'Project key or JQL', on: false },
+    { kind: 'transcripts', name: 'Meeting transcripts', desc: 'Find topics and decisions; never the final word', trust: 'low', ph: 'Folder with .vtt / .txt / .docx transcripts', on: false },
+    { kind: 'upload', name: 'Files you provide', desc: 'Exam guides, SOPs: give their paths', trust: 'high', ph: 'File paths, one per line', on: false }
+  ];
+  var TIERS = {
+    quick: { label: 'Quick primer', mod: '2–3', les: '4–9', mcq: '2–3', time: '30–60 min' },
+    standard: { label: 'Standard', mod: '4–6', les: '12–30', mcq: '3–4', time: '2–4 h' },
+    deep: { label: 'Deep dive', mod: '8–12', les: '30–60', mcq: '4–5', time: '8+ h' }
+  };
+  var TYPES = { certification: 'Certification prep', project: 'Project onboarding', general: 'General topic' };
+  var $ = function (id) { return document.getElementById(id); };
+  var srcState = SOURCES.map(function (s) { return { kind: s.kind, enabled: s.on, details: '' }; });
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function meta(kind) { return SOURCES.filter(function (s) { return s.kind === kind; })[0]; }
+  function drawSources() {
+    var box = $('sources');
+    box.innerHTML = srcState.map(function (s, i) {
+      var m = meta(s.kind);
+      return '<div class="srow"><div class="shead">' +
+        '<input type="checkbox" id="src-' + s.kind + '" data-i="' + i + '" class="src-on"' + (s.enabled ? ' checked' : '') + ' aria-describedby="srcd-' + s.kind + '">' +
+        '<label class="n" for="src-' + s.kind + '"><b>' + (i + 1) + '. ' + esc(m.name) + '</b><small id="srcd-' + s.kind + '">' + esc(m.desc) + '</small></label>' +
+        '<span class="trust t-' + m.trust + '">' + m.trust[0].toUpperCase() + m.trust.slice(1) + '</span>' +
+        '<span class="order"><button type="button" data-up="' + i + '" aria-label="Move ' + esc(m.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-down="' + i + '" aria-label="Move ' + esc(m.name) + ' down"' + (i === srcState.length - 1 ? ' disabled' : '') + '>↓</button></span></div>' +
+        (s.enabled ? '<textarea rows="1" class="src-d" data-i="' + i + '" aria-label="' + esc(m.name) + ' details" placeholder="' + esc(m.ph) + '">' + esc(s.details) + '</textarea>' : '') + '</div>';
+    }).join('');
+  }
+  $('sources').addEventListener('change', function (e) {
+    if (e.target.classList.contains('src-on')) { srcState[+e.target.dataset.i].enabled = e.target.checked; drawSources(); $('src-err').hidden = true; update(); var c = document.getElementById(e.target.id); if (c) c.focus(); }
+  });
+  $('sources').addEventListener('input', function (e) {
+    if (e.target.classList.contains('src-d')) { srcState[+e.target.dataset.i].details = e.target.value; update(); }
+  });
+  $('sources').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var i = b.hasAttribute('data-up') ? +b.dataset.up : +b.dataset.down, j = b.hasAttribute('data-up') ? i - 1 : i + 1;
+    if (j < 0 || j >= srcState.length) return;
+    var t = srcState[i]; srcState[i] = srcState[j]; srcState[j] = t; drawSources(); update();
+    var again = document.querySelector('[data-' + (b.hasAttribute('data-up') ? 'up' : 'down') + '="' + j + '"]'); if (again && !again.disabled) again.focus();
+  });
+
+  function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
+  function brief() {
+    var client = $('clientData').checked;
+    return {
+      briefVersion: 1,
+      courseType: val('courseType'),
+      topic: $('topic').value.trim(),
+      outcome: $('outcome').value.trim(),
+      audience: { role: $('role').value.trim() || 'Mixed team', level: val('level') },
+      language: $('language').value.trim() || 'English',
+      depth: val('depth'),
+      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet'].reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
+      sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
+      style: { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value },
+      governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value },
+      notes: $('notes').value.trim()
+    };
+  }
+  function update() {
+    var b = brief(), t = TIERS[b.depth];
+    $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label;
+    $('s-mod').textContent = t.mod; $('s-les').textContent = t.les; $('s-mcq').textContent = t.mcq; $('s-time').textContent = t.time;
+    if (b.governance.clientData) { $('hosting').value = 'internal'; $('hosting').disabled = true; $('host-note').hidden = false; }
+    else { $('hosting').disabled = false; $('host-note').hidden = true; }
+    $('preview').textContent = JSON.stringify(b, null, 2);
+  }
+  function check() {
+    var b = brief(), ok = true;
+    if (!b.topic) { $('topic-err').hidden = false; $('topic').setAttribute('aria-invalid', 'true'); ok = false; }
+    if (!b.sources.some(function (s) { return s.enabled; })) { $('src-err').hidden = false; ok = false; }
+    $('form-err').hidden = ok;
+    if (!ok) { var first = !b.topic ? $('topic') : document.querySelector('.src-on'); if (first) first.focus(); }
+    return ok ? b : null;
+  }
+  $('topic').addEventListener('input', function () { $('topic-err').hidden = true; $('topic').removeAttribute('aria-invalid'); $('form-err').hidden = true; });
+  $('f').addEventListener('input', update);
+  $('f').addEventListener('change', update);
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'course'; }
+  $('save').addEventListener('click', function () {
+    var b = check(); if (!b) return;
+    var name = 'course-brief-' + slug(b.topic) + '.json';
+    var blob = new Blob([JSON.stringify(b, null, 2) + '\n'], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    $('cmd').textContent = '/course-factory:new-course ~/Downloads/' + name;
+    $('done').classList.add('show');
+  });
+  $('copy').addEventListener('click', function () {
+    var b = check(); if (!b) return;
+    var text = JSON.stringify(b, null, 2);
+    var done = function () { $('copied').hidden = false; $('cmd').textContent = '/course-factory:new-course  (then paste the brief)'; $('done').classList.add('show'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { $('preview').parentNode.parentNode.open = true; });
+    else { $('preview').parentNode.parentNode.open = true; }
+  });
+  $('load').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function () {
+    var f = $('file').files[0]; if (!f) return;
+    f.text().then(function (txt) {
+      var b; try { b = JSON.parse(txt); } catch (e) { $('form-err').textContent = 'That file is not valid JSON.'; $('form-err').hidden = false; return; }
+      var set = function (name, v) { var el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
+      set('courseType', b.courseType); set('depth', b.depth); set('level', (b.audience || {}).level);
+      $('topic').value = b.topic || ''; $('outcome').value = b.outcome || '';
+      $('role').value = (b.audience || {}).role || ''; $('language').value = b.language || 'English';
+      Object.keys(b.assessments || {}).forEach(function (k) { if ($(k)) $(k).checked = !!b.assessments[k]; });
+      if (Array.isArray(b.sources) && b.sources.length) srcState = SOURCES.map(function (m) { var s = b.sources.filter(function (x) { return x.kind === m.kind; })[0]; return s ? { kind: m.kind, enabled: !!s.enabled, details: s.details || '' } : { kind: m.kind, enabled: false, details: '' }; })
+        .sort(function (a, c) { var ia = b.sources.findIndex(function (x) { return x.kind === a.kind; }), ic = b.sources.findIndex(function (x) { return x.kind === c.kind; }); return (ia < 0 ? 99 : ia) - (ic < 0 ? 99 : ic); });
+      var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = st.theme;
+      var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('clientData').checked = !!g.clientData;
+      $('notes').value = b.notes || '';
+      drawSources(); update(); $('form-err').hidden = true;
+    });
+  });
+  drawSources(); update();
+})();
+</script>
+</body>
+</html>

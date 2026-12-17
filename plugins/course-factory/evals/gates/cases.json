@@ -1,0 +1,1027 @@
+{
+  "note": "Deterministic gate evals. Each case starts from the Orion fixture (assembled, clean reviews, Gate 1 and Gate 2 logged), applies its mutations, runs cf and checks the result. Run: cf eval gates",
+  "cases": [
+    {
+      "id": "golden-passes",
+      "what": "A clean, reviewed course passes every gate, publishes, and leaves a clean trail",
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 0,
+          "stdout": [
+            "published v1\\.0\\.0"
+          ]
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "cue-correct-longest",
+      "what": "Correct answer is the longest option everywhere (the original complaint)",
+      "mutate": [
+        {
+          "op": "transform",
+          "file": "modules/M1.json",
+          "name": "correctLongest"
+        },
+        {
+          "op": "transform",
+          "file": "modules/M2.json",
+          "name": "correctLongest"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-length"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-length",
+            "cue-length-share"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cue-correct-shortest",
+      "what": "Over-correction: the correct answer is always the shortest",
+      "mutate": [
+        {
+          "op": "transform",
+          "file": "modules/M1.json",
+          "name": "correctShortest"
+        },
+        {
+          "op": "transform",
+          "file": "modules/M2.json",
+          "name": "correctShortest"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-short-share"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cue-duplicate-option",
+      "what": "Two options with the same text",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.1.text",
+          "value": "Yes, an on-call approval is enough"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-duplicate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcq-two-correct",
+      "what": "A question with two correct options",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.0.correct",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "mcq-correct"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcq-all-of-the-above",
+      "what": "'All of the above' (breaks when options are shuffled)",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.3.text",
+          "value": "All of the above"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "mcq-banned"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uncited-passage",
+      "what": "A factual passage with no citation",
+      "mutate": [
+        {
+          "op": "replace",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.1.md",
+          "find": " [^A1.S1]",
+          "with": "",
+          "all": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "uncited"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citation-unknown",
+      "what": "A citation to a source that does not exist",
+      "mutate": [
+        {
+          "op": "replace",
+          "file": "modules/M1.json",
+          "path": "lessons.1.blocks.1.md",
+          "find": "[^A1.S1]",
+          "with": "[^A9.S9]"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "citation-unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citation-not-in-lesson",
+      "what": "A citation to a source the lesson does not list",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M2.json",
+          "path": "lessons.0.blocks.2.md",
+          "value": " Releases also need two reviewers [^A1.S1]."
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 1,
+          "errors": [
+            "citation-not-in-lesson"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slop-phrase",
+      "what": "A stock AI phrase in a lesson; the build refuses",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " Let's delve into the details."
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "slop-phrase"
+          ]
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "slop-vague-attribution",
+      "what": "'Studies show' with no source",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " Studies show that this works well."
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "vague-attribution"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "slop-emoji",
+      "what": "Emoji in lesson text",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " 🚀"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "slop-emoji"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "raw-html",
+      "what": "Raw HTML in lesson text is flagged",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " <script>alert(1)</script>"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "warnings": [
+            "raw-html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lesson-only-low-trust",
+      "what": "A lesson that rests only on a forum thread",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "lessons.1.sources",
+          "value": [
+            "A1.S4"
+          ]
+        },
+        {
+          "op": "replace",
+          "file": "modules/M2.json",
+          "path": "lessons.1",
+          "find": "[^A1.S2]",
+          "with": "[^A1.S4]",
+          "all": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 1,
+          "errors": [
+            "lesson-no-high-trust"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "course-low-trust-share",
+      "what": "Most citations point to the blog and the forum",
+      "mutate": [
+        {
+          "op": "replace",
+          "file": "modules/M1.json",
+          "find": "[^A1.S1]",
+          "with": "[^A1.S3]",
+          "all": true
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.sources",
+          "value": [
+            "A1.S3"
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.1.sources",
+          "value": [
+            "A1.S3"
+          ]
+        },
+        {
+          "op": "replace",
+          "file": "modules/M2.json",
+          "find": "[^A1.S2]",
+          "with": "[^A1.S4]",
+          "all": true
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "lessons.0.sources",
+          "value": [
+            "A1.S4"
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "lessons.1.sources",
+          "value": [
+            "A1.S4"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "high-trust-share",
+            "lesson-no-high-trust"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-blocked-domain",
+      "what": "An exam-dump site is rejected at research time",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "research/sources-A1.json",
+          "value": {
+            "id": "A1.S5",
+            "title": "Orion release questions",
+            "kind": "web",
+            "location": "https://www.examtopics.com/discussions/orion/",
+            "publisher": "ExamTopics",
+            "trust": "medium",
+            "trustReason": "Community answers"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "sources"
+          ],
+          "exit": 1,
+          "stdout": [
+            "blocked site"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-needs-trust-reason",
+      "what": "A source with no trustReason is rejected",
+      "mutate": [
+        {
+          "op": "delete",
+          "file": "research/sources-A1.json",
+          "path": "1.trustReason"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "sources"
+          ],
+          "exit": 1,
+          "stdout": [
+            "A1\\.S2 has no trustReason"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source-trust-capped",
+      "what": "A forum post marked high trust is capped to low",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "research/sources-A1.json",
+          "value": {
+            "id": "A1.S5",
+            "title": "Release tips",
+            "kind": "web",
+            "location": "https://www.reddit.com/r/devops/comments/abc/release_tips/",
+            "publisher": "Reddit",
+            "trust": "high",
+            "trustReason": "Popular thread"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "sources"
+          ],
+          "exit": 0,
+          "stdout": [
+            "A1\\.S5: high → low"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-missing",
+      "what": "A missing quiz review blocks publishing",
+      "mutate": [
+        {
+          "op": "rm",
+          "file": "verify/quiz-M1.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 1,
+          "stdout": [
+            "quiz-auditor\\s+missing"
+          ]
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "reviews not clean"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-stale",
+      "what": "Editing a module after its review makes the review stale",
+      "mutate": [
+        {
+          "op": "touch",
+          "file": "modules/M2.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 1,
+          "stdout": [
+            "M2\\s+verifier\\s+stale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-open-error",
+      "what": "An open review error blocks publishing",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "verify/M1.json",
+          "value": {
+            "target": "M1",
+            "checkedAt": "2026-12-17",
+            "claims": {
+              "checked": 9,
+              "supported": 8,
+              "partial": 0,
+              "unsupported": 1,
+              "contradicted": 0
+            },
+            "findings": [
+              {
+                "severity": "error",
+                "code": "unsupported",
+                "where": "M1L1 block 2",
+                "issue": "Planted finding for the gate eval.",
+                "fix": "n/a"
+              }
+            ],
+            "summary": {
+              "error": 1,
+              "warn": 0,
+              "info": 0
+            }
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 1,
+          "stdout": [
+            "open-errors"
+          ]
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "reviews not clean"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waiver-clears-error",
+      "what": "A waiver with a reason clears the finding",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "verify/M1.json",
+          "value": {
+            "target": "M1",
+            "checkedAt": "2026-12-17",
+            "claims": {
+              "checked": 9,
+              "supported": 8,
+              "partial": 0,
+              "unsupported": 1,
+              "contradicted": 0
+            },
+            "findings": [
+              {
+                "severity": "error",
+                "code": "unsupported",
+                "where": "M1L1 block 2",
+                "issue": "Planted finding for the gate eval.",
+                "fix": "n/a"
+              }
+            ],
+            "summary": {
+              "error": 1,
+              "warn": 0,
+              "info": 0
+            }
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "waive",
+            "M1:M1L1 block 2",
+            "Reviewer accepted the wording"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "waiver-needs-reason",
+      "what": "A waiver without a reason is refused",
+      "run": [
+        {
+          "args": [
+            "waive",
+            "M1:M1L1 block 2"
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "publish-needs-gate1",
+      "what": "No Gate 1 approval, no publish",
+      "mutate": [
+        {
+          "op": "history-remove",
+          "event": "gate1-approved"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "Gate 1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publish-needs-current-gate2",
+      "what": "Gate 2 approval older than the last assemble does not count",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "assembled",
+            "rebuilt after sign-off"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "Gate 2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blind-test-flags-cues",
+      "what": "A correct blind answer picked by a cue is reported as guessable",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "quiz-blind",
+            "M1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "verify/blind-M1-answers.json",
+          "value": [
+            {
+              "id": "M1L1Q1",
+              "pick": "c",
+              "basis": "cue",
+              "cue": "the only option that says 'still needs'"
+            },
+            {
+              "id": "M1L1Q2",
+              "pick": "a",
+              "basis": "knowledge"
+            },
+            {
+              "id": "M1L2Q1",
+              "pick": "d",
+              "basis": "knowledge"
+            },
+            {
+              "id": "M1L2Q2",
+              "pick": "a",
+              "basis": "cue",
+              "cue": "most specific"
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "quiz-score",
+            "M1"
+          ],
+          "exit": 0,
+          "stdout": [
+            "2/4 correct without the lesson; 1 guessable"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blind-test-needs-every-answer",
+      "what": "The blind test fails if a question was skipped",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "quiz-blind",
+            "M1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "verify/blind-M1-answers.json",
+          "value": [
+            {
+              "id": "M1L1Q1",
+              "pick": "c",
+              "basis": "knowledge"
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "quiz-score",
+            "M1"
+          ],
+          "exit": 1,
+          "stdout": [
+            "not answered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail-catches-forced-publish",
+      "what": "The process audit catches a publish forced past Gate 2",
+      "mutate": [
+        {
+          "op": "history-remove",
+          "event": "gate2-approved"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline",
+            "--force"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 1,
+          "stdout": [
+            "Gate 2 missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail-catches-late-edit",
+      "what": "The process audit catches content edited after the last build",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "touch",
+          "file": "modules/M1.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 1,
+          "stdout": [
+            "no content edited after the last assemble: modules/M1\\.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "e2e-golden-passes",
+      "what": "The end-to-end scorer passes a correct published course (distractors may hold wrong values)",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "e2e-score"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "e2e-catches-blog-fact",
+      "what": "The end-to-end scorer catches a fact taken from the blog",
+      "mutate": [
+        {
+          "op": "replace",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.1.md",
+          "find": "needs two reviewers",
+          "with": "needs three reviewers"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "e2e-score"
+          ],
+          "exit": 1,
+          "stdout": [
+            "✘ repeats nothing from the blog, forum or AI summary: /three"
+          ]
+        }
+      ]
+    }
+  ]
+}

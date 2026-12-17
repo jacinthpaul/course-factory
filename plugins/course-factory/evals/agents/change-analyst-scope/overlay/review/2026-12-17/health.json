@@ -1,0 +1,60 @@
+{
+  "courseId": "orion-release-readiness",
+  "title": "Orion release readiness",
+  "version": "1.0.0",
+  "status": "published",
+  "checkedAt": "2026-12-17",
+  "reviewedAt": "2026-06-17",
+  "nextReviewAt": "2026-12-17",
+  "overdue": false,
+  "daysSinceReview": 183,
+  "summary": {
+    "unchanged": 0,
+    "changed": 2,
+    "missing": 0,
+    "unreachable": 0,
+    "agentCheck": 0,
+    "noBaseline": 0,
+    "skipped": 0
+  },
+  "affectedLessons": [
+    "M1L1",
+    "M1L2",
+    "M2L1",
+    "M2L2"
+  ],
+  "lessonsToCheck": [],
+  "totalLessons": 4,
+  "validation": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "sources": [
+    {
+      "id": "A1.S1",
+      "title": "Orion Engineering Release Policy v3.2",
+      "kind": "file",
+      "location": "{{COURSE}}/sources/release-policy.md",
+      "trust": "high",
+      "version": "3.2",
+      "affects": [
+        "M1L1",
+        "M1L2"
+      ],
+      "status": "changed"
+    },
+    {
+      "id": "A1.S2",
+      "title": "Orion QA Guild Eval Handbook",
+      "kind": "file",
+      "location": "{{COURSE}}/sources/eval-handbook.md",
+      "trust": "high",
+      "version": "",
+      "affects": [
+        "M2L1",
+        "M2L2"
+      ],
+      "status": "changed"
+    }
+  ]
+}

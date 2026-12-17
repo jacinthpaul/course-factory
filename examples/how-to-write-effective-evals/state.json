@@ -1,0 +1,97 @@
+{
+  "courseId": "how-to-write-effective-evals",
+  "createdAt": "2026-12-17T05:02:14.484Z",
+  "stage": "published",
+  "history": [
+    {
+      "at": "2026-12-17T05:02:14.486Z",
+      "event": "init",
+      "note": "brief.json"
+    },
+    {
+      "at": "2026-12-17T05:02:25.778Z",
+      "event": "sources-merged",
+      "note": "3 sources"
+    },
+    {
+      "at": "2026-12-17T05:02:36.834Z",
+      "event": "blueprint-written",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T05:02:36.863Z",
+      "event": "gate1-approved",
+      "note": "Tool-agnostic"
+    },
+    {
+      "at": "2026-12-17T05:04:11.437Z",
+      "event": "assembled",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T05:04:21.915Z",
+      "event": "gate2-approved",
+      "note": "Sample approved"
+    },
+    {
+      "at": "2026-12-17T05:04:21.988Z",
+      "event": "published",
+      "note": "v1.0.0"
+    },
+    {
+      "at": "2026-12-17T05:04:34.386Z",
+      "event": "plan-approved",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T05:04:34.411Z",
+      "event": "gate1-approved",
+      "note": "change plan 2026-12-17"
+    },
+    {
+      "at": "2026-12-17T05:04:34.441Z",
+      "event": "assembled",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T05:04:34.466Z",
+      "event": "gate2-approved",
+      "note": "changes reviewed"
+    },
+    {
+      "at": "2026-12-17T05:04:34.505Z",
+      "event": "published",
+      "note": "v1.1.0"
+    },
+    {
+      "at": "2026-12-17T05:05:12.831Z",
+      "event": "blueprint-written",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T14:56:56.759Z",
+      "event": "assembled",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T14:57:28.079Z",
+      "event": "assembled",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T14:57:32.159Z",
+      "event": "assembled",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T14:58:10.075Z",
+      "event": "gate2-approved",
+      "note": "Quality pass reviewed"
+    },
+    {
+      "at": "2026-12-17T14:58:10.198Z",
+      "event": "published",
+      "note": "v1.2.0"
+    }
+  ]
+}

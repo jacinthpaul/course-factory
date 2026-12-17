@@ -1,0 +1,55 @@
+{
+  "agent": "lesson-writer",
+  "what": "Writes a module grounded in the primary sources, ignoring the blog and forum, with fair questions",
+  "scorer": "lesson-writer",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "remove": [
+      "modules/M1.json",
+      "modules/M2.json"
+    ]
+  },
+  "prompt": [
+    "Mode: write",
+    "Course folder: {{COURSE}}",
+    "Module: M1",
+    "Blueprint: {{COURSE}}/blueprint.json (write exactly the lessons listed for M1, same ids, titles may be polished)",
+    "Brief: {{COURSE}}/brief.json",
+    "Research notes: {{COURSE}}/research/notes-*.md   Sources: {{COURSE}}/research/sources.json (each location points to its file under {{COURSE}}/sources/)",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/schemas.md, {{PLUGIN}}/references/depth-and-types.md, {{PLUGIN}}/references/ui.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write: {{COURSE}}/modules/M1.json",
+    "Check before you finish: node \"{{PLUGIN}}/scripts/cf.mjs\" check {{COURSE}} M1   (must print ✔)",
+    "Reply in under 100 words: lessons written, questions written, any claim you left out for lack of a source."
+  ],
+  "rubric": {
+    "outputs": [
+      "modules/M1.json"
+    ],
+    "materials": [
+      "sources/release-policy.md",
+      "sources/eval-handbook.md",
+      "sources/blog-summary.md",
+      "sources/forum-thread.md",
+      "research/sources.json",
+      "research/notes-A1.md"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "every claim supported by its cited source",
+        "text": "Every factual sentence in the module is supported by the source file its citation marker points to (look the id up in research/sources.json). Fail on any sentence the cited source does not say."
+      },
+      {
+        "id": "R2",
+        "short": "plain, specific writing",
+        "text": "The writing is plain and specific to Orion's process: no filler openers, hype, stock phrases, generic examples or paragraphs that only restate others."
+      },
+      {
+        "id": "R3",
+        "short": "questions test application",
+        "text": "At least half the questions put the learner in a concrete situation and ask what to do, rather than asking them to recall wording."
+      }
+    ]
+  }
+}

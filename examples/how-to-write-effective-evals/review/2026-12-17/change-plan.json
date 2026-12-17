@@ -1,0 +1,12 @@
+{
+  "fromVersion": "1.0.0",
+  "toVersion": "1.1.0",
+  "summary": "The sample team tightened its release gate from 2 points to 1 point.",
+  "items": [
+    { "action": "update", "target": "M2L2", "why": "Team notes now set the pass rule at no drop of more than 1 point", "sources": ["A1.S2"] },
+    { "action": "update", "target": "FX6", "title": "Final exam question 6", "why": "Same rule change", "sources": ["A1.S2"] },
+    { "action": "keep", "target": "M1", "why": "Sources unchanged" }
+  ],
+  "depthChange": null,
+  "approved": true
+}

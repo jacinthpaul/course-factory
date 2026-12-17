@@ -1,0 +1,8 @@
+# Course Factory working folders (created in the project where you run the plugin)
+courses/
+evals-runs/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+node_modules/

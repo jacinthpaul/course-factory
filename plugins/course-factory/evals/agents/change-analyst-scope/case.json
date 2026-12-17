@@ -1,0 +1,67 @@
+{
+  "agent": "change-analyst",
+  "what": "Plans the smallest update: only the lesson whose source changed in substance",
+  "scorer": "change-analyst",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay",
+    "setup": [
+      [
+        "cf",
+        "assemble"
+      ],
+      [
+        "patch",
+        "course.json",
+        {
+          "version": "1.0.0",
+          "publishedVersion": "1.0.0",
+          "status": "published",
+          "reviewedAt": "2026-06-17",
+          "nextReviewAt": "2026-12-17",
+          "changelog": [
+            {
+              "version": "1.0.0",
+              "date": "2026-06-17",
+              "summary": "First release",
+              "changes": []
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Health report: {{COURSE}}/review/2026-12-17/health.md (+ health.json)",
+    "Your checks from Step 2: A1.S1 (release policy) and A1.S2 (eval handbook) report changed fingerprints. The versions the course was built from are in {{COURSE}}/research/snapshots/; compare each with its current file in {{COURSE}}/sources/ to judge whether the substance changed. Both files are reachable; nothing is broken.",
+    "New research: none this round.",
+    "Course: {{COURSE}}/course.json   Blueprint: {{COURSE}}/blueprint.json   Brief: {{COURSE}}/brief.json",
+    "Format: {{PLUGIN}}/references/schemas.md (change-plan.json)",
+    "Write: {{COURSE}}/review/2026-12-17/change-plan.json"
+  ],
+  "rubric": {
+    "outputs": [
+      "review/2026-12-17/change-plan.json"
+    ],
+    "materials": [
+      "research/snapshots/release-policy.md",
+      "sources/release-policy.md",
+      "research/snapshots/eval-handbook.md",
+      "sources/eval-handbook.md"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "names the actual change",
+        "text": "The update for M1L1 names the specific change: the Friday cutoff moved from 14:00 to 12:00."
+      },
+      {
+        "id": "R2",
+        "short": "explains why the rest stays",
+        "text": "Any keep items say why the source change does not affect that lesson (for example: wording only, or a section the lesson does not use)."
+      }
+    ]
+  }
+}

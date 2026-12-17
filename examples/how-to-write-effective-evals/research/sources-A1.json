@@ -1,0 +1,24 @@
+[
+  {
+    "id": "A1.S1",
+    "title": "Define success criteria and build evaluations",
+    "kind": "web",
+    "location": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+    "publisher": "Anthropic (Claude Platform Docs)",
+    "trust": "high",
+    "retrievedAt": "2026-12-17",
+    "note": "Eval design principles and grading methods",
+    "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations"
+  },
+  {
+    "id": "A1.S2",
+    "title": "Team eval practice (sample notes)",
+    "kind": "folder",
+    "location": "examples/sample-notes",
+    "publisher": "Internal",
+    "trust": "medium",
+    "retrievedAt": "2026-12-17",
+    "note": "How the team gates releases on evals",
+    "trustReason": "The sample team's own working notes: internal practice, not independently reviewed"
+  }
+]

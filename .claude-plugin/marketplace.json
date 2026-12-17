@@ -1,0 +1,14 @@
+{
+  "name": "course-factory-marketplace",
+  "description": "Course Factory: build and maintain static training courses with Claude Code.",
+  "owner": {
+    "name": "Jacinth Paul"
+  },
+  "plugins": [
+    {
+      "name": "course-factory",
+      "source": "./plugins/course-factory",
+      "description": "Research a topic, get human sign-off, and build a static course site with modules, lessons and MCQs. Reviews and updates courses later."
+    }
+  ]
+}

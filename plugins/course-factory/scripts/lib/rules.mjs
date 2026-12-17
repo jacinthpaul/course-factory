@@ -1,0 +1,38 @@
+// Depth tiers, enums and brief validation. Keep in step with references/depth-and-types.md.
+
+export const TIERS = {
+  quick: { label: 'Quick primer', modules: [2, 3], lessons: [4, 9], minutes: [5, 8], mcqs: [2, 3], finalExam: 10, options: [3, 4] },
+  standard: { label: 'Standard', modules: [4, 6], lessons: [12, 30], minutes: [6, 12], mcqs: [3, 4], finalExam: 20, options: [4, 4] },
+  deep: { label: 'Deep dive', modules: [8, 12], lessons: [30, 60], minutes: [8, 15], mcqs: [4, 5], finalExam: 40, options: [4, 4] },
+};
+
+export const COURSE_TYPES = ['certification', 'project', 'general'];
+export const LEVELS = ['beginner', 'intermediate', 'advanced'];
+export const SOURCE_KINDS = ['web', 'confluence', 'jira', 'file', 'folder', 'transcript', 'upload'];
+export const BRIEF_SOURCE_KINDS = ['web', 'confluence', 'folder', 'file', 'jira', 'transcripts', 'upload'];
+export const TRUST = ['high', 'medium', 'low'];
+export const BLOCK_TYPES = ['text', 'callout', 'example', 'code', 'diagram'];
+export const REVIEW_EVERY = ['3m', '6m', '12m', 'on-change'];
+
+export function validateBrief(b) {
+  const errors = [];
+  const warnings = [];
+  if (!b || typeof b !== 'object') return { errors: ['Brief is not a JSON object'], warnings };
+  if (!COURSE_TYPES.includes(b.courseType)) errors.push(`courseType must be one of ${COURSE_TYPES.join(', ')}`);
+  if (!b.topic || !String(b.topic).trim()) errors.push('topic is required');
+  if (!TIERS[b.depth]) errors.push(`depth must be one of ${Object.keys(TIERS).join(', ')}`);
+  if (!b.audience || !b.audience.role) errors.push('audience.role is required');
+  if (b.audience && b.audience.level && !LEVELS.includes(b.audience.level)) errors.push(`audience.level must be one of ${LEVELS.join(', ')}`);
+  if (!b.outcome || !String(b.outcome).trim()) warnings.push('outcome is empty: objectives will be drafted from the topic alone');
+  const enabled = (b.sources || []).filter((s) => s && s.enabled);
+  if (!enabled.length) errors.push('at least one source kind must be enabled');
+  for (const s of b.sources || []) {
+    if (s && !BRIEF_SOURCE_KINDS.includes(s.kind)) errors.push(`unknown source kind "${s.kind}"`);
+  }
+  const g = b.governance || {};
+  if (g.hosting && !['internal', 'public'].includes(g.hosting)) errors.push('governance.hosting must be internal or public');
+  if (g.clientData && g.hosting === 'public') errors.push('clientData is true, so hosting must be internal');
+  if (g.reviewEvery && !REVIEW_EVERY.includes(g.reviewEvery)) errors.push(`governance.reviewEvery must be one of ${REVIEW_EVERY.join(', ')}`);
+  if (b.courseType === 'project' && g.hosting === 'public') warnings.push('project onboarding course set to public hosting: confirm no internal content is included');
+  return { errors, warnings };
+}

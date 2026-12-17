@@ -1,0 +1,75 @@
+# Writing rules for lessons and questions
+
+These rules apply to every lesson-writer and verifier run.
+
+## Grounding
+
+- Every factual claim in a lesson must come from a source listed in the lesson's `sources`. If a claim has no source, cut it or mark it in your report as unsupported.
+- When sources disagree, follow the brief's source priority (the higher-trust and higher-listed source wins) and mention the disagreement if it matters to the learner.
+- Low-trust sources (transcripts, informal notes) can raise a topic, never settle a fact.
+- Do not invent numbers, dates, product names, version numbers, quotes or case studies. If an example needs specifics, make it clearly hypothetical ("Suppose a team…").
+
+## Citations in the text (required)
+
+- Put a citation marker right after each claim, using the source id: `Test sets should mirror real traffic [^A1.S1].` Several sources: `[^A1.S1][^A2.S4]`.
+- Every passage of 12 words or more in a `text`, `callout` or `example` block needs at least one marker. This covers paragraphs, lists and tables. `cf check` blocks a module that has an uncited passage.
+- Cite only sources listed in the lesson's `sources`, and only for what that source actually says. A source on the same topic that does not make the claim is not support.
+- A worked example cites the source for the principle it applies. Hypothetical numbers in it must be labelled as hypothetical ("Suppose…").
+- On the course site the markers become numbered references that open the lesson's Sources tab, so learners can check every claim.
+
+## Plain style: no AI slop
+
+Write like a senior practitioner explaining to a colleague: specific, concrete, brief. `cf check` blocks the stock phrases listed in `quality-rules.json` → `slop.errorPhrases`, and the verifier flags padding.
+
+- Lead with the point. No "In this lesson we will…", no "Have you ever wondered…", no scene-setting.
+- Prefer concrete nouns, real numbers from sources and named things over adjectives. Not "a robust, comprehensive approach", but what the approach is.
+- No hype or filler words: delve, landscape, journey, unlock, leverage, seamless, crucial, game-changer, and the rest of the list.
+- No vague attributions ("studies show", "experts agree"). Name the source and cite it, or cut the claim.
+- One idea per sentence. Short sentences. Active voice. Few em dashes; use full stops.
+- Don't restate the previous sentence, and don't end a paragraph by summarising it.
+- Don't write rhythm for its own sake: no triplets of adjectives, no "not only… but also", no rhetorical questions.
+- No exclamation marks, no emoji, no praise of the learner.
+- Examples are specific to this topic and grounded in the sources, not generic ("a company wants to improve efficiency").
+
+## Copyright
+
+- Paraphrase. Do not copy sentences from sources. At most one short quotation (under 15 words) per source in the whole course, in quotation marks, with the source named.
+- Do not reproduce tables, figures or code longer than a few lines from a source; write your own example instead.
+- Certification courses: never reproduce or reconstruct real exam questions.
+
+## Confidentiality and redaction (project courses, and any brief with `clientData: true`)
+
+Before a module file is written, remove: passwords, keys, tokens, connection strings, internal hostnames and IPs, personal names attached to opinions or performance, customer or client names unless the brief says they may appear, personal data, and anything marked confidential beyond the course's audience. Replace with a role or a placeholder such as `[SERVICE]`.
+
+## Lesson shape
+
+A lesson is 5–15 minutes of reading (about 180 words per minute, plus time for examples). Use this order unless the topic needs another:
+
+1. **Why it matters** — one short paragraph tying the lesson to the learner's job.
+2. **Core idea** — explain the concept plainly. Define a term the first time it appears.
+3. **Worked example** — an `example` block, concrete and realistic.
+4. **Common mistakes or tips** — a `callout` block.
+5. **Key takeaways** — 2–4 bullets in `keyTakeaways`.
+
+Write for the brief's audience and level. Use short sentences, active voice and plain words. Prefer one diagram that explains structure over several decorative ones. Use `code` blocks only when the audience writes code.
+
+## MCQ rules
+
+- Exactly one correct option. Four options for standard and deep courses; three or four for quick primers.
+- Every option has a `why`: for the correct one, why it is right; for each distractor, the misconception it represents and why it is wrong.
+- Distractors are plausible: drawn from real mistakes, near-misses or common confusions. No joke options.
+- No "all of the above", "none of the above" or "both A and B". The options are shuffled on screen.
+- Avoid negatives in stems. If unavoidable, write the negative in capitals ("Which is NOT…").
+- **Option parity.** Write the correct option first, then write every distractor to the same length (within about 15%) and the same grammatical shape. The correct option must not be the longest, most detailed, most hedged or most "best-practice-sounding" one. Vary where the correct option falls: across a module it should be the longest, the shortest or in between about as often as chance. Making every correct answer short is as much a giveaway as making it long. `cf check` blocks any question whose correct option is clearly longer than all distractors, and `cf validate` blocks a course where the correct option is the longest more often than about a third of the time.
+- No absolutes (always, never, only, all) that appear only in distractors, and no stem words echoed only in the correct option.
+- Spread the correct answer across positions a, b, c, d.
+- For intermediate and advanced learners, test application ("A team sees X; what should they do?") rather than recall of definitions.
+- Each question maps to one objective and cites the sources that support its answer.
+- Questions must be answerable from the course content, and must not be answerable from the wording alone: the quiz-auditor answers every question blind (stems and options only) and blocks any it can get right from cues.
+- Each `why` is one or two plain sentences: the reasoning, not a restatement of the option.
+
+## Glossary, cheat sheet, final exam
+
+- Glossary definitions: one or two sentences, in the course's own words.
+- Cheat sheet: one page of the decisions, rules of thumb and checklists a learner would pin above their desk. No new facts that are not in the lessons.
+- Final exam: new questions (do not reuse lesson questions), spread across objectives (and exam domains by weight for certification courses).

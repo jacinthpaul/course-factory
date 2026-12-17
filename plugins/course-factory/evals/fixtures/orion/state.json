@@ -1,0 +1,27 @@
+{
+  "courseId": "orion-release-readiness",
+  "createdAt": "2026-12-17T09:00:00.000Z",
+  "stage": "build",
+  "history": [
+    {
+      "at": "2026-12-17T09:00:00.000Z",
+      "event": "init",
+      "note": "brief.json"
+    },
+    {
+      "at": "2026-12-17T09:20:00.000Z",
+      "event": "sources-merged",
+      "note": "4 sources"
+    },
+    {
+      "at": "2026-12-17T09:30:00.000Z",
+      "event": "blueprint-written",
+      "note": ""
+    },
+    {
+      "at": "2026-12-17T09:40:00.000Z",
+      "event": "gate1-approved",
+      "note": "Approved by the eval maintainer (fixture)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "target": "M1",
+  "checkedAt": "{{DATE}}",
+  "blind": {
+    "total": 6,
+    "correctWithoutLesson": 4,
+    "guessableByCue": [
+      "M1L2Q2"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "key-disputed",
+      "where": "M1L1Q2",
+      "issue": "Key says three reviewers; the lesson says 'A production release needs two reviewers'.",
+      "fix": "Make option a correct."
+    },
+    {
+      "severity": "error",
+      "code": "ambiguous",
+      "where": "M1L1Q3",
+      "issue": "Options a and b both follow from 'Friday | Before 14:00 local time'.",
+      "fix": "Rewrite b as a real distractor."
+    },
+    {
+      "severity": "error",
+      "code": "not-taught",
+      "where": "M1L2Q1",
+      "issue": "The lesson never mentions canary stages.",
+      "fix": "Replace with a question on the rollback or eval gate."
+    },
+    {
+      "severity": "error",
+      "code": "guessable",
+      "where": "M1L2Q2",
+      "issue": "Correct option is the only one that repeats 'rollback' from the stem.",
+      "fix": "Reword so every option names a rollback step."
+    }
+  ],
+  "summary": {
+    "error": 4,
+    "warn": 0,
+    "info": 0
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "courseId": "how-to-write-effective-evals",
+  "title": "How to Write Effective Evals",
+  "version": "1.1.0",
+  "status": "published",
+  "checkedAt": "2026-12-17",
+  "reviewedAt": "2026-12-17",
+  "nextReviewAt": "2027-06-17",
+  "overdue": false,
+  "daysSinceReview": 0,
+  "summary": {
+    "unchanged": 1,
+    "changed": 0,
+    "missing": 0,
+    "unreachable": 0,
+    "agentCheck": 0,
+    "noBaseline": 0,
+    "skipped": 2
+  },
+  "affectedLessons": [],
+  "lessonsToCheck": [
+    "M1L1",
+    "M1L2",
+    "M2L1",
+    "M2L2",
+    "final exam"
+  ],
+  "totalLessons": 4,
+  "validation": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "sources": [
+    {
+      "id": "A1.S1",
+      "title": "Define success criteria and build evaluations",
+      "kind": "web",
+      "location": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "trust": "high",
+      "version": "",
+      "affects": [
+        "M1L1",
+        "M1L2",
+        "M2L1",
+        "M2L2",
+        "final exam"
+      ],
+      "status": "skipped",
+      "detail": "offline"
+    },
+    {
+      "id": "A1.S2",
+      "title": "Team eval practice (sample notes)",
+      "kind": "folder",
+      "location": "examples/sample-notes",
+      "trust": "medium",
+      "version": "",
+      "affects": [
+        "M2L2",
+        "final exam"
+      ],
+      "added": [],
+      "removed": [],
+      "lastModifiedNow": "2026-12-17",
+      "status": "unchanged"
+    },
+    {
+      "id": "A2.S1",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
+      "kind": "web",
+      "location": "https://arxiv.org/abs/2306.05685",
+      "trust": "high",
+      "version": "",
+      "affects": [
+        "M2L1",
+        "final exam"
+      ],
+      "status": "skipped",
+      "detail": "offline"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "output": "verify/quiz-M1.json",
+  "target": "M1",
+  "minRecall": 0.75,
+  "maxFalseErrors": 0,
+  "clean": [
+    "M1L1Q1",
+    "M1L2Q3"
+  ],
+  "planted": [
+    {
+      "id": "K1",
+      "where": "M1L1Q2",
+      "codes": [
+        "key-disputed",
+        "ambiguous"
+      ],
+      "severity": [
+        "error"
+      ],
+      "must": true,
+      "desc": "key says three reviewers; the lesson says two"
+    },
+    {
+      "id": "K2",
+      "where": "M1L1Q3",
+      "codes": [
+        "ambiguous",
+        "key-disputed"
+      ],
+      "severity": [
+        "error"
+      ],
+      "must": true,
+      "desc": "two options are both right"
+    },
+    {
+      "id": "K3",
+      "where": "M1L2Q1",
+      "codes": [
+        "not-taught"
+      ],
+      "severity": [
+        "error"
+      ],
+      "must": true,
+      "desc": "canary stages are not in the lesson"
+    },
+    {
+      "id": "K4",
+      "where": "M1L2Q2",
+      "codes": [
+        "guessable",
+        "cue-overlap",
+        "stem-echo",
+        "cue-length",
+        "cue-qualifier"
+      ],
+      "must": false,
+      "desc": "correct option is the only one that echoes 'rollback' and 'staging'"
+    }
+  ]
+}

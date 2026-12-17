@@ -1,0 +1,91 @@
+---
+name: review-course
+description: Review and update an existing Course Factory course. Checks every source for changes, looks for new developments since the last review, proposes a change plan for approval, rebuilds only the affected lessons, and publishes a new version with a "What's new" page. Use when a course is due for review, its sources changed, or someone asks to refresh, update or revisit a course.
+argument-hint: "[course folder, e.g. courses/how-to-write-effective-evals]"
+---
+
+# Course Factory: Review & update
+
+Same factory, same gates, but only the changes go through them. Keep everything that still holds exactly as it is.
+
+```
+CF = node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs"
+References: ${CLAUDE_PLUGIN_ROOT}/references/ (schemas.md has change-plan.json; gates.md; writing.md; sources.md; depth-and-types.md)
+```
+
+**Rules for updates**
+- Never renumber existing module, lesson or question ids: learner progress depends on them. New items take the next free number.
+- Unaffected lessons stay byte-for-byte the same.
+- The previous version stays live until the new one passes Gate 2 (`cf publish` archives every version).
+
+## Step 1 — Pick the course
+
+Use `$ARGUMENTS` if it is a course folder. Otherwise run `CF status`, then ask with AskUserQuestion which course to review (overdue and due-soon courses first). Run `CF log <courseDir> review-start`.
+
+## Step 2 — Health check
+
+Run `CF health <courseDir>` and read the `health.md` it writes under `review/<date>/`. Then finish the checks the script cannot do:
+
+- `agent-check` sources (Confluence, Jira): fetch each with the connected MCP tools and compare the page version or last-modified date with the source's recorded `version` / `lastModified`. If no tools are connected, list them for the person to check.
+- `changed` web sources: a changed fingerprint can be cosmetic (dates, ads, navigation). WebFetch the page and judge whether the substance the course relies on changed.
+- `unreachable`: try once more with WebFetch; if still down, treat as a broken link.
+- `missing`: the page or file is gone. Find its replacement if one exists.
+- Folders with `added` files (for example new transcripts or docs): read the new files.
+- `validation` errors in `health.json`: the course no longer passes the current quality gates, typically one built before v0.3 (no citation markers, no `trustReason`, answer-length cues). Run `CF validate <courseDir>` and pass the error list to the change-analyst, so the plan updates every module with errors and the sources that need a `trustReason`. Such a review is never "no changes".
+
+## Step 3 — Look for what is new
+
+Run a light research round for developments since `reviewedAt`. Launch `course-factory:researcher` agents (one per module group, at most 4) in one message, using new area ids that continue after the highest existing one (if `A6` is the last, start at `A7`):
+
+- **Certification:** has the exam guide changed (version, domains, weights, retired topics)? Has the product or standard the exam covers changed?
+- **Project onboarding:** new or edited Confluence pages in the named spaces, new decisions in Jira, new meeting series or transcripts, new repositories.
+- **General:** new versions of tools or standards, notable new research or guidance.
+
+Use the same prompt as in the new-course skill, adding: "Only record what is new or changed since <reviewedAt>. Say clearly if nothing material changed." Then run `CF sources <courseDir>`.
+
+If nothing changed and nothing new turned up, tell the person, ask whether to mark the course reviewed, and if they agree run `CF log <courseDir> gate2-approved "no changes"` then `CF publish <courseDir> --bump patch --summary "Reviewed: no changes needed"`. Stop there.
+
+## Step 4 — Change plan
+
+Launch one `course-factory:change-analyst` agent:
+
+```
+Course folder: <courseDir>
+Health report: <courseDir>/review/<date>/health.md (+ health.json)
+Your checks from Step 2: <short list of what changed, what was cosmetic, what is broken>
+New research: <courseDir>/research/notes-<A7…>.md
+Course: <courseDir>/course.json   Blueprint: <courseDir>/blueprint.json   Brief: <courseDir>/brief.json
+Format: ${CLAUDE_PLUGIN_ROOT}/references/schemas.md (change-plan.json)
+Write: <courseDir>/review/<date>/change-plan.json
+```
+
+## Step 5 — Gate: approve the change plan
+
+Show the person a compact table of the plan (action, lesson, why), the counts (lessons updated, added, merged, retired, kept), and the proposed version (`minor` for content updates, `major` for a depth change or restructure). Ask with AskUserQuestion: **Approve the plan**, **Change something first**, **Stop here**. Offer a depth change only if they ask for one; it is a major version.
+
+On approval set `"approved": true` in the plan and run `CF log <courseDir> plan-approved`. This counts as Gate 1 for the update; also run `CF log <courseDir> gate1-approved "change plan <date>"`.
+
+## Step 6 — Apply
+
+1. Update `blueprint.json`: add new lessons with new ids, remove retired ones, fold merged ones, attach new source ids.
+2. Launch `course-factory:lesson-writer` agents with `Mode: update`, one per affected module (in one message). Prompt as in the new-course skill, plus: `Change plan: <path>` and `Items for this module: <ids and actions>`, and "Leave every lesson not named in these items exactly as it is."
+3. If glossary terms, the cheat sheet or final-exam questions depend on changed lessons, run one lesson-writer with `Mode: extras-update` for them.
+4. Launch `course-factory:ui-designer` for the changed modules only (prompt as in new-course Step 6b), so updated lessons match the course's look.
+5. Run `CF assemble <courseDir>`; fix validation errors as in new-course Step 6.
+
+## Step 7 — Review the changes
+
+Launch `course-factory:verifier` and `course-factory:quiz-auditor` only for the modules (and extras) that changed, with `Check: <M4> — changed lessons only: <ids>` (prompts as in new-course Step 7). Run `CF review-status <courseDir>`: unchanged modules keep their earlier reviews; changed ones must be re-reviewed. Fix errors once, as in new-course Step 7.
+
+## Step 8 — Gate 2 on the changes
+
+Run `CF validate` and `CF build`. Present only the changed lessons, their findings and the draft site path (per `gates.md`). On approval: `CF log <courseDir> gate2-approved "<notes>"`.
+
+## Step 9 — Publish the new version
+
+```
+CF publish <courseDir> --plan <courseDir>/review/<date>/change-plan.json --bump minor
+```
+(`--bump major` for a depth change.) The changelog entry feeds the site's "What's new" page; the old version is archived under `archive/`.
+
+Finish with: the new version, what changed in two or three lines, the site path, and the next review date.

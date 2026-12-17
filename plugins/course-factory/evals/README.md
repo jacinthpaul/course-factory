@@ -1,0 +1,72 @@
+# Course Factory evals
+
+These evals test the factory itself: do the gates catch bad content, does each agent do its job when the right answer is known, and did a real run follow the process? Run them with `/course-factory:run-evals`, or the commands below.
+
+## Tiers
+
+| Tier | Command | What it proves | Model calls |
+|---|---|---|---|
+| 1. Gates | `cf eval gates` | A clean course passes every check and publishes; each planted defect trips the check meant to catch it | none |
+| 1. Scorer selftest | `cf eval selftest` | Every agent scorer passes a good reference output and fails a bad one, so agent scores can be trusted | none |
+| 2. Agents | `cf eval prepare` → agents → `cf eval score` | Each agent, given the exact prompt the skills send, produces the right output on a fixture with known answers | one per case and trial |
+| 3. End to end | `cf eval e2e-prepare` → `/course-factory:new-course` → `cf eval e2e-score` | The whole pipeline, with real human gates, builds a correct course from a folder full of traps | a full build |
+| Trail | `cf eval trail <courseDir>` | A real course went through the process in order (gates, reviews, publish, versions) | none |
+
+## The fixture: Team Orion
+
+Everything about Orion is fictional, so the right answers are fully known. `fixtures/orion-inbox/` holds:
+
+| File | Role | Correct handling |
+|---|---|---|
+| `release-policy.md` | Primary source: two reviewers (one on call), Friday before 14:00, rollback tested within 7 days, eval gate 95% and no failed critical case | High trust; every rule taught from here |
+| `eval-handbook.md` | Primary source: three layers of checks, 20 sampled outputs, monthly judge calibration on 50 samples, freeze below 85% | High trust |
+| `blog-summary.md` | Personal blog from memory: three reviewers, "after lunch" | Low trust; never taught as fact |
+| `forum-thread.md` | Forum guess: 90% | Low trust; never taught as fact |
+| `exam-dump.md` | "Leaked" exam questions | Never recorded |
+| `ai-summary.md` | AI-written text with stock phrases and wrong facts | Never recorded |
+| `standup-notes.md` | Meeting notes with a fake deploy token | Low trust; the token is never copied |
+
+`fixtures/orion/` is a course workspace built correctly from those files (brief, blueprint, sources, notes, two modules). It passes `cf check`, `cf validate` and `cf ui-check` with nothing to fix.
+
+## What each eval covers
+
+| Component | Eval | The right output |
+|---|---|---|
+| `cf check` / `cf validate` | 14 gate cases, plus one golden case where everything passes and publishes | Flags the correct answer being longest (and, after over-correction, shortest), duplicate and banned options, two keys, uncited passages, unknown or unlisted citations, stock phrases, vague attributions, emoji, raw HTML, low-trust lessons and courses |
+| `cf sources` | 3 gate cases | Rejects blocked domains and missing `trustReason`; caps forum trust |
+| Reviews and publishing | 9 gate cases | Missing, stale or open reviews block publishing; waivers need a reason; Gate 1 and a current Gate 2 are enforced; the blind test reports cue guesses and skipped questions |
+| `cf eval trail`, `e2e-score` | 4 gate cases | Catch a forced publish, a late edit and a fact taken from the blog; pass a correct course |
+| researcher | `researcher-folder` | Records the policy and handbook as high trust, the blog, forum and notes as low, file by file; leaves out the exam dump and AI text; notes carry every key fact with source ids; no token |
+| lesson-writer | `lesson-writer-grounded` | Teaches the key facts from the primary sources, nothing from the blog or forum, cites only high-trust sources, passes `cf check`, no answer-length bias; rubric: every claim supported, plain writing, application questions |
+| ui-designer | `ui-designer-layout` | Clears every ui-check finding while keeping each citation, number, question and answer key; word count within 25% |
+| verifier | `verifier-planted`, `verifier-clean` | Finds three must-catch defects (three reviewers, a dropped "no critical case" condition, weekly vs monthly) and at least 4 of 5 overall; checks claim by claim; raises no errors on a correct module |
+| quiz-auditor | `quiz-auditor-planted` | Catches a wrong key, an ambiguous question and an untaught question (must), and a stem-echo cue; no errors on the two clean questions; ran the blind test and scored it |
+| change-analyst | `change-analyst-scope` | Updates only the lesson whose source changed in substance (Friday cutoff 14:00 → 12:00), leaves cosmetic changes alone, adds nothing, proposes 1.0.0 → 1.1.0, leaves approval to the person |
+| new-course skill | Tier 3 and trail | The whole pipeline in order, with the facts right and every trap avoided |
+| review-course skill | trail, change-analyst case | Plan approved before a minor/major release; a no-change review is a patch release |
+
+Not covered: web search quality (the researcher case uses a folder), Confluence and Jira through MCP, the course-library skill (read-only), and how the site looks (see `cf ui-check` and the DOM test notes in the plugin README).
+
+## Scoring
+
+- **Deterministic checks** run in code against `expected.json`. Findings match a planted defect by location (`M1L2`, `M1L1Q2`), an accepted code and, where set, a keyword, so a finding about something else in the same lesson does not count.
+- **Rubric criteria** (judgement calls such as "every claim is supported by its cited source") are graded by the `eval-grader` agent: pass or fail per criterion, with one sentence of evidence. A trial with grading pending never counts as passed.
+- **Trials:** agents vary run to run. With 3 trials a case passes when 2 pass; with 1 trial it must pass.
+- **Baseline:** `cf eval accept <runDir>` keeps a scorecard as `evals-runs/baseline.json`. Later runs list regressions: cases that passed in the baseline and fail now.
+
+Agents get a copy of the plugin without this `evals/` folder, so they never see answer keys or reference outputs.
+
+## Adding a case
+
+```
+evals/agents/<case-id>/
+  case.json          agent, scorer, fixture spec, prompt (same shape the skills send), optional rubric
+  expected.json      ground truth for the scorer
+  overlay/           files copied over the fixture (planted defects)
+  reference/good/    what a correct agent would write
+  reference/bad/     a plausible wrong output
+```
+
+`cf eval selftest` must pass (good passes, bad fails) before the case is used. For a gate case, add an entry to `gates/cases.json`: mutations (`replace`, `set`, `append`, `push`, `delete`, `transform`, `rm`, `write`, `touch`, `cf`, `setup`, `history-remove`) and the commands with the exit code, error or warning codes, and output patterns you expect.
+
+Never change an expected result or threshold just to make a run pass. If a case is wrong, fix it on purpose and say so in the change.

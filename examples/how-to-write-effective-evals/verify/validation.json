@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-17T15:23:07.250Z",
+  "errors": [],
+  "warnings": [],
+  "stats": {
+    "modules": 2,
+    "lessons": 4,
+    "mcqs": 17,
+    "finalExamQuestions": 6,
+    "learnerMinutes": 26,
+    "sources": 3,
+    "sourcesByTrust": {
+      "high": 2,
+      "medium": 1,
+      "low": 0
+    },
+    "quality": {
+      "questions": 17,
+      "correctIsLongest": "3/17",
+      "correctIsShortest": "3/17",
+      "citations": 19,
+      "highTrustCitationShare": 89,
+      "words": 2836
+    }
+  }
+}

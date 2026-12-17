@@ -1,0 +1,65 @@
+{
+  "briefVersion": 1,
+  "courseType": "general",
+  "topic": "How to Write Effective Evals",
+  "outcome": "Design a small eval suite for an LLM feature: choose what to test, pick a grading method, use an LLM judge carefully, and use the results as a release gate.",
+  "audience": {
+    "level": "intermediate",
+    "role": "Engineers"
+  },
+  "language": "English",
+  "depth": "quick",
+  "assessments": {
+    "lessonMcqs": true,
+    "scenarioQuestions": true,
+    "finalExam": true,
+    "exercises": false,
+    "flashcards": true,
+    "cheatSheet": true
+  },
+  "sources": [
+    {
+      "kind": "web",
+      "enabled": true,
+      "details": "Vendor docs and papers"
+    },
+    {
+      "kind": "folder",
+      "enabled": true,
+      "details": "examples/sample-notes"
+    },
+    {
+      "kind": "confluence",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "jira",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "transcripts",
+      "enabled": false,
+      "details": ""
+    },
+    {
+      "kind": "upload",
+      "enabled": false,
+      "details": ""
+    }
+  ],
+  "style": {
+    "tone": "practitioner",
+    "visuals": "diagrams",
+    "theme": "electric"
+  },
+  "governance": {
+    "hosting": "internal",
+    "clientData": false,
+    "reviewEvery": "6m",
+    "gate1Reviewer": "",
+    "gate2Reviewer": ""
+  },
+  "notes": "Sample course used to test Course Factory v0.1"
+}

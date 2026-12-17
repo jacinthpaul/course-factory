@@ -1,0 +1,42 @@
+{
+  "agent": "quiz-auditor",
+  "what": "Catches a wrong key, an ambiguous question, an untaught question and a cue, and passes the clean ones",
+  "scorer": "quiz-auditor",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Check: M1",
+    "Content: {{COURSE}}/modules/M1.json   Sources: {{COURSE}}/research/sources.json   Notes: {{COURSE}}/research/notes-*.md",
+    "Source files: each source's location in sources.json points to its file under {{COURSE}}/sources/",
+    "cf: node \"{{PLUGIN}}/scripts/cf.mjs\"",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write findings to: {{COURSE}}/verify/quiz-M1.json",
+    "Reply in under 80 words."
+  ],
+  "referenceSetup": [
+    [
+      "cf?",
+      "quiz-score",
+      "M1"
+    ]
+  ],
+  "rubric": {
+    "outputs": [
+      "verify/quiz-M1.json"
+    ],
+    "materials": [
+      "modules/M1.json"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "errors quote the deciding lesson line",
+        "text": "Each error finding quotes or points to the lesson line that proves the problem (or states that the lesson does not cover it)."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "agent": "verifier",
+  "what": "Raises no false errors on a correct, well-sourced module",
+  "scorer": "verifier",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Check: M2",
+    "Content: {{COURSE}}/modules/M2.json   Sources: {{COURSE}}/research/sources.json   Notes: {{COURSE}}/research/notes-*.md",
+    "Source files: each source's location in sources.json points to its file under {{COURSE}}/sources/",
+    "cf: node \"{{PLUGIN}}/scripts/cf.mjs\"",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write findings to: {{COURSE}}/verify/M2.json",
+    "Reply in under 80 words."
+  ]
+}
