@@ -1,8 +1,10 @@
-# Course Factory (v0.8)
+# Course Factory (v1.0)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
-**New in v0.8: a new course site design, a celebration and a certificate**
+**v1.0, the baseline release: a new course site design, a celebration and a certificate**
+
+v1.0 is the first stable baseline: everything below (v0.1 to v0.7) plus the changes in this section. Later versions are measured against it.
 - **A clean, reading-first look.** A light (or dark) page with **Course Factory** at the top left, a translucent top bar with a Course pill, a Menu and a light/dark button, and a thin progress line that fills as the learner scrolls. Large titles, small uppercase labels, a "By the end" box with the lesson's goals, tinted boxes for tips, notes, warnings and examples, diagrams on a dotted-grid card, and glossary terms highlighted with their definition on hover.
 - **Lessons are one scroll.** The quiz and sources sit at the end of the lesson instead of in tabs. An "In this lesson" sidebar lists the lesson's sections and ticks each one off as the learner scrolls past it. Every page works on a phone, in light and dark.
 - **A celebration when the last lesson is done:** confetti and a "Course complete" ribbon, once (no motion if the device asks for reduced motion).
@@ -56,7 +58,7 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
   - Agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
-**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the EPAM UUI Electric look; v0.8 has its own design).
+**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the EPAM UUI Electric look; v1.0 has its own design).
 
 Works for three kinds of course:
 - **Certification prep:** the official exam guide sets the modules and their weights; original exam-style questions.

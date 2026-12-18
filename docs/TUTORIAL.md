@@ -1,6 +1,6 @@
 # Course Factory: a guided tour of the repository
 
-This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.8 of the plugin.
+This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v1.0 of the plugin, the baseline release.
 
 **Who it is for:** anyone who will use, review or extend the factory. You do not need to read code: each file is described by its job, its inputs and its outputs.
 
@@ -303,7 +303,7 @@ A real, complete course workspace exactly as the factory leaves it, after four r
 
 | File | What it is |
 |---|---|
-| `site/index.html`, `site/app.js`, `site/styles.css` | The live course website, copied from the v0.8 site template (the archives below keep the look each release shipped with). This is a Quick primer, so it has the celebration but no certificate. |
+| `site/index.html`, `site/app.js`, `site/styles.css` | The live course website, copied from the v1.0 site template (the archives below keep the look each release shipped with). This is a Quick primer, so it has the celebration but no certificate. |
 | `site/course-data.js` | The course content for the site, generated from `course.json` with local file paths removed. |
 | `archive/v1.0.0/course.json` and `site/` (4 files) | The first release, frozen. Its site predates the UUI theme, so it has no `vendor/` folder. |
 | `archive/v1.1.0/course.json` and `site/` (6 files) | The release after the first Review & update, in the UUI Electric look of v0.2 to v0.7. Its `site/vendor/uui-electric.css` holds the EPAM UUI Electric theme tokens, and `site/vendor/UUI-LICENSE.txt` the MIT licence that covers them (copyright EPAM Systems); v1.2.0 and v1.3.0 carry the same two files. |
