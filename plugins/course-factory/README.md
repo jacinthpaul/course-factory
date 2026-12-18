@@ -1,6 +1,12 @@
-# Course Factory (v1.0)
+# Course Factory (v1.1)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.1: EPAM OneHub Play, and readable diagrams**
+- **`cf package --target onehub`** prepares a course for EPAM OneHub Play: the whole course as one checked HTML file (Play's "Update via Copilot" works on HTML projects), plus the upload and access steps. Play always needs the EPAM sign-in; each project is "Only me and invited" or "Everyone at EPAM", and for a course with client data the check recommends "Only me and invited". Add `--embed-mermaid` when the course has diagrams. `/course-factory:deploy-course` offers it for internal courses and, with your go-ahead, uploads it in your browser, publishes it and sets the access you chose.
+- **Wide diagrams stay readable:** they keep at least 80% of their natural size and scroll sideways in their card instead of shrinking to fit. Diagram labels are drawn as SVG text, so a host page's own styles (Play adds some) cannot clip them, and diagrams wait for the web fonts before measuring.
+- The site's small uppercase labels use the class `eyebrow`, so they no longer collide with Mermaid's own `label` class inside diagrams.
+- **Evals:** 2 new gate cases (81 in all) for the OneHub package and its client-data advice.
 
 **v1.0, the baseline release: a new course site design, a celebration and a certificate**
 
@@ -92,7 +98,7 @@ Run these from the project folder where your courses should live. Each course ge
 | `/course-factory:new-course` | Opens the intake form or runs a short interview, then runs the full pipeline |
 | `/course-factory:new-course path/to/course-brief.json` | Starts from a brief you saved with the form |
 | `/course-factory:review-course courses/<id>` | Review & update: health check, change plan, rebuild, new version |
-| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
+| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: EPAM OneHub Play, GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
 | `/course-factory:course-library` | Lists courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Runs the factory's own evals: `gates` (seconds, no model calls), `agents`, `e2e`, or `trail courses/<id>` |
 

@@ -210,10 +210,10 @@
       case 'text': return '<div class="prose">' + md(b.md) + '</div>';
       case 'callout': {
         var tone = CALLOUT[b.tone] ? b.tone : 'note';
-        return '<aside class="box ' + tone + '"><div class="label">' + CALLOUT[tone] + '</div>' + (b.title ? '<p class="box-t">' + esc(b.title) + '</p>' : '') + '<div class="prose">' + md(b.md) + '</div></aside>';
+        return '<aside class="box ' + tone + '"><div class="eyebrow">' + CALLOUT[tone] + '</div>' + (b.title ? '<p class="box-t">' + esc(b.title) + '</p>' : '') + '<div class="prose">' + md(b.md) + '</div></aside>';
       }
       case 'example':
-        return '<section class="box example"><div class="label">Example</div>' + (b.title && !/^(worked )?example$/i.test(b.title) ? '<p class="box-t">' + esc(b.title) + '</p>' : '') + '<div class="prose">' + md(b.md) + '</div></section>';
+        return '<section class="box example"><div class="eyebrow">Example</div>' + (b.title && !/^(worked )?example$/i.test(b.title) ? '<p class="box-t">' + esc(b.title) + '</p>' : '') + '<div class="prose">' + md(b.md) + '</div></section>';
       case 'code':
         return '<figure><pre><code>' + esc(b.code) + '</code></pre>' + cap + '</figure>';
       case 'diagram':
@@ -254,10 +254,13 @@
   function renderDiagrams() {
     var els = Array.prototype.slice.call(document.querySelectorAll('.mermaid-src'));
     if (!els.length) return;
-    loadMermaid().then(function (mm) {
-      var dark = isDark();
+    // Wait for the web fonts first: Mermaid sizes each box from the text, and a font that arrives later would overflow it
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () {}) : Promise.resolve();
+    Promise.all([loadMermaid(), fontsReady]).then(function (res) {
+      var mm = res[0], dark = isDark();
       mm.initialize({
-        startOnLoad: false, securityLevel: 'strict', theme: 'base',
+        // SVG text labels, not HTML ones: a host page's own CSS (OneHub Play adds some) cannot then clip the text in a box
+        startOnLoad: false, securityLevel: 'strict', theme: 'base', htmlLabels: false, flowchart: { htmlLabels: false },
         themeVariables: dark
           ? { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: '#1b2747', primaryBorderColor: '#5b8cff', primaryTextColor: '#f3f3f5', lineColor: '#a2a2ad', textColor: '#f3f3f5', tertiaryColor: '#18181c', background: 'transparent' }
           : { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: '#f0f5ff', primaryBorderColor: '#2f63f0', primaryTextColor: '#17171b', lineColor: '#6e6e78', textColor: '#17171b', tertiaryColor: '#ffffff', background: 'transparent' }
@@ -265,6 +268,12 @@
       els.forEach(function (el, k) {
         mm.render('mmd-' + Date.now() + '-' + k, el.getAttribute('data-src')).then(function (r) {
           el.innerHTML = r.svg; el.classList.remove('mermaid-src');
+          // Keep text readable: a wide diagram shrinks to at most 80% of its natural size, then scrolls sideways in its card
+          var svg = el.querySelector('svg'), vb = svg && svg.viewBox && svg.viewBox.baseVal, box = el.clientWidth;
+          if (vb && vb.width && box) {
+            svg.removeAttribute('width'); svg.style.maxWidth = 'none'; svg.style.height = 'auto';
+            svg.style.width = Math.round(vb.width * 0.8 > box ? vb.width * 0.8 : Math.min(vb.width, box)) + 'px';
+          }
         }).catch(function () { /* keep the source visible */ });
       });
     }).catch(function () { /* offline: the source stays visible */ });
@@ -279,7 +288,7 @@
     g.forEach(function (item) {
       var re = new RegExp('(^|[^\\w-])(' + escRe(item.term) + ')(?=$|[^\\w-])', 'i');
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode: function (n) { return n.parentElement && n.parentElement.closest('a,code,pre,sup,button,.term,h1,h2,h3,h4,.qcard,.label,figcaption,.figure-card,th,#sec-sources,.meta') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
+        acceptNode: function (n) { return n.parentElement && n.parentElement.closest('a,code,pre,sup,button,.term,h1,h2,h3,h4,.qcard,.eyebrow,figcaption,.figure-card,th,#sec-sources,.meta') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
       });
       var node;
       while ((node = walker.nextNode())) {
@@ -395,7 +404,7 @@
   // ---------- pages ----------
   function goalBox(items, label) {
     if (!items.length) return '';
-    return '<div class="goalbox"><div class="label">' + esc(label || 'By the end') + '</div><ul>' + items.map(function (t) { return '<li>' + icon('check', 'sm') + '<span>' + inl(t) + '</span></li>'; }).join('') + '</ul></div>';
+    return '<div class="goalbox"><div class="eyebrow">' + esc(label || 'By the end') + '</div><ul>' + items.map(function (t) { return '<li>' + icon('check', 'sm') + '<span>' + inl(t) + '</span></li>'; }).join('') + '</ul></div>';
   }
   function moduleCard(m, mi) {
     var ls = (m.lessons || []).map(function (l) { return lessonById[l.id]; });
@@ -493,11 +502,11 @@
     h += goalBox((m.objectives || []).map(function (oid) { return objectiveById[oid] && objectiveById[oid].text; }).filter(Boolean));
     var mp = primers.filter(function (p) { return (p.modules || []).indexOf(m.id) >= 0; });
     if (mp.length) {
-      h += '<aside class="box note" style="margin-top:22px"><div class="label">New to ' + esc(primerTopics().filter(function (t) { return mp.some(function (p) { return p.topic === t; }); }).join(' or ')) + '?</div><div class="prose"><p>' +
+      h += '<aside class="box note" style="margin-top:22px"><div class="eyebrow">New to ' + esc(primerTopics().filter(function (t) { return mp.some(function (p) { return p.topic === t; }); }).join(' or ')) + '?</div><div class="prose"><p>' +
         mp.map(function (p) { var s = sourceById[p.source] || {}; return linkOrText(s.url, esc(s.title || p.topic)) + ' (' + esc(PRIMER_LEVEL[p.level] || p.level) + (p.minutes ? ', ' + esc(minutesLabel(Number(p.minutes))) : '') + ')'; }).join(' · ') +
         ' · <a href="#/start">All primers</a></p></div></aside>';
     }
-    h += '<div class="card" style="margin-top:26px"><div class="label">Lessons</div><ol class="lrows" style="border-top:0;margin-top:0">';
+    h += '<div class="card" style="margin-top:26px"><div class="eyebrow">Lessons</div><ol class="lrows" style="border-top:0;margin-top:0">';
     ls.forEach(function (e, i) {
       var d = !!S.done[e.l.id];
       h += '<li><a class="lrow' + (d ? ' is-done' : '') + (forRole(e) ? '' : ' dim') + '" href="#/lesson/' + esc(e.l.id) + '">' + dotHtml(d, i + 1) + '<span class="lrow-t">' + esc(e.l.title) + (d ? '<span class="sr"> (done)</span>' : '') + '</span><span class="lrow-m">' + esc(e.l.minutes || '?') + ' min' + ((e.l.quiz || []).length ? ' · ' + e.l.quiz.length + ' q' : '') + '</span></a></li>';
@@ -673,14 +682,14 @@
       var left = v.filter(function (e) { return !S.done[e.l.id]; });
       h += '<h1 class="title">Your certificate</h1><p class="lede">Finish every lesson to unlock your certificate of completion. A lesson counts as done when you have answered its questions.</p>';
       h += '<div class="card"><div class="row between"><strong>' + p.done + ' of ' + p.total + ' lessons done</strong><span class="muted small">' + p.pct + '%</span></div><div class="bar" style="height:6px;margin:10px 0 6px"><i style="width:' + p.pct + '%"></i></div>' +
-        '<div class="label" style="margin-top:18px">Still to do</div><ol class="lrows" style="border-top:0;margin:0">' + left.map(function (e) { return '<li><a class="lrow" href="#/lesson/' + esc(e.l.id) + '">' + dotHtml(false) + '<span class="lrow-t">' + esc(e.l.title) + '</span><span class="lrow-m">Module ' + (e.mi + 1) + '</span></a></li>'; }).join('') + '</ol></div>';
+        '<div class="eyebrow" style="margin-top:18px">Still to do</div><ol class="lrows" style="border-top:0;margin:0">' + left.map(function (e) { return '<li><a class="lrow" href="#/lesson/' + esc(e.l.id) + '">' + dotHtml(false) + '<span class="lrow-t">' + esc(e.l.title) + '</span><span class="lrow-m">Module ' + (e.mi + 1) + '</span></a></li>'; }).join('') + '</ol></div>';
       if (left[0]) h += '<div class="cta"><a class="btn primary" href="#/lesson/' + esc(left[0].l.id) + '">Continue' + icon('arrowR', 'sm') + '</a></div>';
       return shell('certificate', h + '</article>');
     }
     if (!S.completedAt) { S.completedAt = today(); save(); }
     h += '<h1 class="title">You did it</h1><p class="lede">Every lesson is done. ' + (S.name ? 'Here is your certificate of completion.' : 'Add your name, and your certificate of completion is ready.') + '</p>';
     if (!S.name || ui.editName) {
-      h += '<form class="card namecard" data-name-form><label class="label" for="cert-name">Your name, as it should appear on the certificate</label><div class="row"><input class="filter" id="cert-name" name="name" maxlength="80" autocomplete="name" value="' + esc(S.name) + '" placeholder="Full name" required style="flex:1;min-width:220px;max-width:none">' +
+      h += '<form class="card namecard" data-name-form><label class="eyebrow" for="cert-name">Your name, as it should appear on the certificate</label><div class="row"><input class="filter" id="cert-name" name="name" maxlength="80" autocomplete="name" value="' + esc(S.name) + '" placeholder="Full name" required style="flex:1;min-width:220px;max-width:none">' +
         '<button type="submit" class="btn primary">Save name</button>' + (S.name ? '<button type="button" class="btn ghost" data-cancel-name>Cancel</button>' : '') + '</div><p class="muted small" style="margin:10px 0 0">Saved only in this browser.</p></form>';
     }
     var exam = hasExam && S.exam.best != null ? 'Final exam ' + S.exam.best + '%' : '';

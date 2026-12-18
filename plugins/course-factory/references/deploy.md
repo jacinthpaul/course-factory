@@ -30,12 +30,13 @@ For internal courses every package also gets a `robots.txt` that disallows crawl
 | `static` | Whoever can reach the server | The server's or LMS's own permissions | A web server, an intranet site, SharePoint, or an LMS that accepts a web package |
 | `zip` | Whoever receives the file | Who you send it to | Nothing: upload to an LMS or Netlify Drop, or hand to IT |
 | `bundle` | Whoever receives the file | Who you send it to | Nothing: one `.html` file to email, post in Teams or Slack, attach in an LMS or open offline |
+| `onehub` | EPAM people only: Play always needs the EPAM sign-in, never public | Per project: "Only me and invited" (people you add, or a distribution list) or "Everyone at EPAM". Sending the link to the Play Marketplace lists it for all of EPAM | An EPAM account and a browser: upload at onehub.epam.com/play |
 
 Plan names and prices change. Before telling the person what a plan includes, check the host's current docs.
 
 ### When nothing else is available
 
-Use `cf bundle`. It inlines the styles, the course data and the app into one HTML file and verifies that nothing still points to a local file. Learners double-click it; progress is saved in their own browser. Two things load from the web if they can: the Inter and Roboto Mono fonts (it falls back to system fonts offline) and the Mermaid library for diagrams. `--embed-mermaid` downloads Mermaid once and puts it inside the file (about 3 MB more), so diagrams work fully offline. Where the CDN is blocked, pass `--mermaid-file <path>` with a copy of `mermaid.min.js` (for example from `npm pack mermaid@11`). Without either, diagrams show as text when offline.
+Use `cf bundle`. It inlines the styles, the course data and the app into one HTML file and verifies that nothing still points to a local file. Learners double-click it; progress is saved in their own browser. Two things load from the web if they can: the Inter and JetBrains Mono fonts (it falls back to system fonts offline) and the Mermaid library for diagrams. `--embed-mermaid` downloads Mermaid once and puts it inside the file (about 3 MB more), so diagrams work fully offline. Where the CDN is blocked, pass `--mermaid-file <path>` with a copy of `mermaid.min.js` (for example from `npm pack mermaid@11`). Without either, diagrams show as text when offline.
 
 ## What each package contains
 
@@ -45,8 +46,19 @@ Use `cf bundle`. It inlines the styles, the course data and the app into one HTM
 - `gitlab-pages`: the site in `public/` plus a `.gitlab-ci.yml` with a `pages` job.
 - `static`: the site as it is.
 - `zip`: `deploy/<id>-v<version>-site.zip`, read back after writing to check every file.
+- `onehub`: `deploy/onehub/<id>-v<version>.html`, the single-file course (one file rather than a zip, because Play's "Update via Copilot" works on HTML projects). Pass `--embed-mermaid` (or `--mermaid-file`) when the course has diagrams, so they do not depend on Play loading a script from the web.
 
 The steps for each target are written to `deploy/<target>-DEPLOY.md`, next to the package rather than inside it, because they mention local paths that must not be uploaded.
+
+### EPAM OneHub Play
+
+For EPAM courses, Play (onehub.epam.com/play) hosts the single-file course behind the EPAM sign-in. `CF package <courseDir> --target onehub --embed-mermaid` writes the file and the steps:
+
+1. In Play, **Upload project**: name it after the course, add a one-line description, drop in the `.html`, **Create**. It opens as a draft while Play processes it (a minute or two).
+2. Check the preview: home page, a lesson, a quiz, a diagram. Then **Publish**.
+3. Access, in the project's sharing settings: **Only me and invited** (add people, or a distribution list with Share with a group) or **Everyone at EPAM**. For a course with client data the check recommends "Only me and invited"; use "Everyone at EPAM" only when the person confirms it.
+4. Optional: **Show as a standalone app**, so the course opens without the OneHub menu. Do not send the link to the Marketplace unless the person wants it listed for all of EPAM.
+5. After a Review & update, upload the new `.html` as a new version from the project card and publish it; the link stays the same.
 
 ## After deploying
 

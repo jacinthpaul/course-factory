@@ -2227,6 +2227,80 @@
       ]
     },
     {
+      "id": "package-onehub",
+      "what": "An EPAM OneHub Play package is one checked HTML file, with the upload and access steps kept outside it",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "package",
+            "--target",
+            "onehub"
+          ],
+          "exit": 0,
+          "stdout": [
+            "package for EPAM OneHub Play: one HTML file",
+            "no local file references",
+            "onehub-DEPLOY\\.md",
+            "Everyone at EPAM"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-onehub-client-data",
+      "what": "For a course with client data, the OneHub steps recommend Only me and invited",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "clientData",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "onehub"
+          ],
+          "exit": 0,
+          "stdout": [
+            "with client data: on EPAM OneHub Play choose"
+          ]
+        },
+        {
+          "args": [
+            "package",
+            "--target",
+            "onehub"
+          ],
+          "exit": 0,
+          "stdout": [
+            "keep \"Only me and invited\""
+          ]
+        }
+      ]
+    },
+    {
       "id": "onboarding-materials-checklist",
       "what": "The checklist shows what the team gave, what to ask for, and which recordings need transcripts",
       "mutate": [

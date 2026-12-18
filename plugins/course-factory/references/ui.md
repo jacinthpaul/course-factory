@@ -21,7 +21,7 @@ Course sites have one clean, reading-first design: a light page (or a dark one),
 | `callout` `tone: warning` | Amber tinted box, WATCH OUT label | A common mistake, a risk |
 | `example` | Peach tinted box, EXAMPLE label, with the example's title in bold | A concrete, step-by-step case |
 | `code` | Light (or dark) code panel, JetBrains Mono | Code or config, only for audiences that use it |
-| `diagram` | Mermaid on a white card with a dotted grid, themed in the site's blue, with a centred caption under it | Flows, structures, decisions |
+| `diagram` | Mermaid on a white card with a dotted grid, themed in the site's blue, with a centred caption under it. A wide diagram keeps at least 80% of its natural size and scrolls sideways in its card, so its text stays readable | Flows, structures, decisions |
 | `keyTakeaways` | One rounded card per line, each with a green check | 2–4 lines to remember |
 | Lesson quiz | "Check your understanding" section: a count of answered questions, one card per question (QUESTION 1 OF 3), full-width option rows, then green/red feedback with the reason | Questions |
 | `primers` and `onboarding.links` (project courses) | A "Before you start" page (in the menu and as a card on the home page): the core time, then primers grouped by technology with a 101 or Refresher chip, time and reason, then "Project links" (recordings get a play icon). Modules a primer is tagged for show a "New to …?" note above the lesson list. Primers have their own section on the Sources page, not the main table | 101 and refresher links; kickoff, KT and deck links |
