@@ -1,8 +1,16 @@
-# Course Factory (v0.7)
+# Course Factory (v0.8)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
-**New in v0.7: a Demo depth for showing the factory**
+**New in v0.8: a new course site design, a celebration and a certificate**
+- **A clean, reading-first look.** A light (or dark) page with **Course Factory** at the top left, a translucent top bar with a Course pill, a Menu and a light/dark button, and a thin progress line that fills as the learner scrolls. Large titles, small uppercase labels, a "By the end" box with the lesson's goals, tinted boxes for tips, notes, warnings and examples, diagrams on a dotted-grid card, and glossary terms highlighted with their definition on hover.
+- **Lessons are one scroll.** The quiz and sources sit at the end of the lesson instead of in tabs. An "In this lesson" sidebar lists the lesson's sections and ticks each one off as the learner scrolls past it. Every page works on a phone, in light and dark.
+- **A celebration when the last lesson is done:** confetti and a "Course complete" ribbon, once (no motion if the device asks for reduced motion).
+- **Certificate of completion, for Deep dive (8+ hour) courses only.** A Certificate page unlocks when every lesson is done; the learner adds their name (and can edit it later) and sees a certificate with the course title, lessons, time, version, exam score and completion date. No download for now. Shorter courses never show it; `assessments.certificate: false` turns it off for a Deep dive.
+- **Evals:** 3 new gate cases (79 in all): a Deep dive course gets the certificate, a Deep dive brief can turn it off, and a shorter course never gets one.
+- The site template is now the factory's own code (no outside theme files). Briefs that say `"theme": "electric"` still work; new briefs use `auto`, `light` or `dark`.
+
+**From v0.7: a Demo depth for showing the factory**
 - Pick **Demo** in the intake form (or say "demo" in the interview): one module with one or two lessons, 5–10 minutes for the learner. The whole pipeline still runs: research, Gate 1, writing, independent reviews, Gate 2, publish and the site, so you can show the factory end to end in one sitting.
 - Its limits are hard, not advice: `cf blueprint` and `cf validate` refuse a second module, a third lesson, more than 10 minutes (reading plus one minute per question) or a final exam. `cf init` turns off the final exam, exercises and the module Sample gate, since the module is the whole course.
 - **Evals:** 5 new gate cases (76 in all), including a one-lesson demo taken all the way to publish with a clean trail.
@@ -47,7 +55,7 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
   - Agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
-**From v0.2:** course sites use the EPAM UUI **Electric** look (light and dark), laid out by a dedicated `ui-designer` agent and measured by `cf ui-check`.
+**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the EPAM UUI Electric look; v0.8 has its own design).
 
 Works for three kinds of course:
 - **Certification prep:** the official exam guide sets the modules and their weights; original exam-style questions.

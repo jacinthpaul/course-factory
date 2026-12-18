@@ -2192,7 +2192,7 @@
           ],
           "exit": 0,
           "stdout": [
-            "zip verified: 6 files"
+            "zip verified: 4 files"
           ]
         }
       ]
@@ -3926,6 +3926,81 @@
           "exit": 1,
           "stdout": [
             "a demo has no final exam"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "certificate-deep-only",
+      "what": "A Deep dive (8+ hour) course gets the certificate of completion",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "depth",
+          "value": "deep"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "certificate of completion: on"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "certificate-off-in-brief",
+      "what": "A Deep dive course whose brief turns the certificate off has none",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "depth",
+          "value": "deep"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "assessments.certificate",
+          "value": false
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "certificate of completion: off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "certificate-not-on-shorter",
+      "what": "A shorter course never gets a certificate, even if its brief asks for one",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "assessments.certificate",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "certificate of completion"
           ]
         }
       ]

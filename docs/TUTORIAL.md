@@ -1,6 +1,6 @@
 # Course Factory: a guided tour of the repository
 
-This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.7 of the plugin.
+This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.8 of the plugin.
 
 **Who it is for:** anyone who will use, review or extend the factory. You do not need to read code: each file is described by its job, its inputs and its outputs.
 
@@ -58,11 +58,11 @@ course-factory/                                  ← the repository root is a Cl
 │   ├── references/    (9 files)                 ← the rulebook every agent and check reads
 │   ├── scripts/       (11 files)                ← cf.mjs and its library: checks, build, publish, deploy, onboarding,
 │   │                                               memory, evals
-│   ├── site-template/ (5 files)                 ← the course website (UUI Electric theme)
+│   ├── site-template/ (3 files)                 ← the course website (light and dark)
 │   ├── ui/intake.html                           ← the intake form you fill in to start a course
 │   └── evals/         (72 files)                ← tests for the factory itself
 └── examples/
-    ├── how-to-write-effective-evals/ (63 files) ← a complete sample course, published four times
+    ├── how-to-write-effective-evals/ (61 files) ← a complete sample course, published four times
     ├── sample-notes/  (2 files)                 ← a stand-in "team folder" the sample course uses as a source
     └── onboarding-brief.json                    ← a fictional project onboarding brief, for trying the checklist
 ```
@@ -164,7 +164,7 @@ Agents read these before they work, and the `cf` script enforces the parts that 
 | `gates.md` | What a person sees and decides at Gate 1 (the blueprint, its further-reading picks, and for onboarding the time, missing materials and primers), the Sample gate (the preview site, the sample's scorecard, and questions on content, depth, tone, format and question style) and Gate 2 (quality scorecard, open findings, draft site), and who should approve each. |
 | `deploy.md` | How a course is shared: what `cf deploy-check` blocks, each target's default visibility and how to restrict access (GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, static, zip, one HTML file), what each package contains, and what to check after deploying. |
 | `memory.md` | What goes into course memory and factory memory, who writes it and when, and what never goes in (facts for lessons, secrets, client details in factory memory). How agents use the digest, and why quality rules always win over a preference. |
-| `ui.md` | How each content block appears on the UUI Electric site, the presentation rules `cf ui-check` measures (paragraph and block length, breaks between runs of text, visuals in longer lessons, diagram captions and size, table width, title, stem and option length, missing takeaways, minutes estimate), how further reading appears, the theme options, and what a UI pass may and may not change. |
+| `ui.md` | How the course site lays out pages (one-scroll lessons, the "In this lesson" sidebar, the celebration, the Deep dive certificate) and how each content block appears, the presentation rules `cf ui-check` measures (paragraph and block length, breaks between runs of text, visuals in longer lessons, diagram captions and size, table width, title, stem and option length, missing takeaways, minutes estimate), how further reading appears, the theme options, and what a UI pass may and may not change. |
 | `quality-rules.json` | The machine-readable thresholds behind the quality gates: answer-cue limits (length ratio, maximum share of correct-is-longest and correct-is-shortest), slop phrase and word lists, citation rules (minimum high-trust share), blocked domains and per-domain trust caps, and the further-reading limits (1–2 items, high trust, reason length), and the onboarding limits (default and maximum hours, minutes per question, primer levels, trust, count and length). Edit this to tune the gates; `cf check` and `cf validate` read it directly. |
 
 ### 4.6 Scripts: the deterministic engine (`plugins/course-factory/scripts/`)
@@ -191,11 +191,9 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 
 | File | What it does |
 |---|---|
-| `index.html` | The page shell: loads the Source Sans 3 and Roboto Mono fonts, the UUI theme tokens, the site styles, then `course-data.js` and `app.js`. |
-| `app.js` | The whole site as one script: home page, module and lesson pages, lesson tabs (lesson, quiz, sources), numbered citation links that open the Sources tab, quizzes with instant feedback, glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, light and dark themes, a banner on draft and sample previews, further reading at the end of each module, in the lesson Sources tab and on the Sources page, and for onboarding courses a "Before you start" page with primers by technology and project links, plus a "New to …?" note on the modules that rely on a primer. Diagrams render with Mermaid from a CDN, or from a copy embedded in a single-file bundle. |
-| `styles.css` | The layout and components in the UUI Electric look: main menu, sidebar tree, panels, tabs, alerts, badges, tables, cards, timeline, citation markers, and the dark-mode adjustments. |
-| `vendor/uui-electric.css` | EPAM UUI Electric theme tokens (colours, radius, typography variables) for light and dark, with web-font imports removed. |
-| `vendor/UUI-LICENSE.txt` | The MIT licence that covers the UUI theme files (copyright EPAM Systems). |
+| `index.html` | The page shell: loads the Inter and JetBrains Mono fonts (the site falls back to system fonts offline), the site styles, then `course-data.js` and `app.js`. |
+| `app.js` | The whole site as one script: the top bar (Course Factory at the top left, Course pill, Menu, light/dark button) and the scroll progress line; home page, module pages, and lesson pages as one scroll (goals, numbered sections, key takeaways, quiz, sources) with an "In this lesson" sidebar that ticks off sections as the learner scrolls; numbered citation links that jump to the lesson's Sources; glossary terms highlighted in lessons with their definition; quizzes with instant feedback; a one-time celebration when the last lesson is done; for Deep dive courses, a Certificate page that unlocks with every lesson done and takes the learner's name; glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, light and dark themes, a banner on draft and sample previews, further reading at the end of each module, in each lesson's Sources section and on the Sources page, and for onboarding courses a "Before you start" page with primers by technology and project links, plus a "New to …?" note on the modules that rely on a primer. Diagrams render with Mermaid from a CDN, or from a copy embedded in a single-file bundle. |
+| `styles.css` | The whole look: colour and font tokens for light and dark at the top, then the top bar, sidebar, labels and titles, goal box, tinted callouts, diagram cards, quiz cards, chips, tables, pager cards, certificate, celebration, phone layout, reduced motion and print styles. |
 
 ### 4.8 Intake form (`plugins/course-factory/ui/intake.html`)
 
@@ -206,7 +204,7 @@ A standalone page you open in any browser. It asks for the topic, course type, e
 | File or folder | What it does |
 |---|---|
 | `README.md` | What the eval tiers prove, the Orion fixture and its traps, what each eval covers, how scoring works, and how to add a case. |
-| `gates/cases.json` | 76 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
+| `gates/cases.json` | 79 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
 | `e2e/orion.json` | Expectations for the end-to-end run: facts the finished course must teach, facts it must never repeat from the blog or forum, sources it must never record, the fake token that must appear nowhere, and the minimum high-trust citation share. |
 
 **The Orion fixture** is a fictional team whose right answers are fully known, so agent output can be scored exactly.
@@ -305,10 +303,10 @@ A real, complete course workspace exactly as the factory leaves it, after four r
 
 | File | What it is |
 |---|---|
-| `site/index.html`, `site/app.js`, `site/styles.css`, `site/vendor/uui-electric.css`, `site/vendor/UUI-LICENSE.txt` | The live course website, copied from the site template. |
+| `site/index.html`, `site/app.js`, `site/styles.css` | The live course website, copied from the v0.8 site template (the archives below keep the look each release shipped with). This is a Quick primer, so it has the celebration but no certificate. |
 | `site/course-data.js` | The course content for the site, generated from `course.json` with local file paths removed. |
 | `archive/v1.0.0/course.json` and `site/` (4 files) | The first release, frozen. Its site predates the UUI theme, so it has no `vendor/` folder. |
-| `archive/v1.1.0/course.json` and `site/` (6 files) | The release after the first Review & update, in the UUI Electric look. |
+| `archive/v1.1.0/course.json` and `site/` (6 files) | The release after the first Review & update, in the UUI Electric look of v0.2 to v0.7. Its `site/vendor/uui-electric.css` holds the EPAM UUI Electric theme tokens, and `site/vendor/UUI-LICENSE.txt` the MIT licence that covers them (copyright EPAM Systems); v1.2.0 and v1.3.0 carry the same two files. |
 | `archive/v1.2.0/course.json` and `site/` (6 files) | The release with citations. |
 | `archive/v1.3.0/course.json` and `site/` (6 files) | The current release, with further reading at the end of each module. |
 
@@ -356,10 +354,11 @@ You get one line per command, grouped into course commands and eval commands. Ea
 **Exercise 2: look at a finished course (3 min)**
 
 Open `scratch/my-course/site/index.html` in your browser. Open a lesson, then:
-- Click a small citation number: it opens the lesson's Sources tab.
+- Scroll the lesson and watch "In this lesson" tick off each section; click a small citation number to jump to the lesson's sources.
 - Take the quiz: each option explains why it is right or wrong.
 - Try the glossary flashcards and the final exam.
-- Switch your system to dark mode and reload: the site follows it (a course can also fix light or dark in its brief).
+- Press the round button at the top right to switch between light and dark (by default the site follows your system setting).
+- Answer the questions in all four lessons to see the celebration. The certificate only appears on Deep dive (8+ hour) courses: to see it, copy the course, set `"depth": "deep"` in the copy's `course.json` and run `cf build` on the copy.
 
 Also open `plugins/course-factory/ui/intake.html`: this is where a new course starts.
 
@@ -447,7 +446,7 @@ node plugins/course-factory/scripts/cf.mjs eval selftest
 node plugins/course-factory/scripts/cf.mjs eval list
 ```
 
-`eval gates` runs 76 cases in about a minute and ends with `✔ gate evals: all 76 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
+`eval gates` runs 79 cases in about a minute and ends with `✔ gate evals: all 79 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
 
 **Exercise 11: build your own course (20–40 min, in Claude Code)**
 

@@ -409,7 +409,7 @@ function cmdAssemble(pos, flags = {}) {
     language: bp.language || brief.language || 'English',
     objectives: bp.objectives,
     assessments: brief.assessments || {},
-    style: { theme: 'electric', ...(brief.style || {}) },
+    style: { theme: 'auto', ...(brief.style || {}) },
     flashcards: !!(bp.extras?.flashcards || brief.assessments?.flashcards),
     hosting: g.clientData ? 'internal' : (g.hosting || 'internal'),
     clientData: !!g.clientData,
@@ -629,6 +629,8 @@ function cmdValidate(pos) {
 }
 
 // ---------- build ----------
+// Certificate of completion: only Deep dive courses (8+ hours) have one; assessments.certificate: false turns it off
+const hasCertificate = (course) => course.depth === 'deep' && course.assessments?.certificate !== false;
 function siteData(course, draft) {
   const clean = JSON.parse(JSON.stringify(course));
   clean.draft = draft;
@@ -642,6 +644,7 @@ function siteData(course, draft) {
       url: isUrl && (!internal || course.hosting === 'internal') ? s.location : '',
     };
   });
+  clean.certificate = hasCertificate(course);
   delete clean.assessments;
   if (clean.onboarding && course.hosting === 'public') clean.onboarding.links = [];
   return clean;
@@ -677,6 +680,8 @@ function cmdBuild(pos, flags) {
   const draft = course.status === 'sample' ? 'sample' : course.status !== 'published';
   const target = buildSite(dir, course, { out: flags.out, draft });
   console.log(`✔ site built: ${path.join(target, 'index.html')}${draft === 'sample' ? ' (sample preview for the sample gate)' : draft ? ' (draft banner on)' : ''}`);
+  if (hasCertificate(course)) console.log('  certificate of completion: on (unlocks when every lesson is done)');
+  else if (course.depth === 'deep') console.log('  certificate of completion: off (the brief turns it off)');
 }
 
 // ---------- publish ----------

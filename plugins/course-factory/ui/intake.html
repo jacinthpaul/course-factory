@@ -137,6 +137,7 @@ Glossary and cheat sheet</span></span></label>
 <label><input type="checkbox" id="flashcards"> Flashcards</label>
 <label><input type="checkbox" id="cheatSheet" checked> Cheat sheet</label>
 <label title="1 or 2 original papers, standards or white papers at the end of each module"><input type="checkbox" id="furtherReading" checked> Further reading (original works)</label>
+<label title="Unlocks when every lesson is done; the learner adds their name. Deep dive (8+ hour) courses only" id="cert-l"><input type="checkbox" id="certificate" checked> Certificate of completion <span style="color:var(--muted)">(Deep dive only)</span></label>
 </div>
 </section>
 
@@ -163,7 +164,7 @@ Glossary and cheat sheet</span></span></label>
 <div class="g3">
 <div><label class="l" for="tone">Tone</label><select id="tone"><option value="practitioner">Practitioner</option><option value="conversational">Conversational</option><option value="formal">Formal</option></select></div>
 <div><label class="l" for="visuals">Visuals</label><select id="visuals"><option value="diagrams">Diagrams + examples</option><option value="text">Text-first</option><option value="code">Code-heavy</option></select></div>
-<div><label class="l" for="theme">Site theme</label><select id="theme"><option value="electric">UUI Electric (follows light/dark)</option><option value="electric-light">UUI Electric, light only</option><option value="electric-dark">UUI Electric, dark only</option></select></div>
+<div><label class="l" for="theme">Site theme</label><select id="theme"><option value="auto">Light or dark, following the learner's device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
 </div>
 </section>
 
@@ -302,7 +303,7 @@ Glossary and cheat sheet</span></span></label>
       audience: { role: $('role').value.trim() || 'Mixed team', level: val('level') },
       language: $('language').value.trim() || 'English',
       depth: val('depth'),
-      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
+      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].concat(val('depth') === 'deep' ? ['certificate'] : []).reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
       sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
       style: { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value },
       governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value, sampleGate: $('sampleGate').value },
@@ -325,6 +326,7 @@ Glossary and cheat sheet</span></span></label>
     var b = brief(), t = TIERS[b.depth];
     $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label + (b.onboarding ? ' · ' + b.onboarding.timeBudgetHours + ' h budget' : '');
     $('ob-sec').hidden = b.courseType !== 'project';
+    $('certificate').disabled = b.depth !== 'deep'; $('cert-l').style.opacity = b.depth === 'deep' ? '' : '0.5';
     $('s-mod').textContent = t.mod; $('s-les').textContent = t.les; $('s-mcq').textContent = t.mcq; $('s-time').textContent = t.time;
     if (b.governance.clientData) { $('hosting').value = 'internal'; $('hosting').disabled = true; $('host-note').hidden = false; }
     else { $('hosting').disabled = false; $('host-note').hidden = true; }
@@ -370,7 +372,7 @@ Glossary and cheat sheet</span></span></label>
       Object.keys(b.assessments || {}).forEach(function (k) { if ($(k)) $(k).checked = !!b.assessments[k]; });
       if (Array.isArray(b.sources) && b.sources.length) srcState = SOURCES.map(function (m) { var s = b.sources.filter(function (x) { return x.kind === m.kind; })[0]; return s ? { kind: m.kind, enabled: !!s.enabled, details: s.details || '' } : { kind: m.kind, enabled: false, details: '' }; })
         .sort(function (a, c) { var ia = b.sources.findIndex(function (x) { return x.kind === a.kind; }), ic = b.sources.findIndex(function (x) { return x.kind === c.kind; }); return (ia < 0 ? 99 : ia) - (ic < 0 ? 99 : ic); });
-      var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = st.theme;
+      var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = /light$/.test(st.theme) ? 'light' : /dark$/.test(st.theme) ? 'dark' : 'auto';
       var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
       $('notes').value = b.notes || '';
       var ob = b.onboarding || {};

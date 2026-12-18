@@ -55,7 +55,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
     { "kind": "transcripts", "enabled": false, "details": "" },
     { "kind": "upload", "enabled": false, "details": "" }
   ],
-  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "electric" },
+  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "auto" },
   "governance": {
     "gate1Reviewer": "", "gate2Reviewer": "",
     "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
@@ -69,7 +69,8 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `depth`: `demo` | `quick` | `standard` | `deep` (see `depth-and-types.md`). `demo` is one module of one or two lessons, at most 10 minutes, for showing or testing the factory.
 - `sources`: in priority order. The higher one wins when sources disagree. `kind`: `web`, `confluence`, `folder`, `file`, `jira`, `transcripts`, `upload`.
 - `governance.hosting`: `internal` | `public`. `clientData: true` forces `internal`.
-- `style.theme`: `electric` (follows light/dark) | `electric-light` | `electric-dark` — the UUI Electric course site (see `ui.md`)
+- `style.theme`: `auto` (follows the learner's light or dark setting) | `light` | `dark`. The learner can still switch with the theme button. Briefs from before v0.8 used `electric`, `electric-light` and `electric-dark`; these still work and mean the same.
+- `assessments.certificate` (Deep dive only): a certificate of completion that unlocks when every lesson is done; the learner adds their name. On by default for `deep`; `false` turns it off. Shorter tiers never have one (see `ui.md`).
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.

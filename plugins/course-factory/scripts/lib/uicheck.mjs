@@ -1,4 +1,4 @@
-// Presentation checks for the course site (UUI Electric template). Warnings only: these never block a build.
+// Presentation checks for the course site template. Warnings only: these never block a build.
 // Each finding: { code, where, msg, fix }. Thresholds are deliberately simple so the ui-designer agent can act on them.
 
 const words = (s) => (String(s || '').trim().match(/\S+/g) || []).length;

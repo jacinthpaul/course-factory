@@ -16,7 +16,7 @@ References: ${CLAUDE_PLUGIN_ROOT}/references/
   writing.md          grounding, copyright, redaction, lesson and MCQ rules
   sources.md          where to look and how to record sources
   gates.md            exactly what to show at Gate 1 and Gate 2
-  ui.md               how the UUI Electric course site renders content; presentation rules
+  ui.md               how the course site renders content; presentation rules
   quality-rules.json  answer-cue thresholds, banned stock phrases, source-domain rules (used by cf and agents)
   memory.md           what goes into course and factory memory, who writes it, and what never goes in
 ```

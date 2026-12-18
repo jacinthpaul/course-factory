@@ -30,7 +30,7 @@
       { "kind": "setup", "location": "(ask the team)" }
     ]
   },
-  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "electric" },
+  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "auto" },
   "governance": { "gate1Reviewer": "", "gate2Reviewer": "", "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module" },
   "notes": "Fictional project, for trying the onboarding checklist. Nothing here points to a real system."
 }

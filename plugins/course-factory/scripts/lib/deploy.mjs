@@ -89,7 +89,7 @@ export async function bundle(dir, { out, embedMermaid = false, mermaidFile = '',
   const course = readJson(path.join(dir, 'course.json'));
   const read = (f) => fs.readFileSync(path.join(site, f), 'utf8');
   let html = read('index.html');
-  const css = ['vendor/uui-electric.css', 'styles.css'].filter((f) => fs.existsSync(path.join(site, f)));
+  const css = ['styles.css'].filter((f) => fs.existsSync(path.join(site, f)));
   // Always replace with a function: a replacement string would treat $& and $' inside the inlined code as patterns.
   const put = (tag, text) => { if (!html.includes(tag)) throw new Error(`index.html has no ${tag}`); html = html.replace(tag, () => text); };
   for (const f of css) put(`<link rel="stylesheet" href="${f}">`, `<style>\n${read(f).replace(/<\/style/gi, () => '<\\/style')}\n</style>`);

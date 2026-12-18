@@ -17,6 +17,7 @@ Depth sets how wide research goes and how big the course is. `cf validate` warns
 | Exercises | none | none | capstone scenario | one exercise per module + capstone |
 | Glossary | up to 5 terms | up to 15 terms | 15–40 terms | 40+ terms |
 | Cheat sheet | optional, a few lines | one page | one page | one page per module group |
+| Certificate of completion | none | none | none | yes (unlocks when every lesson is done) |
 
 **Demo** is for showing or testing the factory end to end in a few minutes: the same research, gates, reviews and site, on one module. Unlike the other tiers its limits are hard: `cf blueprint` and `cf validate` refuse more than one module, more than two lessons, more than 10 minutes (reading plus one minute per question) or a final exam. `cf init` turns off the final exam, exercises and the module-level Sample gate (the module is the whole course; Gate 2 reviews it). Further reading still applies (one item is enough).
 

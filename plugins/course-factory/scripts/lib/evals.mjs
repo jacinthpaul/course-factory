@@ -171,6 +171,7 @@ export function runGates({ only } = {}) {
         for (const code of step.warnings || []) if (!warns.has(code)) problems.push(`${label}: did not report warning [${code}]`);
         for (const code of step.notErrors || []) if (errs.has(code)) problems.push(`${label}: reported error [${code}] on content that should pass it`);
         for (const re of step.stdout || []) if (!new RegExp(re, 'i').test(r.out)) problems.push(`${label}: output did not match /${re}/`);
+        for (const re of step.notStdout || []) if (new RegExp(re, 'i').test(r.out)) problems.push(`${label}: output matched /${re}/, which it should not`);
         if (step.anyErrors === false && errs.size) problems.push(`${label}: unexpected errors ${[...errs].join(', ')}`);
       }
     } catch (e) {

@@ -1,22 +1,33 @@
-# Course site UI rules (UUI Electric)
+# Course site UI rules
 
-Course sites use the EPAM UUI **Electric** look: Source Sans typography, the Electric colour tokens (light and dark), a black main menu with the Electric gradient line under the active item, a lesson sidebar with search and collapsible modules, and white panels on a light grey app background. The template lives in `site-template/`; its colours come from `site-template/vendor/uui-electric.css` (UUI theme tokens, MIT). Course content never contains HTML or CSS: the template decides how everything looks, and the content decides what goes in which block.
+Course sites have one clean, reading-first design: a light page (or a dark one), a translucent top bar with **Course Factory** at the top left, the course title beside it, a Course pill, a Menu with every page and the learner's progress, and a light/dark button. A thin blue-to-violet line along the top fills as the learner scrolls. Type is Inter, with JetBrains Mono for small uppercase labels and code. The template lives in `site-template/` (`index.html`, `styles.css`, `app.js`); all colours are tokens at the top of `styles.css`. Course content never contains HTML or CSS: the template decides how everything looks, and the content decides what goes in which block.
+
+## Page layout
+
+- **Lesson page: one scroll, no tabs.** A label line (`MODULE 2 · LESSON 3 OF 5 · 8 MIN`), a large title, a **By the end** box with the lesson's objectives, then the lesson. Each `###` heading in the lesson's text starts a numbered section. Then Key takeaways, **Check your understanding** (the quiz) and Sources, then cards for the previous and next lesson.
+- **"In this lesson" sidebar.** Start, each numbered section, Key takeaways, Check yourself and Sources, each with a circle: the circle fills with a check as the learner scrolls past, and the current section has a grey pill. Under it, the module's lessons with done marks. On a phone the sidebar folds into a bar at the top of the page.
+- **Other pages** (home, module, glossary, cheat sheet, exam, sources, what's new, before you start, capstone) use the same top bar and a course outline in the sidebar: modules with their lessons, done marks, the role picker, and a search box for courses with more than 12 lessons.
+- **Glossary terms** used in a lesson get a lavender highlight the first time they appear; hovering or focusing one shows its definition.
+- **Celebration.** When the learner finishes the last lesson, a short burst of confetti and a "Course complete" ribbon appear once (no motion if the learner's device asks for reduced motion).
+- **Certificate of completion (Deep dive courses only).** A Certificate page in the menu shows the lessons still to do; once every lesson is done it shows the certificate: Course Factory mark, the learner's name, the course title, lessons, time, version, final exam score if taken, and the completion date. The learner types their name (and can edit it later); it stays in their browser. No download for now; printing the page leaves out the menus and buttons. Turn it off with `assessments.certificate: false`. Quick, Standard and Demo courses never show it.
 
 ## How each content block appears
 
 | Block | Rendered as | Use it for |
 |---|---|---|
-| `text` | Body copy, 17px, max ~760px wide; `###` headings, lists and pipe tables (UUI data-table style) | The explanation |
-| `callout` `tone: tip` | Green UUI success alert with a check icon | A rule of thumb, a good practice |
-| `callout` `tone: note` | Blue UUI info alert | Context, a definition, "good to know" |
-| `callout` `tone: warning` | Amber UUI warning alert | A common mistake, a risk |
-| `example` | Bordered panel with a grey "Worked example" header | A concrete, step-by-step case |
-| `code` | Dark code panel, Roboto Mono | Code or config, only for audiences that use it |
-| `diagram` | Mermaid, themed with Electric blue, with a caption under it | Flows, structures, decisions |
-| `keyTakeaways` | Panel with the Electric gradient top line and check marks | 2–4 lines to remember |
-| Lesson quiz | "Check your understanding" tab, UUI radio options, green/red feedback | Questions |
-| `primers` and `onboarding.links` (project courses) | A "Before you start" page (in the top menu and as a card on the home page): the core time, then primers grouped by technology with a 101 or Refresher badge, time and reason, then "Project links" (recordings get a play icon). Modules a primer is tagged for show a "New to …?" note above the lesson list. Primers have their own section on the Sources page, not the main table | 101 and refresher links; kickoff, KT and deck links |
-| `furtherReading` (module) | "Further reading" list at the end of the module page, in each lesson's Sources tab and as its own section on the Sources page: book icon, linked title, authors · year · publisher, the `why` line, an "Original work" badge | 1 or 2 origin papers, standards or white papers |
+| `text` | Body copy, 17px, about 680px wide; `###` headings start numbered sections; lists and pipe tables (rounded, with small uppercase column labels) | The explanation |
+| `callout` `tone: tip` | Green tinted box with a small uppercase TIP label | A rule of thumb, a good practice |
+| `callout` `tone: note` | Blue tinted box, NOTE label | Context, a definition, "good to know" |
+| `callout` `tone: warning` | Amber tinted box, WATCH OUT label | A common mistake, a risk |
+| `example` | Peach tinted box, EXAMPLE label, with the example's title in bold | A concrete, step-by-step case |
+| `code` | Light (or dark) code panel, JetBrains Mono | Code or config, only for audiences that use it |
+| `diagram` | Mermaid on a white card with a dotted grid, themed in the site's blue, with a centred caption under it | Flows, structures, decisions |
+| `keyTakeaways` | One rounded card per line, each with a green check | 2–4 lines to remember |
+| Lesson quiz | "Check your understanding" section: a count of answered questions, one card per question (QUESTION 1 OF 3), full-width option rows, then green/red feedback with the reason | Questions |
+| `primers` and `onboarding.links` (project courses) | A "Before you start" page (in the menu and as a card on the home page): the core time, then primers grouped by technology with a 101 or Refresher chip, time and reason, then "Project links" (recordings get a play icon). Modules a primer is tagged for show a "New to …?" note above the lesson list. Primers have their own section on the Sources page, not the main table | 101 and refresher links; kickoff, KT and deck links |
+| `furtherReading` (module) | "Further reading" list at the end of the module page, in each lesson's Sources section and as its own section on the Sources page: book icon, linked title, authors · year · publisher, the `why` line, an "Original work" chip | 1 or 2 origin papers, standards or white papers |
+
+Citation markers in the text are small numbered chips; selecting one scrolls to the lesson's Sources section.
 
 ## Presentation rules (what `cf ui-check` measures)
 
@@ -26,18 +37,18 @@ Course sites use the EPAM UUI **Electric** look: Source Sans typography, the Ele
 - Lists: at most 9 items; group longer ones under `###` subheadings.
 - Callouts: one point each, under ~70 words. Examples under ~180 words.
 - Diagrams: under 12 nodes, always a caption, no `style` / `classDef` lines (the theme styles them).
-- Lesson titles under 70 characters; course title under 60 (the menu truncates); module summaries under 40 words (they sit on cards).
+- Lesson titles under 70 characters; course title under 60 (the top bar truncates); module summaries under 40 words (they sit on cards).
 - Question stems under 60 words; options under 28 words and similar in length.
 - 2–4 key takeaways per lesson. Glossary definitions under ~45 words (they also become flashcards). Cheat sheet fits one printed page (~450 words).
-- Headings inside lesson text use `###` (the lesson title is the page heading).
+- Headings inside lesson text use `###` (the lesson title is the page heading). Each one becomes a numbered entry in "In this lesson", so keep them short (a few words).
 - Reading time in `minutes` matches the content: about 200 words a minute, plus a minute per question and half a minute per table, diagram or example.
 
 ## Site theme options (`brief.style.theme`)
 
-- `electric` (default): follows the learner's system light or dark setting.
-- `electric-light` / `electric-dark`: always light or always dark.
+- `auto` (default): follows the learner's system light or dark setting.
+- `light` / `dark`: starts light or dark.
 
-Older values (`internal`, `pshq`, `plain`) are treated as `electric`.
+The learner's theme button always wins, and is remembered in their browser. Older values (`electric`, `electric-light`, `electric-dark`, `internal`, `pshq`, `plain`) still work: anything ending in `light` or `dark` means that, the rest mean `auto`.
 
 ## What a UI pass may and may not change
 
