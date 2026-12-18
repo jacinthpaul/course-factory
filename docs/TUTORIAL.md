@@ -62,7 +62,7 @@ course-factory/                                  ← the repository root is a Cl
 │   ├── ui/intake.html                           ← the intake form you fill in to start a course
 │   └── evals/         (72 files)                ← tests for the factory itself
 └── examples/
-    ├── how-to-write-effective-evals/ (56 files) ← a complete sample course, published three times
+    ├── how-to-write-effective-evals/ (63 files) ← a complete sample course, published four times
     ├── sample-notes/  (2 files)                 ← a stand-in "team folder" the sample course uses as a source
     └── onboarding-brief.json                    ← a fictional project onboarding brief, for trying the checklist
 ```
@@ -258,7 +258,7 @@ A standalone page you open in any browser. It asks for the topic, course type, e
 
 ### 4.10 The sample course (`examples/how-to-write-effective-evals/`)
 
-A real, complete course workspace exactly as the factory leaves it, after three releases: v1.0.0 (first release), v1.1.0 (a Review & update after the team's notes changed) and v1.2.0 (the quality pass that added citations and fixed answer-length bias). Open `site/index.html` to see the result. A fourth release, v1.3.0 adding further reading, is prepared and waiting for its gates (see below).
+A real, complete course workspace exactly as the factory leaves it, after four releases: v1.0.0 (first release), v1.1.0 (a Review & update after the team's notes changed), v1.2.0 (the quality pass that added citations and fixed answer-length bias) and v1.3.0 (further reading: the original papers behind each module). Open `site/index.html` to see the result.
 
 **Inputs and plan**
 
@@ -278,7 +278,7 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 |---|---|
 | `modules/M1.json`, `modules/M2.json` | The lessons as written: content blocks (text, callouts, examples, diagrams, tables) with citation markers like `[^A1.S1]`, key takeaways, questions with an explanation for every option, and the module's further reading (CheckList for M1; Zheng et al. and G-Eval for M2), which reaches the site with v1.3.0. |
 | `extras.json` | Glossary, cheat sheet and the 6-question final exam. |
-| `course.json` | Everything assembled into one file: course details, modules, extras, the sources actually used with their fingerprints, version 1.2.0, review dates and the changelog behind "What's new". |
+| `course.json` | Everything assembled into one file: course details, modules, extras, the sources actually used with their fingerprints, version 1.3.0, review dates and the changelog behind "What's new". |
 
 **Reviews** (written by the plugin maintainer during v0.3 testing, in the format the agents use; each says so in its `reviewedBy` note)
 
@@ -299,7 +299,7 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 | `change-plan.json` | The approved v1.1.0 plan: update lesson M2L2 and final-exam question 6 because the team tightened its release rule; keep module M1. |
 | `change-plan-quality.json` | The approved v1.2.0 plan: bring the course up to the v0.3 quality gates (citations and answer balance). |
 
-`review/2026-12-18/change-plan.json` is the v1.3.0 plan (add further reading to both modules). Its `approved` is `false`: the plan gate, Gate 2 and the publish are a person's call, so they are not logged yet. The verifier reviews already cover the new items (each link was opened and matched), and the quiz audits stay current because no lesson or question changed.
+`review/2026-12-18/change-plan.json` is the approved v1.3.0 plan: further reading for both modules (CheckList for M1; Zheng et al. and G-Eval for M2). The verifier reviews cover the new items (each link was opened and matched against its record), and the quiz audits stayed current because no lesson or question changed.
 
 **Published output**
 
@@ -309,7 +309,8 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 | `site/course-data.js` | The course content for the site, generated from `course.json` with local file paths removed. |
 | `archive/v1.0.0/course.json` and `site/` (4 files) | The first release, frozen. Its site predates the UUI theme, so it has no `vendor/` folder. |
 | `archive/v1.1.0/course.json` and `site/` (6 files) | The release after the first Review & update, in the UUI Electric look. |
-| `archive/v1.2.0/course.json` and `site/` (6 files) | The current release, with citations. |
+| `archive/v1.2.0/course.json` and `site/` (6 files) | The release with citations. |
+| `archive/v1.3.0/course.json` and `site/` (6 files) | The current release, with further reading at the end of each module. |
 
 ### 4.11 Onboarding brief (`examples/onboarding-brief.json`)
 
@@ -427,7 +428,7 @@ node plugins/course-factory/scripts/cf.mjs bundle scratch/my-course
 node plugins/course-factory/scripts/cf.mjs package scratch/my-course --target zip
 ```
 
-`deploy-check` refuses: GitHub Pages sites are public on most plans, and this course is internal. It names the way out (a private site on GitHub Enterprise Cloud, or another target) and lists the tools it found. `bundle` writes `scratch/my-course/deploy/how-to-write-effective-evals-v1.2.0.html`: double-click it, and the whole course opens from that one file, quizzes and progress included. `package --target zip` writes a zip and reads it back (`zip verified: 6 files`). In Claude Code, `/course-factory:deploy-course` does this for you and only uploads with your go-ahead.
+`deploy-check` refuses: GitHub Pages sites are public on most plans, and this course is internal. It names the way out (a private site on GitHub Enterprise Cloud, or another target) and lists the tools it found. `bundle` writes `scratch/my-course/deploy/how-to-write-effective-evals-v1.3.0.html`: double-click it, and the whole course opens from that one file, quizzes and progress included. `package --target zip` writes a zip and reads it back (`zip verified: 6 files`). In Claude Code, `/course-factory:deploy-course` does this for you and only uploads with your go-ahead.
 
 **Exercise 9: plan an onboarding course (2 min)**
 

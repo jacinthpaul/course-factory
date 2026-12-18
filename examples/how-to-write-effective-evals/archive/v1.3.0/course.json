@@ -1,0 +1,1100 @@
+{
+  "schemaVersion": 1,
+  "id": "how-to-write-effective-evals",
+  "title": "How to Write Effective Evals",
+  "subtitle": "A quick primer on testing LLM features before you ship them",
+  "courseType": "general",
+  "depth": "quick",
+  "audience": {
+    "role": "Engineers",
+    "level": "intermediate"
+  },
+  "language": "English",
+  "objectives": [
+    {
+      "id": "O1",
+      "text": "Explain what a task-specific eval is and which cases a test set should include"
+    },
+    {
+      "id": "O2",
+      "text": "Choose a grading method (code, LLM or human) that fits the output you are testing"
+    },
+    {
+      "id": "O3",
+      "text": "Recognise common LLM-judge biases and apply basic mitigations"
+    },
+    {
+      "id": "O4",
+      "text": "Use eval results as a release gate for prompt and model changes"
+    }
+  ],
+  "assessments": {
+    "lessonMcqs": true,
+    "scenarioQuestions": true,
+    "finalExam": true,
+    "exercises": false,
+    "flashcards": true,
+    "cheatSheet": true,
+    "furtherReading": true
+  },
+  "style": {
+    "theme": "electric",
+    "tone": "practitioner",
+    "visuals": "diagrams"
+  },
+  "flashcards": true,
+  "hosting": "internal",
+  "clientData": false,
+  "reviewEvery": "6m",
+  "modules": [
+    {
+      "id": "M1",
+      "title": "What to test, and how to grade it",
+      "summary": "Build a test set that looks like real traffic, then grade it automatically wherever you can.",
+      "objectives": [
+        "O1",
+        "O2"
+      ],
+      "weight": null,
+      "lessons": [
+        {
+          "id": "M1L1",
+          "title": "What an eval is, and what goes in the test set",
+          "minutes": 6,
+          "objectives": [
+            "O1"
+          ],
+          "sources": [
+            "A1.S1"
+          ],
+          "roles": [],
+          "blocks": [
+            {
+              "type": "text",
+              "md": "An **eval** runs your prompt or model on a fixed set of inputs and grades each output against success criteria you set in advance [^A1.S1]. Run it before every change and you know whether the change helped or hurt."
+            },
+            {
+              "type": "text",
+              "md": "### Make it task-specific\n\nThe test set should mirror the real distribution of requests your feature will see, not a tidy set of examples written while building the prompt [^A1.S1].\n\nThen add the cases that break things. Anthropic's guidance lists these edge cases [^A1.S1]:\n\n- Irrelevant or nonexistent input\n- Overly long input\n- Poor or harmful user input\n- Ambiguous cases where even humans would disagree"
+            },
+            {
+              "type": "example",
+              "title": "Worked example",
+              "md": "Suppose you are testing a support-reply assistant. Sample real tickets across your most common categories, then add a ticket about a product you do not sell, a 6,000-word complaint, an abusive message, and a request two senior agents would answer differently [^A1.S1]. The last group shows where the success criteria need tightening, not only the prompt."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Common mistake",
+              "md": "Testing only the examples you tuned the prompt on. Those cases are already solved, so the eval passes without telling you how new inputs will go [^A1.S1]."
+            }
+          ],
+          "keyTakeaways": [
+            "An eval grades outputs against criteria set before you look at results.",
+            "Sample the test set from real traffic.",
+            "Add irrelevant, very long, harmful and ambiguous inputs on purpose."
+          ],
+          "quiz": [
+            {
+              "id": "M1L1Q1",
+              "stem": "Your team's test set holds the 20 examples the prompt was tuned on, and the eval passes at 100%. What is the main problem?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Twenty cases are too few to compute a pass rate",
+                  "correct": false,
+                  "why": "A small set limits precision, but these cases could not reveal failures on new inputs at any size."
+                },
+                {
+                  "id": "b",
+                  "text": "Its cases do not reflect what real users will send",
+                  "correct": true,
+                  "why": "Tuning examples are already handled. A task-specific eval samples the inputs real users send."
+                },
+                {
+                  "id": "c",
+                  "text": "The outputs should have been graded by a human",
+                  "correct": false,
+                  "why": "Changing who grades does not fix a test set made of already-solved cases."
+                },
+                {
+                  "id": "d",
+                  "text": "A perfect pass rate shows the grader is broken",
+                  "correct": false,
+                  "why": "A perfect score can be real. The warning sign is where the cases came from."
+                }
+              ],
+              "objective": "O1",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "medium"
+            },
+            {
+              "id": "M1L1Q2",
+              "stem": "Which case belongs in a support assistant's test set as an edge case?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "A second copy of the most common ticket type",
+                  "correct": false,
+                  "why": "Duplicates add volume but no new coverage."
+                },
+                {
+                  "id": "b",
+                  "text": "A routine ticket rewritten in formal language",
+                  "correct": false,
+                  "why": "A style variant of a normal case is useful, but it is not one of the listed edge cases."
+                },
+                {
+                  "id": "c",
+                  "text": "The ticket the prompt author found easiest",
+                  "correct": false,
+                  "why": "Easy cases rarely reveal failures."
+                },
+                {
+                  "id": "d",
+                  "text": "A question about a product you don't sell",
+                  "correct": true,
+                  "why": "Irrelevant or nonexistent input is one of the edge cases the guidance lists."
+                }
+              ],
+              "objective": "O1",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "easy"
+            },
+            {
+              "id": "M1L1Q3",
+              "stem": "Two senior agents disagree on the right reply to a test case. What should you do with it?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Keep it and tighten the success criteria",
+                  "correct": true,
+                  "why": "Ambiguous cases belong in the set. They show where the criteria are unclear."
+                },
+                {
+                  "id": "b",
+                  "text": "Delete it because it has no single answer",
+                  "correct": false,
+                  "why": "Removing it hides exactly the kind of input users will send."
+                },
+                {
+                  "id": "c",
+                  "text": "Let the model's own reply decide the answer",
+                  "correct": false,
+                  "why": "The model under test cannot be the reference for grading itself."
+                },
+                {
+                  "id": "d",
+                  "text": "Move it to a set that is never run in CI",
+                  "correct": false,
+                  "why": "If it never runs, nobody sees regressions on it."
+                }
+              ],
+              "objective": "O1",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "medium"
+            }
+          ]
+        },
+        {
+          "id": "M1L2",
+          "title": "Choosing a grading method",
+          "minutes": 7,
+          "objectives": [
+            "O2"
+          ],
+          "sources": [
+            "A1.S1"
+          ],
+          "roles": [],
+          "blocks": [
+            {
+              "type": "text",
+              "md": "Once you know what to test, decide how each output gets a score. Anthropic's guidance favours automated grading: more questions with slightly lower signal, graded automatically, beat fewer high-quality questions graded by hand [^A1.S1]. Cheap grading lets you run the eval on every change."
+            },
+            {
+              "type": "text",
+              "md": "### Three ways to grade\n\nThe guidance describes three grading methods [^A1.S1]:\n\n| Method | Good for | Examples |\n|---|---|---|\n| Code-based | A checkable answer or format | Exact match; embedding similarity; ROUGE-L for summaries |\n| LLM-based | Qualities judged against a rubric | 1–5 tone rating; yes/no on sensitive data; ordinal scale for context use |\n| Human | Expert judgement not yet written down | Linguists rating translations |\n\nIt describes code-based grading as the fastest and most reliable, and human grading as the slowest and hardest to scale [^A1.S1]. Use the first method in the table that can measure what matters."
+            },
+            {
+              "type": "diagram",
+              "mermaid": "flowchart TD\n  A[\"One right answer or format?\"] -->|Yes| B[\"Code-based check\"]\n  A -->|No| C[\"Clear rubric possible?\"]\n  C -->|Yes| D[\"LLM-based grading\"]\n  C -->|No| E[\"Human experts first\"]",
+              "caption": "Pick the cheapest method that can measure what matters."
+            },
+            {
+              "type": "example",
+              "title": "Worked example",
+              "md": "A ticket classifier returns one of eight labels, so exact match grades it. A summariser has no single right wording, so use ROUGE-L or embedding similarity for a quick signal, plus an LLM-graded rubric for faithfulness [^A1.S1]."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Rule of thumb",
+              "md": "When an LLM grades, use a different model from the one that produced the output; Anthropic's examples recommend this as general practice [^A1.S1]."
+            }
+          ],
+          "keyTakeaways": [
+            "Automate grading wherever you can; volume beats a few hand-graded cases.",
+            "Code checks for right answers, LLM graders for rubric qualities, humans for unwritten judgement.",
+            "Grade with a different model from the one being tested."
+          ],
+          "quiz": [
+            {
+              "id": "M1L2Q1",
+              "stem": "A feature extracts an invoice number from emails. Which grading method fits best?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "An LLM rating each extraction from 1 to 5",
+                  "correct": false,
+                  "why": "A rubric rating adds cost and noise when there is one right answer."
+                },
+                {
+                  "id": "b",
+                  "text": "A person checking a sample of outputs weekly",
+                  "correct": false,
+                  "why": "Too slow and too small for something a script can check exactly."
+                },
+                {
+                  "id": "c",
+                  "text": "Exact string match against the known answer",
+                  "correct": true,
+                  "why": "There is one correct string, so a code-based exact match is fast and reliable."
+                },
+                {
+                  "id": "d",
+                  "text": "ROUGE-L against the full text of the email",
+                  "correct": false,
+                  "why": "ROUGE-L measures overlap for summaries, not whether the number is right."
+                }
+              ],
+              "objective": "O2",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "easy"
+            },
+            {
+              "id": "M1L2Q2",
+              "stem": "You can afford either 40 cases graded by experts or 400 cases graded automatically with a decent rubric. Which does Anthropic's guidance favour?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The 40 expert-graded cases, for higher signal",
+                  "correct": false,
+                  "why": "The guidance says the opposite: more automated cases beat fewer hand-graded ones."
+                },
+                {
+                  "id": "b",
+                  "text": "Ten times the cases at slightly lower signal",
+                  "correct": true,
+                  "why": "More questions with slightly lower signal, graded automatically, are preferred."
+                },
+                {
+                  "id": "c",
+                  "text": "Neither, until people have graded all 400",
+                  "correct": false,
+                  "why": "That gives up the speed that lets evals run on every change."
+                },
+                {
+                  "id": "d",
+                  "text": "Both sets, weighted equally in a single score",
+                  "correct": false,
+                  "why": "Mixing them does not answer which to invest in, and the guidance is clear on that."
+                }
+              ],
+              "objective": "O2",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "medium"
+            },
+            {
+              "id": "M1L2Q3",
+              "stem": "You want to check whether replies leak personal health information. Which grader setup suits this best?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Embedding similarity to a reference reply",
+                  "correct": false,
+                  "why": "Similarity to a reference does not detect whether sensitive data appears."
+                },
+                {
+                  "id": "b",
+                  "text": "The model that wrote the reply, self-checking",
+                  "correct": false,
+                  "why": "The guidance recommends grading with a different model from the one being tested."
+                },
+                {
+                  "id": "c",
+                  "text": "An exact match on the word \"health\"",
+                  "correct": false,
+                  "why": "Too crude: it flags harmless replies and misses leaks that never use the word."
+                },
+                {
+                  "id": "d",
+                  "text": "A different LLM giving a yes/no verdict",
+                  "correct": true,
+                  "why": "Binary classification by a separate LLM grader is a documented pattern for this check."
+                }
+              ],
+              "objective": "O2",
+              "sources": [
+                "A1.S1"
+              ],
+              "difficulty": "medium"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "source": "A1.S3",
+          "why": "The paper that introduced testing a model one capability at a time; read it for its test types (minimum functionality, invariance, directional) and how they found bugs in shipped models."
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Making evals trustworthy",
+      "summary": "Use LLM judges with their biases in mind, and turn results into a clear ship-or-fix decision.",
+      "objectives": [
+        "O3",
+        "O4"
+      ],
+      "weight": null,
+      "lessons": [
+        {
+          "id": "M2L1",
+          "title": "Using an LLM as a judge, carefully",
+          "minutes": 7,
+          "objectives": [
+            "O3"
+          ],
+          "sources": [
+            "A2.S1",
+            "A1.S1"
+          ],
+          "roles": [],
+          "blocks": [
+            {
+              "type": "text",
+              "md": "LLM graders make large evals affordable. In Zheng et al. (2023), strong LLM judges such as GPT-4 agreed with human preferences more than 80% of the time, about the level at which humans agree with each other [^A2.S1]. The same study found systematic biases, so design the grading around them."
+            },
+            {
+              "type": "text",
+              "md": "### Three biases to design around\n\nThe paper reports three biases; the mitigations come from the paper and from Anthropic's guidance [^A2.S1][^A1.S1]:\n\n| Bias | What happens | Mitigation |\n|---|---|---|\n| Position | Favours an answer for where it appears in a pair | Swap the order; count only consistent verdicts |\n| Verbosity | Prefers longer answers that are not better | No fix in the paper: check scores against human ratings |\n| Self-enhancement | Favours answers it wrote itself | Grade with a different model |\n\nThe paper also notes limited reasoning on some questions, such as maths, so check the judge itself there [^A2.S1]."
+            },
+            {
+              "type": "example",
+              "title": "Worked example",
+              "md": "Suppose you compare prompt v1 and v2 with a pairwise judge and always show v1's answer first. v1 wins 68% of comparisons. Swap the order and v2 wins most of them, so most of the 68% was position bias. Counting only verdicts that hold in both orders gives the real difference [^A2.S1]."
+            },
+            {
+              "type": "callout",
+              "tone": "tip",
+              "title": "Calibrate the judge",
+              "md": "Before trusting a judge, grade a small set by hand and compare its verdicts with yours; agreement with human judgement is how the paper measured judge quality [^A2.S1]."
+            }
+          ],
+          "keyTakeaways": [
+            "Strong LLM judges can match human agreement levels, but they are biased.",
+            "Swap answer order in pairwise comparisons.",
+            "Grade with a different model, and check scores against human ratings."
+          ],
+          "quiz": [
+            {
+              "id": "M2L1Q1",
+              "stem": "A pairwise judge prefers prompt A over prompt B in 70% of comparisons, but A's answer is always shown first. What should you do before trusting the result?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Rerun every comparison with the order swapped",
+                  "correct": true,
+                  "why": "Swapping positions exposes and cancels position bias."
+                },
+                {
+                  "id": "b",
+                  "text": "Raise the judge's temperature for variety",
+                  "correct": false,
+                  "why": "Randomness does not remove a systematic preference for one position."
+                },
+                {
+                  "id": "c",
+                  "text": "Accept it, since 70% is a clear margin",
+                  "correct": false,
+                  "why": "A clear margin can come entirely from position bias."
+                },
+                {
+                  "id": "d",
+                  "text": "Ask the judge to explain its choice in detail",
+                  "correct": false,
+                  "why": "Longer explanations do not remove the bias in the verdict."
+                }
+              ],
+              "objective": "O3",
+              "sources": [
+                "A2.S1"
+              ],
+              "difficulty": "medium"
+            },
+            {
+              "id": "M2L1Q2",
+              "stem": "Your judge keeps scoring long, padded answers above short correct ones. Which bias is this?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Position bias",
+                  "correct": false,
+                  "why": "Position bias is about where an answer appears, not its length."
+                },
+                {
+                  "id": "b",
+                  "text": "Self-enhancement bias",
+                  "correct": false,
+                  "why": "That is a judge favouring its own outputs."
+                },
+                {
+                  "id": "c",
+                  "text": "Verbosity bias",
+                  "correct": true,
+                  "why": "Preferring longer answers regardless of quality is verbosity bias."
+                },
+                {
+                  "id": "d",
+                  "text": "Sampling bias",
+                  "correct": false,
+                  "why": "Sampling bias concerns how test cases were chosen, not how the judge scores them."
+                }
+              ],
+              "objective": "O3",
+              "sources": [
+                "A2.S1"
+              ],
+              "difficulty": "easy"
+            },
+            {
+              "id": "M2L1Q3",
+              "stem": "Which setup protects best against self-enhancement bias?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "The tested model grading at temperature 0",
+                  "correct": false,
+                  "why": "A deterministic self-grader is still grading its own work."
+                },
+                {
+                  "id": "b",
+                  "text": "Showing the judge both answers in random order",
+                  "correct": false,
+                  "why": "That helps with position bias, not with a model favouring its own outputs."
+                },
+                {
+                  "id": "c",
+                  "text": "Giving the judge a longer, stricter rubric",
+                  "correct": false,
+                  "why": "A rubric helps, but it does not stop a model preferring its own style."
+                },
+                {
+                  "id": "d",
+                  "text": "A different model from the one being tested",
+                  "correct": true,
+                  "why": "Grading with a different model removes the judge's stake in the answer."
+                }
+              ],
+              "objective": "O3",
+              "sources": [
+                "A2.S1",
+                "A1.S1"
+              ],
+              "difficulty": "medium"
+            }
+          ]
+        },
+        {
+          "id": "M2L2",
+          "title": "Evals as a release gate",
+          "minutes": 6,
+          "objectives": [
+            "O4"
+          ],
+          "sources": [
+            "A1.S2",
+            "A1.S1"
+          ],
+          "roles": [],
+          "blocks": [
+            {
+              "type": "text",
+              "md": "An eval is most useful when it decides whether a change to a prompt or model may ship. That needs automated grading, because the eval has to run on every change without anyone starting it by hand [^A1.S1]."
+            },
+            {
+              "type": "diagram",
+              "mermaid": "flowchart LR\n  A[\"Prompt or model change\"] --> B[\"Eval suite runs in CI\"]\n  B --> C{\"Within 1 point of last release?\"}\n  C -->|Yes| D[\"Merge\"]\n  C -->|No| E[\"Person triages failures\"]\n  E --> A",
+              "caption": "The sample team's gate: evals run on every change, and a person reads failures before the next attempt."
+            },
+            {
+              "type": "text",
+              "md": "### One team's gate\n\nThe sample team's notes describe this practice [^A1.S2]:\n\n1. **Golden set:** 50 cases from real support tickets, refreshed every quarter.\n2. **Run on every change:** the suite runs in CI before a prompt or model change can merge.\n3. **Pass rule:** no drop of more than 1 point in pass rate against the last release.\n4. **Triage first:** when the gate fails, a person reads the failures before anyone edits the prompt."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Common mistake",
+              "md": "Editing the prompt straight after a failed run. The team's notes require a person to read the failures first, so the next change targets what actually broke [^A1.S2]."
+            }
+          ],
+          "keyTakeaways": [
+            "Run the eval automatically on every prompt or model change.",
+            "Refresh the golden set from real traffic.",
+            "Read the failing cases before changing the prompt."
+          ],
+          "quiz": [
+            {
+              "id": "M2L2Q1",
+              "stem": "Your gate fails after a prompt change: the pass rate dropped 4 points. What happens next under the sample team's process?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Raise the allowed drop to 5 points this time",
+                  "correct": false,
+                  "why": "Moving the rule after seeing results defeats the point of a gate."
+                },
+                {
+                  "id": "b",
+                  "text": "A person reads the failing cases before any edit",
+                  "correct": true,
+                  "why": "Triage first, so the next change addresses the actual failures."
+                },
+                {
+                  "id": "c",
+                  "text": "Edit the prompt and rerun until it passes",
+                  "correct": false,
+                  "why": "Editing blind tends to fix one case and break others."
+                },
+                {
+                  "id": "d",
+                  "text": "Remove the failing cases from the golden set",
+                  "correct": false,
+                  "why": "That hides real failures instead of fixing them."
+                }
+              ],
+              "objective": "O4",
+              "sources": [
+                "A1.S2"
+              ],
+              "difficulty": "medium"
+            },
+            {
+              "id": "M2L2Q2",
+              "stem": "Why does a release gate depend on automated grading?",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "Automated graders are more accurate than people",
+                  "correct": false,
+                  "why": "Not always; experts can be more accurate. The point is that the gate runs on every change."
+                },
+                {
+                  "id": "b",
+                  "text": "It lets the eval run automatically on every change",
+                  "correct": true,
+                  "why": "A gate must run every time, which only automated grading makes practical."
+                },
+                {
+                  "id": "c",
+                  "text": "Automation removes the need for a golden set",
+                  "correct": false,
+                  "why": "You still need good cases to grade."
+                },
+                {
+                  "id": "d",
+                  "text": "Regulators require automated grading of LLMs",
+                  "correct": false,
+                  "why": "Nothing in the sources says this; the reason is practical."
+                }
+              ],
+              "objective": "O4",
+              "sources": [
+                "A1.S1",
+                "A1.S2"
+              ],
+              "difficulty": "easy"
+            }
+          ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "source": "A2.S1",
+          "why": "The large study behind LLM-as-a-judge; read it for how often judges agree with people and the position, verbosity and self-preference biases it measured."
+        },
+        {
+          "source": "A2.S2",
+          "why": "Shows how to build a rubric-based judge that works through evaluation steps before scoring, and how its scores were compared with human ratings."
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Eval",
+      "definition": "A repeatable test that runs a prompt or model on a set of inputs and grades the outputs against criteria set in advance.",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "term": "Golden set",
+      "definition": "The fixed set of test cases an eval runs on, ideally drawn from real traffic and refreshed over time.",
+      "sources": [
+        "A1.S2"
+      ]
+    },
+    {
+      "term": "Exact match",
+      "definition": "A code-based check that the output equals the expected answer after normalising things like case and whitespace.",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "term": "ROUGE-L",
+      "definition": "A score of how much a generated summary overlaps with a reference summary, used as a quick automated signal.",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "term": "Likert scale",
+      "definition": "A rating on a fixed scale, such as 1 to 5, often used when an LLM grades a quality like tone.",
+      "sources": [
+        "A1.S1"
+      ]
+    },
+    {
+      "term": "LLM-as-a-judge",
+      "definition": "Using a language model to grade or compare outputs against a rubric.",
+      "sources": [
+        "A2.S1"
+      ]
+    },
+    {
+      "term": "Position bias",
+      "definition": "A judge's tendency to favour an answer because of where it appears, such as first in a pair.",
+      "sources": [
+        "A2.S1"
+      ]
+    },
+    {
+      "term": "Verbosity bias",
+      "definition": "A judge's tendency to prefer longer answers even when they are not better.",
+      "sources": [
+        "A2.S1"
+      ]
+    },
+    {
+      "term": "Self-enhancement bias",
+      "definition": "A judge's tendency to favour answers it wrote itself.",
+      "sources": [
+        "A2.S1"
+      ]
+    },
+    {
+      "term": "Release gate",
+      "definition": "A rule, checked automatically, that a change must pass before it can ship.",
+      "sources": [
+        "A1.S2"
+      ]
+    }
+  ],
+  "cheatSheet": {
+    "md": "### Build the test set\n- Sample from real traffic, in the same mix users send.\n- Add edge cases: irrelevant, very long, harmful and ambiguous inputs.\n- Never test only the examples you tuned the prompt on.\n\n### Pick the grader (cheapest that works)\n| If the output… | Grade with |\n|---|---|\n| has one right answer or format | Code: exact match, similarity, ROUGE-L |\n| needs judgement you can write as a rubric | A *different* LLM: rating, yes/no, ordinal scale |\n| needs judgement you cannot write down yet | Human experts, then turn it into a rubric |\n\n### Keep LLM judges honest\n- Pairwise? Swap the order and count only consistent verdicts.\n- Never let a model grade its own output.\n- Calibrate on a hand-graded sample first.\n\n### Gate releases\n- Run the suite in CI on every prompt or model change.\n- On failure: read the failing cases before editing anything."
+  },
+  "finalExam": {
+    "passMark": 70,
+    "questions": [
+      {
+        "id": "FX1",
+        "stem": "You are building an eval for a travel-booking assistant. Which test set is most task-specific?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Real requests in their usual mix, plus edge cases",
+            "correct": true,
+            "why": "It mirrors real traffic and adds the edge cases the guidance lists."
+          },
+          {
+            "id": "b",
+            "text": "The ten tuning examples, each repeated five times over",
+            "correct": false,
+            "why": "Tuning examples and duplicates reveal nothing new."
+          },
+          {
+            "id": "c",
+            "text": "Requests the assistant itself wrote about popular cities",
+            "correct": false,
+            "why": "These follow the model's habits, not your users' behaviour."
+          },
+          {
+            "id": "d",
+            "text": "Only the hardest requests the team can think of",
+            "correct": false,
+            "why": "Edge cases matter, but without the normal mix the eval misses everyday failures."
+          }
+        ],
+        "objective": "O1",
+        "sources": [
+          "A1.S1"
+        ],
+        "difficulty": "medium"
+      },
+      {
+        "id": "FX2",
+        "stem": "A summariser has no single correct wording. What is a sensible first automated signal?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Exact match against a reference summary",
+            "correct": false,
+            "why": "Exact match fails on any wording difference, so it is the wrong check here."
+          },
+          {
+            "id": "b",
+            "text": "ROUGE-L or similarity of sentence embeddings",
+            "correct": true,
+            "why": "These code-based measures suit outputs without one right wording."
+          },
+          {
+            "id": "c",
+            "text": "Counting the words in each summary",
+            "correct": false,
+            "why": "Length says little about whether the summary is accurate."
+          },
+          {
+            "id": "d",
+            "text": "A weekly read-through by the product manager",
+            "correct": false,
+            "why": "Useful, but not an automated signal that can run on every change."
+          }
+        ],
+        "objective": "O2",
+        "sources": [
+          "A1.S1"
+        ],
+        "difficulty": "medium"
+      },
+      {
+        "id": "FX3",
+        "stem": "When should you choose human grading over an LLM grader?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Whenever the test set has more than 100 cases",
+            "correct": false,
+            "why": "Volume pushes towards automation, not away from it."
+          },
+          {
+            "id": "b",
+            "text": "When each output has exactly one right answer",
+            "correct": false,
+            "why": "That is a job for a code-based check."
+          },
+          {
+            "id": "c",
+            "text": "When no rubric can capture the judgement yet",
+            "correct": true,
+            "why": "Use experts first, then write their reasoning down as a rubric."
+          },
+          {
+            "id": "d",
+            "text": "When the tested model is also available to grade",
+            "correct": false,
+            "why": "You should grade with a different model anyway; this is no reason to switch to people."
+          }
+        ],
+        "objective": "O2",
+        "sources": [
+          "A1.S1"
+        ],
+        "difficulty": "medium"
+      },
+      {
+        "id": "FX4",
+        "stem": "In Zheng et al. (2023), how often did strong LLM judges agree with human preferences?",
+        "options": [
+          {
+            "id": "a",
+            "text": "About half the time, no better than chance",
+            "correct": false,
+            "why": "The study found much higher agreement than that."
+          },
+          {
+            "id": "b",
+            "text": "Over 80%, similar to human agreement",
+            "correct": true,
+            "why": "That is the paper's headline finding."
+          },
+          {
+            "id": "c",
+            "text": "Close to 100%, so human checks add little",
+            "correct": false,
+            "why": "The same paper documents biases, so calibration with people still matters."
+          },
+          {
+            "id": "d",
+            "text": "Mainly on maths and other reasoning tasks",
+            "correct": false,
+            "why": "The paper flags limited reasoning on maths; it is not where agreement was highest."
+          }
+        ],
+        "objective": "O3",
+        "sources": [
+          "A2.S1"
+        ],
+        "difficulty": "easy"
+      },
+      {
+        "id": "FX5",
+        "stem": "A judge compares two answers and picks the first one 75% of the time, whichever prompt produced it. What is the fix?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Put length limits into the judge's rubric",
+            "correct": false,
+            "why": "That targets verbosity bias, not position bias."
+          },
+          {
+            "id": "b",
+            "text": "Use the model under test as the judge instead",
+            "correct": false,
+            "why": "That adds self-enhancement bias without fixing the position problem."
+          },
+          {
+            "id": "c",
+            "text": "Drop pairwise comparisons and stop evaluating",
+            "correct": false,
+            "why": "The bias is manageable; there is no need to give up on the eval."
+          },
+          {
+            "id": "d",
+            "text": "Judge each pair twice, once in each order",
+            "correct": true,
+            "why": "Swapping positions cancels position bias; count only verdicts that hold both ways."
+          }
+        ],
+        "objective": "O3",
+        "sources": [
+          "A2.S1"
+        ],
+        "difficulty": "medium"
+      },
+      {
+        "id": "FX6",
+        "stem": "Which pass rule makes the best release gate?",
+        "options": [
+          {
+            "id": "a",
+            "text": "\"The new version should feel better in a demo\"",
+            "correct": false,
+            "why": "Not measurable, and decided after the fact."
+          },
+          {
+            "id": "b",
+            "text": "\"No more than a 1-point drop versus last release\"",
+            "correct": true,
+            "why": "It is measurable and can be checked automatically on every change."
+          },
+          {
+            "id": "c",
+            "text": "\"Ship once one reviewer approves the code change\"",
+            "correct": false,
+            "why": "That is a code review, not an eval-based gate."
+          },
+          {
+            "id": "d",
+            "text": "\"Ship once all the failing cases are removed\"",
+            "correct": false,
+            "why": "Removing failures hides problems instead of fixing them."
+          }
+        ],
+        "objective": "O4",
+        "sources": [
+          "A1.S2"
+        ],
+        "difficulty": "easy"
+      }
+    ]
+  },
+  "capstone": null,
+  "sources": [
+    {
+      "id": "A1.S1",
+      "title": "Define success criteria and build evaluations",
+      "kind": "web",
+      "location": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+      "publisher": "Anthropic (Claude Platform Docs)",
+      "trust": "high",
+      "retrievedAt": "2026-12-17",
+      "note": "Eval design principles and grading methods",
+      "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations"
+    },
+    {
+      "id": "A1.S2",
+      "title": "Team eval practice (sample notes)",
+      "kind": "folder",
+      "location": "examples/sample-notes",
+      "publisher": "Internal",
+      "trust": "medium",
+      "retrievedAt": "2026-12-17",
+      "note": "How the team gates releases on evals",
+      "trustReason": "The sample team's own working notes: internal practice, not independently reviewed",
+      "fingerprint": "af5fc1286e50d544ca7657a3e5ec8ca693441bfa05d199a67e1e8e1bda3d3837",
+      "fileList": [
+        "judge-prompts.md",
+        "team-eval-notes.md"
+      ],
+      "lastModified": "2026-12-17",
+      "checkedAt": "2026-12-18"
+    },
+    {
+      "id": "A1.S3",
+      "title": "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+      "kind": "web",
+      "location": "https://aclanthology.org/2020.acl-main.442/",
+      "publisher": "Association for Computational Linguistics (ACL 2020)",
+      "authors": "Marco Tulio Ribeiro, Tongshuang Wu, Carlos Guestrin, Sameer Singh",
+      "published": "2020-07",
+      "trust": "high",
+      "trustReason": "Peer-reviewed ACL 2020 paper that introduced capability-based behavioural testing of language models; the origin of test matrices for model behaviour",
+      "role": "further-reading",
+      "retrievedAt": "2026-12-18",
+      "note": "Further reading for M1: how to design test cases by capability",
+      "fingerprint": ""
+    },
+    {
+      "id": "A2.S1",
+      "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)",
+      "kind": "web",
+      "location": "https://arxiv.org/abs/2306.05685",
+      "publisher": "arXiv / NeurIPS 2023 Datasets and Benchmarks",
+      "trust": "high",
+      "retrievedAt": "2026-12-17",
+      "note": "Judge biases and agreement with human preferences",
+      "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
+      "published": "2023-06",
+      "authors": "Lianmin Zheng et al."
+    },
+    {
+      "id": "A2.S2",
+      "title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+      "kind": "web",
+      "location": "https://arxiv.org/abs/2303.16634",
+      "publisher": "arXiv",
+      "authors": "Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, Chenguang Zhu",
+      "published": "2023-03",
+      "trust": "high",
+      "trustReason": "The original paper on rubric-based LLM judges that reason step by step and are checked against human ratings",
+      "role": "further-reading",
+      "retrievedAt": "2026-12-18",
+      "note": "Further reading for M2: how a rubric-based judge is built and measured",
+      "fingerprint": ""
+    }
+  ],
+  "version": "1.3.0",
+  "publishedVersion": "1.3.0",
+  "status": "published",
+  "builtAt": "2026-12-18",
+  "reviewedAt": "2026-12-18",
+  "nextReviewAt": "2027-06-18",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-17",
+      "summary": "First release",
+      "changes": []
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-17",
+      "summary": "The sample team tightened its release gate from 2 points to 1 point.",
+      "changes": [
+        {
+          "action": "update",
+          "target": "M2L2",
+          "why": "Team notes now set the pass rule at no drop of more than 1 point",
+          "sources": [
+            "A1.S2"
+          ]
+        },
+        {
+          "action": "update",
+          "target": "FX6",
+          "title": "Final exam question 6",
+          "why": "Same rule change",
+          "sources": [
+            "A1.S2"
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-17",
+      "summary": "Quality pass: every claim now cites its source, and answer options no longer give the answer away by length.",
+      "changes": [
+        {
+          "action": "update",
+          "target": "M1L1",
+          "why": "Added citations to every passage; rebalanced answer options"
+        },
+        {
+          "action": "update",
+          "target": "M1L2",
+          "why": "Added citations; table now introduced by its source; rebalanced options"
+        },
+        {
+          "action": "update",
+          "target": "M2L1",
+          "why": "Removed a mitigation the paper does not propose; added citations; rebalanced options"
+        },
+        {
+          "action": "update",
+          "target": "M2L2",
+          "why": "Removed advice no source supports; added citations; rebalanced options"
+        },
+        {
+          "action": "update",
+          "target": "FX1",
+          "title": "Final exam",
+          "why": "Rebalanced option lengths across all six questions"
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-18",
+      "summary": "Each module now ends with further reading: the original papers its ideas come from, for learners who want to go to the source.",
+      "changes": [
+        {
+          "action": "update",
+          "target": "M1",
+          "title": "What to test, and how to grade it",
+          "why": "Added further reading: CheckList (Ribeiro et al., ACL 2020), the paper that introduced capability-by-capability behavioural tests"
+        },
+        {
+          "action": "update",
+          "target": "M2",
+          "title": "Making evals trustworthy",
+          "why": "Added further reading: Zheng et al. 2023 on LLM judges and their biases, and G-Eval (Liu et al., 2023) on rubric-based judges"
+        }
+      ]
+    }
+  ]
+}

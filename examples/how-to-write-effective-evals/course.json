@@ -34,7 +34,8 @@
     "finalExam": true,
     "exercises": false,
     "flashcards": true,
-    "cheatSheet": true
+    "cheatSheet": true,
+    "furtherReading": true
   },
   "style": {
     "theme": "electric",
@@ -351,6 +352,12 @@
             }
           ]
         }
+      ],
+      "furtherReading": [
+        {
+          "source": "A1.S3",
+          "why": "The paper that introduced testing a model one capability at a time; read it for its test types (minimum functionality, invariance, directional) and how they found bugs in shipped models."
+        }
       ]
     },
     {
@@ -621,6 +628,16 @@
               "difficulty": "easy"
             }
           ]
+        }
+      ],
+      "furtherReading": [
+        {
+          "source": "A2.S1",
+          "why": "The large study behind LLM-as-a-judge; read it for how often judges agree with people and the position, verbosity and self-preference biases it measured."
+        },
+        {
+          "source": "A2.S2",
+          "why": "Shows how to build a rubric-based judge that works through evaluation steps before scoring, and how its scores were compared with human ratings."
         }
       ]
     }
@@ -926,7 +943,6 @@
       "trust": "high",
       "retrievedAt": "2026-12-17",
       "note": "Eval design principles and grading methods",
-      "fingerprint": "",
       "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations"
     },
     {
@@ -938,14 +954,29 @@
       "trust": "medium",
       "retrievedAt": "2026-12-17",
       "note": "How the team gates releases on evals",
-      "fingerprint": "af5fc1286e50d544ca7657a3e5ec8ca693441bfa05d199a67e1e8e1bda3d3837",
-      "checkedAt": "2026-12-17",
-      "lastModified": "2026-12-17",
       "trustReason": "The sample team's own working notes: internal practice, not independently reviewed",
+      "fingerprint": "af5fc1286e50d544ca7657a3e5ec8ca693441bfa05d199a67e1e8e1bda3d3837",
       "fileList": [
         "judge-prompts.md",
         "team-eval-notes.md"
-      ]
+      ],
+      "lastModified": "2026-12-17",
+      "checkedAt": "2026-12-18"
+    },
+    {
+      "id": "A1.S3",
+      "title": "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+      "kind": "web",
+      "location": "https://aclanthology.org/2020.acl-main.442/",
+      "publisher": "Association for Computational Linguistics (ACL 2020)",
+      "authors": "Marco Tulio Ribeiro, Tongshuang Wu, Carlos Guestrin, Sameer Singh",
+      "published": "2020-07",
+      "trust": "high",
+      "trustReason": "Peer-reviewed ACL 2020 paper that introduced capability-based behavioural testing of language models; the origin of test matrices for model behaviour",
+      "role": "further-reading",
+      "retrievedAt": "2026-12-18",
+      "note": "Further reading for M1: how to design test cases by capability",
+      "fingerprint": ""
     },
     {
       "id": "A2.S1",
@@ -956,17 +987,32 @@
       "trust": "high",
       "retrievedAt": "2026-12-17",
       "note": "Judge biases and agreement with human preferences",
-      "fingerprint": "",
       "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
-      "published": "2023-06"
+      "published": "2023-06",
+      "authors": "Lianmin Zheng et al."
+    },
+    {
+      "id": "A2.S2",
+      "title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+      "kind": "web",
+      "location": "https://arxiv.org/abs/2303.16634",
+      "publisher": "arXiv",
+      "authors": "Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, Chenguang Zhu",
+      "published": "2023-03",
+      "trust": "high",
+      "trustReason": "The original paper on rubric-based LLM judges that reason step by step and are checked against human ratings",
+      "role": "further-reading",
+      "retrievedAt": "2026-12-18",
+      "note": "Further reading for M2: how a rubric-based judge is built and measured",
+      "fingerprint": ""
     }
   ],
-  "version": "1.2.0",
-  "publishedVersion": "1.2.0",
+  "version": "1.3.0",
+  "publishedVersion": "1.3.0",
   "status": "published",
-  "builtAt": "2026-12-17",
-  "reviewedAt": "2026-12-17",
-  "nextReviewAt": "2027-06-17",
+  "builtAt": "2026-12-18",
+  "reviewedAt": "2026-12-18",
+  "nextReviewAt": "2027-06-18",
   "changelog": [
     {
       "version": "1.0.0",
@@ -1028,6 +1074,25 @@
           "target": "FX1",
           "title": "Final exam",
           "why": "Rebalanced option lengths across all six questions"
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-18",
+      "summary": "Each module now ends with further reading: the original papers its ideas come from, for learners who want to go to the source.",
+      "changes": [
+        {
+          "action": "update",
+          "target": "M1",
+          "title": "What to test, and how to grade it",
+          "why": "Added further reading: CheckList (Ribeiro et al., ACL 2020), the paper that introduced capability-by-capability behavioural tests"
+        },
+        {
+          "action": "update",
+          "target": "M2",
+          "title": "Making evals trustworthy",
+          "why": "Added further reading: Zheng et al. 2023 on LLM judges and their biases, and G-Eval (Liu et al., 2023) on rubric-based judges"
         }
       ]
     }

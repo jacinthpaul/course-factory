@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-17T15:23:07.250Z",
+  "checkedAt": "2026-12-18T08:49:29.461Z",
   "errors": [],
   "warnings": [],
   "stats": {
@@ -8,9 +8,9 @@
     "mcqs": 17,
     "finalExamQuestions": 6,
     "learnerMinutes": 26,
-    "sources": 3,
+    "sources": 5,
     "sourcesByTrust": {
-      "high": 2,
+      "high": 4,
       "medium": 1,
       "low": 0
     },

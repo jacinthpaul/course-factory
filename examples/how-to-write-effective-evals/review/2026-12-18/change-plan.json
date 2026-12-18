@@ -3,9 +3,19 @@
   "toVersion": "1.3.0",
   "summary": "Each module now ends with further reading: the original papers its ideas come from, for learners who want to go to the source.",
   "items": [
-    { "action": "update", "target": "M1", "title": "What to test, and how to grade it", "why": "Added further reading: CheckList (Ribeiro et al., ACL 2020), the paper that introduced capability-by-capability behavioural tests" },
-    { "action": "update", "target": "M2", "title": "Making evals trustworthy", "why": "Added further reading: Zheng et al. 2023 on LLM judges and their biases, and G-Eval (Liu et al., 2023) on rubric-based judges" }
+    {
+      "action": "update",
+      "target": "M1",
+      "title": "What to test, and how to grade it",
+      "why": "Added further reading: CheckList (Ribeiro et al., ACL 2020), the paper that introduced capability-by-capability behavioural tests"
+    },
+    {
+      "action": "update",
+      "target": "M2",
+      "title": "Making evals trustworthy",
+      "why": "Added further reading: Zheng et al. 2023 on LLM judges and their biases, and G-Eval (Liu et al., 2023) on rubric-based judges"
+    }
   ],
   "depthChange": null,
-  "approved": false
+  "approved": true
 }

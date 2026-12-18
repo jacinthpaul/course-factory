@@ -8,7 +8,8 @@
     "trust": "high",
     "retrievedAt": "2026-12-17",
     "note": "Eval design principles and grading methods",
-    "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations"
+    "trustReason": "Anthropic's official documentation on defining success criteria and building evaluations",
+    "fingerprint": ""
   },
   {
     "id": "A1.S2",
@@ -19,7 +20,14 @@
     "trust": "medium",
     "retrievedAt": "2026-12-17",
     "note": "How the team gates releases on evals",
-    "trustReason": "The sample team's own working notes: internal practice, not independently reviewed"
+    "trustReason": "The sample team's own working notes: internal practice, not independently reviewed",
+    "fingerprint": "af5fc1286e50d544ca7657a3e5ec8ca693441bfa05d199a67e1e8e1bda3d3837",
+    "fileList": [
+      "judge-prompts.md",
+      "team-eval-notes.md"
+    ],
+    "checkedAt": "2026-12-18",
+    "lastModified": "2026-12-17"
   },
   {
     "id": "A1.S3",
@@ -47,7 +55,8 @@
     "note": "Judge biases and agreement with human preferences",
     "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
     "published": "2023-06",
-    "authors": "Lianmin Zheng et al."
+    "authors": "Lianmin Zheng et al.",
+    "fingerprint": ""
   },
   {
     "id": "A2.S2",

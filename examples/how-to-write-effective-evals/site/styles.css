@@ -286,3 +286,11 @@ a.card:hover { box-shadow: var(--uui-shadow-level-2); color: var(--uui-text-prim
   .surface { box-shadow: none; padding: 0; }
   .page { padding: 0; }
 }
+
+/* Further reading: original works per module */
+.reading li { align-items: flex-start; }
+.reading-ic { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--uui-primary-5); color: var(--uui-primary-60, var(--uui-primary-50)); margin-top: 2px; }
+.reading-why { margin: 6px 0 0; color: var(--uui-text-primary); font-size: 15px; line-height: 22px; }
+.reading-h { font-size: 18px; margin: 28px 0 4px; }
+.reading-mod { font-size: 16px; margin: 20px 0 0; }
+.reading .badge { margin-top: 2px; }
