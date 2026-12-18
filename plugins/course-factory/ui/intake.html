@@ -4,88 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Course Factory · New course brief</title>
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<script>
+// Light or dark: the toggle's choice (kept in this browser), else the system setting
+(function () { var t = ''; try { t = localStorage.getItem('course-factory:theme') || ''; } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t); })();
+</script>
 <style>
-:root{--accent:#0e7490;--accent-soft:#e6f4f7;--bg:#f6f7f9;--surface:#fff;--ink:#111827;--muted:#4b5563;--line:#e5e7eb;--field:#d1d5db;--bad:#b91c1c;--warn:#92400e;--warn-soft:#fef3c7}
-@media (prefers-color-scheme:dark){:root{--accent:#22a3c2;--accent-soft:#10303a;--bg:#0f1115;--surface:#171a21;--ink:#e5e7eb;--muted:#a3acb9;--line:#2a2f3a;--field:#3a4150;--bad:#fca5a5;--warn:#fcd34d;--warn-soft:#3a2c0c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.page{max-width:1120px;margin:0 auto;padding:32px 24px 64px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
-.form{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:18px}
-aside{flex:1 1 280px;position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
-header{width:100%}
-h1{margin:0;font-size:30px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:6px 0 0}
-section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
-h2{font-size:17px;margin:0 0 14px}
-label.l,.l{display:block;font-size:14px;font-weight:600;margin:0 0 6px}
-.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
-input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--field);border-radius:8px;background:var(--surface);color:var(--ink)}
+/* Same design tokens as the course site (site-template/styles.css) */
+:root,[data-theme="light"]{--bg:#fafafa;--bg-2:#f2f2f4;--card:#fff;--raise:#f7f7f8;--fg:#17171b;--fg-2:#3c3c44;--muted:#6e6e78;--faint:#a3a3ad;--line:#e3e3e8;--line-2:#ececf0;
+  --accent:#2f63f0;--accent-2:#7a4bea;--accent-soft:#eaf0ff;--green:#17803d;--green-bg:#edfbf2;--green-line:#bfe6cd;--red:#b42323;--red-bg:#fdf1f1;
+  --amber:#965a06;--amber-bg:#fff8e8;--amber-line:#efd9a2;--blue:#2554c7;--blue-bg:#f0f5ff;--blue-line:#cddbfa;--glow:rgba(66,110,255,.07);
+  --shadow:0 1px 2px rgba(20,20,30,.04),0 8px 24px rgba(20,20,30,.05);color-scheme:light}
+[data-theme="dark"]{--bg:#111114;--bg-2:#1c1c21;--card:#18181c;--raise:#1f1f25;--fg:#f3f3f5;--fg-2:#d6d6dc;--muted:#a2a2ad;--faint:#6f6f7a;--line:#2d2d34;--line-2:#26262c;
+  --accent:#5b8cff;--accent-2:#a382ff;--accent-soft:#1b2747;--green:#5ad68a;--green-bg:#10261a;--green-line:#22513a;--red:#ff8a8a;--red-bg:#2c1515;
+  --amber:#f5c15a;--amber-bg:#2a2210;--amber-line:#5a4719;--blue:#8fb0ff;--blue-bg:#152038;--blue-line:#2a3d6b;--glow:rgba(90,120,255,.10);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+:root{--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto auto;width:70vw;height:70vh;pointer-events:none;z-index:0;background:radial-gradient(closest-side,var(--glow),transparent 70%);transform:translate(20%,-25%)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+/* top bar */
+.top{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+.top-in{max-width:1180px;margin:0 auto;height:62px;padding:0 24px;display:flex;align-items:center;gap:14px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--fg);font-weight:700;letter-spacing:-.02em;font-size:19px;white-space:nowrap}
+.brand .mark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff}
+.brand .mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.brand em{font-style:normal;font-weight:500;color:var(--accent)}
+.crumb{color:var(--muted);font-size:14px;padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.round{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg-2);color:var(--fg);display:grid;place-items:center;cursor:pointer}
+.round:hover{border-color:var(--faint)}
+.round svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+/* layout */
+.page{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:44px 24px 96px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px 40px;align-items:start}
+.page>header{grid-column:1/-1;margin-bottom:12px}
+.meta{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font-size:clamp(2.15rem,1.2rem + 3.2vw,3.4rem);line-height:1.07;letter-spacing:-.035em;font-weight:800;margin:0 0 14px}
+.sub{font-size:1.18rem;line-height:1.6;color:var(--muted);margin:0;max-width:680px}
+.form{min-width:0;display:flex;flex-direction:column;gap:18px}
+aside{position:sticky;top:86px;display:flex;flex-direction:column;gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px}
+h2{display:flex;align-items:center;gap:12px;font-size:1.3rem;letter-spacing:-.02em;font-weight:750;margin:0 0 18px;line-height:1.25}
+h2 .step{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:4px 8px}
+label.l,.l{display:block;font-size:14px;font-weight:600;color:var(--fg-2);margin:0 0 7px}
+.hint{font-size:13.5px;color:var(--muted);margin:7px 0 0}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;padding:10px 13px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--fg);transition:border-color .12s,box-shadow .12s}
+input[type=text]:hover,textarea:hover,select:hover{border-color:var(--faint)}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--card)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+[aria-invalid="true"]{border-color:var(--red)!important}
+select:disabled{opacity:.6}
 textarea{resize:vertical}
-.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
-.stack{display:flex;flex-direction:column;gap:14px}
+.stack{display:flex;flex-direction:column;gap:16px}
+/* choice cards */
 .choice{position:relative}
-.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.choice .box{display:block;height:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.choice input:checked + .box{border:2px solid var(--accent);background:var(--accent-soft);padding:13px}
-.choice input:focus-visible + .box{outline:3px solid var(--accent);outline-offset:2px}
-.choice .t{display:block;font-weight:650}
-.choice .d{display:block;font-size:13px;color:var(--muted);margin-top:4px;white-space:pre-line}
-.choice .big{display:block;font-size:20px;font-weight:700;color:var(--accent);margin:6px 0 2px}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.choice .box{position:relative;display:block;height:100%;padding:16px 16px 14px;border:1px solid var(--line);border-radius:14px;background:var(--raise);transition:border-color .12s,background .12s}
+.choice:hover .box{border-color:var(--faint)}
+.choice .box::after{content:"";position:absolute;top:14px;right:14px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);background:var(--card)}
+.choice input:checked+.box{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice input:checked+.box::after{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px var(--card)}
+.choice input:focus-visible+.box{outline:2px solid var(--accent);outline-offset:2px}
+.choice .t{display:block;font-weight:650;padding-right:26px;line-height:1.35}
+.choice .d{display:block;font-size:13.5px;color:var(--muted);margin-top:6px;white-space:pre-line;line-height:1.5}
+.choice .big{display:block;font-size:1.45rem;font-weight:800;letter-spacing:-.03em;color:var(--fg);margin:8px 0 2px}
+/* pills */
 .pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{position:relative}
 .pill input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.pill span{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid var(--field);font-size:14px;min-height:40px}
-.pill input:checked + span{background:var(--accent);border-color:var(--accent);color:#fff}
-.pill input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
-.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-.checks label{display:flex;gap:10px;align-items:center;min-height:32px;font-size:15px}
-.mat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#E1E3EB)}
-.mat label{display:flex;gap:10px;align-items:flex-start;font-size:15px}
-.mat .why{display:block;font-size:13px;color:var(--muted,#5B6070)}
-@media(max-width:640px){.mat{grid-template-columns:1fr}}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
-.src{border:1px solid var(--line);border-radius:10px}
-.srow{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.pill span{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);font-size:14.5px;font-weight:500}
+.pill:hover span{border-color:var(--faint)}
+.pill input:checked+span{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* checkboxes */
+input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.checks label{display:flex;gap:11px;align-items:center;min-height:46px;padding:10px 14px;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--raise);cursor:pointer;transition:border-color .12s,background .12s}
+.checks label:hover{border-color:var(--faint)}
+.checks label:has(input:checked){border-color:var(--blue-line);background:var(--blue-bg)}
+.checks label:has(input:disabled){cursor:default}
+.checks .muted{color:var(--muted);font-size:13px}
+/* onboarding materials */
+.mat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line-2)}
+.mat label{display:flex;gap:11px;align-items:flex-start;font-size:15px;cursor:pointer}
+.mat label input{margin-top:3px}
+.mat .why{display:block;font-size:13px;color:var(--muted)}
+/* sources */
+.src{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.srow{padding:14px 16px;border-top:1px solid var(--line-2);display:flex;flex-direction:column;gap:10px;background:var(--card)}
 .srow:first-child{border-top:0}
+.srow:has(.src-on:checked){background:var(--raise)}
 .shead{display:flex;gap:12px;align-items:center}
-.shead .n{flex:1;min-width:0}
-.shead .n b{display:block;font-size:15px}
+.shead .n{flex:1;min-width:0;cursor:pointer}
+.shead .n b{display:block;font-size:15px;font-weight:600}
 .shead .n small{color:var(--muted);font-size:13px}
-.trust{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none}
-.t-high{background:#dcfce7;color:#166534}.t-medium{background:#e0e7ff;color:#3730a3}.t-low{background:#fef3c7;color:#92400e}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--bg-2);color:var(--fg-2);flex:none}
+.chip.green{background:var(--green-bg);border-color:var(--green-line);color:var(--green)}
+.chip.blue{background:var(--blue-bg);border-color:var(--blue-line);color:var(--blue)}
+.chip.amber{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
 .order{display:flex;gap:4px;flex:none}
-.order button{font:inherit;width:34px;height:34px;border-radius:8px;border:1px solid var(--field);background:var(--surface);color:var(--ink);cursor:pointer}
+.order button{font:inherit;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.order button:hover:not(:disabled){border-color:var(--faint)}
 .order button:disabled{opacity:.35;cursor:default}
-.panel{background:#0f172a;color:#e5e7eb;border-radius:14px;padding:20px}
-.panel .k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
-.panel .v{font-size:19px;font-weight:700;color:#fff;margin:4px 0 12px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{background:#1e293b;border-radius:10px;padding:10px 12px}
-.stat b{display:block;font-size:20px;color:#fff}.stat span{font-size:12px;color:#cbd5e1}
-.btn{display:block;width:100%;text-align:center;font:inherit;font-weight:650;font-size:15px;padding:13px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
-.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--field)}
-.err{color:var(--bad);font-size:13px;margin:6px 0 0}
-.note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px;max-height:260px;overflow:auto}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
-.done{display:none}
+/* summary panel */
+.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px 18px;overflow:hidden;box-shadow:var(--shadow)}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+.panel .k,.stat span{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.panel .v{font-size:1.2rem;font-weight:750;letter-spacing:-.02em;color:var(--fg);margin:6px 0 16px;line-height:1.35}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{background:var(--bg-2);border:1px solid var(--line-2);border-radius:12px;padding:11px 12px}
+.stat b{display:block;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;color:var(--fg);line-height:1.2}
+.stat span{font-size:10.5px;letter-spacing:.1em}
+.panel .foot{margin:14px 0 0;font-size:13px;color:var(--muted)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;font:inherit;font-weight:600;font-size:15px;border-radius:999px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.ghost{background:var(--card);color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{opacity:1;border-color:var(--faint)}
+.err{color:var(--red);font-size:13.5px;margin:7px 0 0}
+.note{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line);border-radius:14px;padding:12px 14px;font-size:13.5px;margin:14px 0 0}
+.done{display:none;background:var(--green-bg);border:1px solid var(--green-line);border-radius:14px;padding:14px}
 .done.show{display:block}
+.done .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin:0 0 8px}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;max-height:280px;overflow:auto;margin:8px 0 0}
+.done pre{background:var(--card)}
+code{font-family:var(--mono);font-size:.88em}
+details.preview{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px}
+details.preview summary{cursor:pointer;font-size:14px;font-weight:600}
+/* phone and narrow screens */
+@media(max-width:980px){.page{grid-template-columns:1fr;padding-top:28px}aside{position:static}}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g2,.g3,.g4,.checks{grid-template-columns:1fr}.mat{grid-template-columns:1fr}.g3>[style*="span 2"]{grid-column:auto!important}section{padding:20px 18px}.top-in{padding:0 16px}.crumb{display:none}.page{padding:22px 16px 72px}.brand{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
+<header class="top"><div class="top-in">
+<span class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span><span>Course <em>Factory</em></span></span>
+<span class="crumb">New course brief</span>
+<button type="button" class="round" id="theme-toggle" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg></button>
+</div></header>
 <div class="page">
 <header>
+<div class="meta">New course · Intake</div>
 <h1>New course brief</h1>
 <p class="sub">Fill this in, save the brief, then hand it to Course Factory in Claude Code. Nothing leaves your computer.</p>
 </header>
 
 <form class="form" id="f" novalidate>
 <section aria-labelledby="h1s">
-<h2 id="h1s">1 · Course type</h2>
+<h2 id="h1s"><span class="step">01</span>Course type</h2>
 <div class="g3" role="radiogroup" aria-label="Course type">
 <label class="choice"><input type="radio" name="courseType" value="certification"><span class="box"><span class="t">Certification prep</span><span class="d">Official exam guide sets the modules and their weighting. Exam-style questions.</span></span></label>
 <label class="choice"><input type="radio" name="courseType" value="project"><span class="box"><span class="t">Project onboarding</span><span class="d">Built from your kickoff, decks, KT sessions, docs and repos. A few hours, paths by role, plus 101 links for the stack.</span></span></label>
@@ -94,7 +169,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 </section>
 
 <section aria-labelledby="h2s" class="stack">
-<h2 id="h2s" style="margin:0">2 · Topic and audience</h2>
+<h2 id="h2s" style="margin:0"><span class="step">02</span>Topic and audience</h2>
 <div><label class="l" for="topic">Topic</label><input type="text" id="topic" placeholder="e.g. How to Write Effective Evals" required><p class="err" id="topic-err" hidden>Enter a topic.</p></div>
 <div><label class="l" for="outcome">After this course, learners can…</label><textarea id="outcome" rows="3" placeholder="What should someone be able to do at the end?"></textarea><p class="hint">Becomes the learning objectives the blueprint is built against.</p></div>
 <div><label class="l" for="purpose">Why does this course exist?</label><textarea id="purpose" rows="2" placeholder="e.g. New joiners take three weeks to ship their first change"></textarea><p class="hint">Saved in the course memory, so later reviews know what problem the course solves.</p></div>
@@ -110,7 +185,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 </section>
 
 <section aria-labelledby="h3s">
-<h2 id="h3s">3 · Depth</h2>
+<h2 id="h3s"><span class="step">03</span>Depth</h2>
 <div class="g4" role="radiogroup" aria-label="Depth">
 <label class="choice"><input type="radio" name="depth" value="demo"><span class="box"><span class="t">Demo</span><span class="big">5–10 min</span><span class="d">1 module, 1–2 lessons
 For showing or testing
@@ -128,7 +203,7 @@ Glossary and cheat sheet</span></span></label>
 </section>
 
 <section aria-labelledby="h4s">
-<h2 id="h4s">4 · Assessments</h2>
+<h2 id="h4s"><span class="step">04</span>Assessments</h2>
 <div class="checks">
 <label><input type="checkbox" id="lessonMcqs" checked> MCQs after each lesson</label>
 <label><input type="checkbox" id="scenarioQuestions" checked> Scenario questions</label>
@@ -137,30 +212,30 @@ Glossary and cheat sheet</span></span></label>
 <label><input type="checkbox" id="flashcards"> Flashcards</label>
 <label><input type="checkbox" id="cheatSheet" checked> Cheat sheet</label>
 <label title="1 or 2 original papers, standards or white papers at the end of each module"><input type="checkbox" id="furtherReading" checked> Further reading (original works)</label>
-<label title="Unlocks when every lesson is done; the learner adds their name. Deep dive (8+ hour) courses only" id="cert-l"><input type="checkbox" id="certificate" checked> Certificate of completion <span style="color:var(--muted)">(Deep dive only)</span></label>
+<label title="Unlocks when every lesson is done; the learner adds their name. Deep dive (8+ hour) courses only" id="cert-l"><input type="checkbox" id="certificate" checked> <span>Certificate of completion <span class="muted">(Deep dive only)</span></span></label>
 </div>
 </section>
 
 <section aria-labelledby="h5s">
-<h2 id="h5s">5 · Sources</h2>
+<h2 id="h5s"><span class="step">05</span>Sources</h2>
 <p class="hint" style="margin:-6px 0 12px">Turn on what the factory may use. Order sets trust: when sources disagree, the higher one wins. Use the arrows to reorder.</p>
 <div class="src" id="sources"></div>
 <p class="err" id="src-err" hidden>Turn on at least one source.</p>
 </section>
 
 <section aria-labelledby="hobs" id="ob-sec" hidden>
-<h2 id="hobs">Project onboarding</h2>
+<h2 id="hobs"><span class="step">05b</span>Project onboarding</h2>
 <p class="hint" style="margin:-6px 0 12px">Tick what the team already has and say where it is (a path, a link, a space or board key; separate several with <code>;</code>). The course is built from these. Anything left unticked is shown at Gate 1 as a gap.</p>
 <div class="g3" style="margin-bottom:12px">
 <div><label class="l" for="obHours">Time budget for the course</label><select id="obHours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3" selected>3 hours (recommended)</option><option value="4">4 hours</option><option value="6">6 hours</option></select><p class="hint">Reading plus questions. The factory refuses a plan that runs over.</p></div>
-<div style="grid-column:span 2"><label class="l" for="obStack">Tech stack</label><input type="text" id="obStack" placeholder="e.g. React, TypeScript, GitHub Actions, AWS Lambda"><label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px"><input type="checkbox" id="obPrimers" checked> Add 101 and refresher links for each, for people who need the basics</label></div>
+<div style="grid-column:span 2"><label class="l" for="obStack">Tech stack</label><input type="text" id="obStack" placeholder="e.g. React, TypeScript, GitHub Actions, AWS Lambda"><label style="display:flex;gap:11px;align-items:center;font-size:15px;margin-top:10px;cursor:pointer"><input type="checkbox" id="obPrimers" checked> Add 101 and refresher links for each, for people who need the basics</label></div>
 </div>
 <div id="mats"></div>
 <p class="note">Recordings: add the link so learners can watch it. The factory cannot watch video, so add its transcript too (a .vtt from Teams, Zoom or Stream). Decks and documents are read as text.</p>
 </section>
 
 <section aria-labelledby="h6s">
-<h2 id="h6s">6 · Style</h2>
+<h2 id="h6s"><span class="step">06</span>Style</h2>
 <div class="g3">
 <div><label class="l" for="tone">Tone</label><select id="tone"><option value="practitioner">Practitioner</option><option value="conversational">Conversational</option><option value="formal">Formal</option></select></div>
 <div><label class="l" for="visuals">Visuals</label><select id="visuals"><option value="diagrams">Diagrams + examples</option><option value="text">Text-first</option><option value="code">Code-heavy</option></select></div>
@@ -169,7 +244,7 @@ Glossary and cheat sheet</span></span></label>
 </section>
 
 <section aria-labelledby="h7s" class="stack">
-<h2 id="h7s" style="margin:0">7 · Review, publish and upkeep</h2>
+<h2 id="h7s" style="margin:0"><span class="step">07</span>Review, publish and upkeep</h2>
 <div class="g2">
 <div><label class="l" for="g1">Gate 1 reviewer (blueprint)</label><input type="text" id="g1" placeholder="Name or email (leave blank for you)"></div>
 <div><label class="l" for="g2">Gate 2 reviewer (expert sign-off)</label><input type="text" id="g2" placeholder="Name or email (leave blank for you)"></div>
@@ -177,7 +252,7 @@ Glossary and cheat sheet</span></span></label>
 <div><label class="l" for="sampleGate">Review a sample before the full build</label><select id="sampleGate"><option value="module" selected>One module (recommended)</option><option value="lesson">One lesson (quicker)</option><option value="off">No sample, build it all</option></select></div>
 <div><label class="l" for="reviewEvery">Review reminder</label><select id="reviewEvery"><option value="3m">Every 3 months</option><option value="6m" selected>Every 6 months</option><option value="12m">Every 12 months</option><option value="on-change">When sources change</option></select></div>
 </div>
-<label style="display:flex;gap:10px;align-items:flex-start;font-size:15px"><input type="checkbox" id="clientData" style="margin-top:3px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
+<label style="display:flex;gap:11px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="clientData" style="margin-top:4px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
 <p class="note" id="host-note" hidden>Client data is on, so hosting is set to internal only.</p>
 <div><label class="l" for="notes">Anything else the factory should know</label><textarea id="notes" rows="2" placeholder="e.g. Use our team's terminology; skip vendor-specific tools"></textarea></div>
 </section>
@@ -193,7 +268,7 @@ Glossary and cheat sheet</span></span></label>
 <div class="stat"><b id="s-mcq">3–4</b><span>MCQs per lesson</span></div>
 <div class="stat"><b id="s-time">2–4 h</b><span>Learner time</span></div>
 </div>
-<p style="margin:12px 0 0;font-size:12px;color:#cbd5e1">Build cost and time are estimated after research, at Gate 1.</p>
+<p class="foot">Build cost and time are estimated after research, at Gate 1.</p>
 </div>
 <button type="button" class="btn" id="save">Save course-brief.json</button>
 <button type="button" class="btn ghost" id="copy">Copy brief as text</button>
@@ -201,11 +276,11 @@ Glossary and cheat sheet</span></span></label>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <p class="err" id="form-err" role="alert" hidden>Fix the highlighted fields first.</p>
 <div class="done" id="done">
-<p style="margin:0 0 6px;font-weight:650">Next, in Claude Code:</p>
+<p class="k">Next, in Claude Code</p>
 <pre><code id="cmd">/course-factory:new-course path/to/course-brief.json</code></pre>
 <p class="hint" id="copied" hidden>Copied.</p>
 </div>
-<details><summary style="cursor:pointer;font-size:14px">Preview the brief</summary><pre><code id="preview"></code></pre></details>
+<details class="preview"><summary>Preview the brief</summary><pre><code id="preview"></code></pre></details>
 </aside>
 </div>
 
@@ -239,7 +314,7 @@ Glossary and cheat sheet</span></span></label>
       return '<div class="srow"><div class="shead">' +
         '<input type="checkbox" id="src-' + s.kind + '" data-i="' + i + '" class="src-on"' + (s.enabled ? ' checked' : '') + ' aria-describedby="srcd-' + s.kind + '">' +
         '<label class="n" for="src-' + s.kind + '"><b>' + (i + 1) + '. ' + esc(m.name) + '</b><small id="srcd-' + s.kind + '">' + esc(m.desc) + '</small></label>' +
-        '<span class="trust t-' + m.trust + '">' + m.trust[0].toUpperCase() + m.trust.slice(1) + '</span>' +
+        '<span class="chip ' + ({ high: 'green', medium: 'blue', low: 'amber' }[m.trust] || '') + '">' + m.trust[0].toUpperCase() + m.trust.slice(1) + ' trust</span>' +
         '<span class="order"><button type="button" data-up="' + i + '" aria-label="Move ' + esc(m.name) + ' up"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-down="' + i + '" aria-label="Move ' + esc(m.name) + ' down"' + (i === srcState.length - 1 ? ' disabled' : '') + '>↓</button></span></div>' +
         (s.enabled ? '<textarea rows="1" class="src-d" data-i="' + i + '" aria-label="' + esc(m.name) + ' details" placeholder="' + esc(m.ph) + '">' + esc(s.details) + '</textarea>' : '') + '</div>';
     }).join('');
@@ -381,6 +456,11 @@ Glossary and cheat sheet</span></span></label>
       MATS.forEach(function (m) { var items = (ob.materials || []).filter(function (x) { return x.kind === m[0]; }); $('m-' + m[0]).checked = items.length > 0; $('ml-' + m[0]).value = items.map(function (x) { return x.location; }).filter(function (l) { return l !== '(ask the team)'; }).join('; '); });
       drawSources(); update(); $('form-err').hidden = true;
     });
+  });
+  $('theme-toggle').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('course-factory:theme', next); } catch (e) { /* storage off: lasts until reload */ }
   });
   drawSources(); update();
 })();

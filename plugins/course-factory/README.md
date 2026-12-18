@@ -8,6 +8,7 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
 - **A celebration when the last lesson is done:** confetti and a "Course complete" ribbon, once (no motion if the device asks for reduced motion).
 - **Certificate of completion, for Deep dive (8+ hour) courses only.** A Certificate page unlocks when every lesson is done; the learner adds their name (and can edit it later) and sees a certificate with the course title, lessons, time, version, exam score and completion date. No download for now. Shorter courses never show it; `assessments.certificate: false` turns it off for a Deep dive.
 - **Evals:** 3 new gate cases (79 in all): a Deep dive course gets the certificate, a Deep dive brief can turn it off, and a shorter course never gets one.
+- **The intake form has the same look:** Course Factory at the top left, numbered steps as cards, a course-shape summary beside them, and a light/dark toggle. Its fields and the brief it saves are unchanged.
 - The site template is now the factory's own code (no outside theme files). Briefs that say `"theme": "electric"` still work; new briefs use `auto`, `light` or `dark`.
 
 **From v0.7: a Demo depth for showing the factory**
