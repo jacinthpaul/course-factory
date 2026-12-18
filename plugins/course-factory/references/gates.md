@@ -1,6 +1,6 @@
 # Human gates
 
-The factory never writes lessons before Gate 1 is approved and never publishes before Gate 2 is approved. Record every decision with `cf log`.
+The factory never writes lessons before Gate 1 is approved, never writes beyond the sample before the Sample gate is approved, and never publishes before Gate 2 is approved. Record every decision with `cf log`, and what the person said with `cf note` (see `memory.md`).
 
 ## Gate 1 — blueprint review
 
@@ -10,6 +10,8 @@ Show the person, in this order, in a short message:
 2. Learning objectives (numbered).
 3. Module outline: each module with its lessons (title and minutes).
 4. Source map: how many sources by trust level, and which modules rest on few or low-trust sources.
+   Further reading: the 1 or 2 original works picked for each module (title, authors, year), so the person can swap or drop them now.
+5. Project onboarding: the core time against the budget, the materials used and the ones not given (from `cf materials`), recordings that had no transcript, and the primers per technology (level, time, link). The person can supply a missing material now, accept the gap, or swap a primer.
 5. Open questions and gaps from `blueprint.json`.
 6. Path to `blueprint.md` for the full detail.
 
@@ -21,6 +23,28 @@ If they change something, edit `blueprint.json`, run `cf blueprint` again and sh
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs" log <courseDir> gate1-approved "<their notes>"
+```
+
+## Sample gate — one module or lesson, before the rest
+
+Runs when the brief's `governance.sampleGate` is `module` or `lesson`. Its purpose is to catch problems of content, depth and format while they are cheap: one module to fix instead of the whole course.
+
+Show the person, in a short message:
+
+1. The preview: `site/index.html` (built with `cf assemble --sample` and `cf build`; it carries a "Sample for review" banner). Name the lessons to open.
+2. The sample's review scorecard: claims checked and supported, open findings, blind-test score, how often the correct option is the longest.
+3. What the rest of the course will look like if they approve: module and lesson count, learner time.
+
+Then ask with AskUserQuestion (multi-select where it fits):
+- **Content and depth:** right level / too basic / too advanced / missing something (say what).
+- **Format:** lesson length, examples, visuals, tables or lists, takeaways.
+- **Tone and questions:** tone right / change it; questions too easy / too hard / test recall instead of judgement.
+- **Decision:** **Approve the sample and build the rest**, **Change the sample first**, **Stop here**.
+
+Write down what they said before acting on it: each rule as `cf note <courseDir> style "…"`, the decision as `cf note <courseDir> decisions "Sample gate: …"`. Ask whether any rule should apply to every future course, and add those with `cf note factory preferences "…"` (general wording; no client or project details). If they ask for changes, fix the sample, re-review it, rebuild the preview and ask again. On approval:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs" log <courseDir> sample-approved "<who, one-line summary>"
 ```
 
 ## Gate 2 — SME sign-off
@@ -38,8 +62,8 @@ Write the same into `verify/gate2.md`. Ask with AskUserQuestion: **Approve and p
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs" log <courseDir> gate2-approved "<their notes>"
 ```
 
-In Review & update mode, both gates show only the changes: Gate 1 becomes the change-plan review, Gate 2 shows findings on changed lessons only.
+In Review & update mode there is no Sample gate, and the other gates show only the changes: Gate 1 becomes the change-plan review, Gate 2 shows findings on changed lessons only.
 
 ## Who approves
 
-If the brief names a Gate 1 or Gate 2 reviewer who is not the person in this session, say so: produce `blueprint.md` or `gate2.md` for them to read and stop until the person tells you the reviewer's decision. Do not mark a gate approved on anyone's behalf.
+If the brief names a Gate 1, Sample gate or Gate 2 reviewer who is not the person in this session, say so: produce `blueprint.md` or `gate2.md` for them to read and stop until the person tells you the reviewer's decision. Do not mark a gate approved on anyone's behalf.

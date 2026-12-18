@@ -171,7 +171,7 @@
         },
         {
           "type": "text",
-          "md": "### Three ways to grade\n\nThe guidance describes three grading methods [^A1.S1]:\n\n| Method | Good for | Examples |\n|---|---|---|\n| Code-based | A checkable answer or format | Exact match; embedding similarity; ROUGE-L for summaries |\n| LLM-based | Qualities judged against a rubric | 1\u20135 tone rating; yes/no on sensitive data; ordinal scale for context use |\n| Human | Expert judgement not yet written down | Linguists rating translations |\n\nIt describes code-based grading as the fastest and most reliable, and human grading as the slowest and hardest to scale [^A1.S1]. Use the first method in the table that can measure what matters."
+          "md": "### Three ways to grade\n\nThe guidance describes three grading methods [^A1.S1]:\n\n| Method | Good for | Examples |\n|---|---|---|\n| Code-based | A checkable answer or format | Exact match; embedding similarity; ROUGE-L for summaries |\n| LLM-based | Qualities judged against a rubric | 1–5 tone rating; yes/no on sensitive data; ordinal scale for context use |\n| Human | Expert judgement not yet written down | Linguists rating translations |\n\nIt describes code-based grading as the fastest and most reliable, and human grading as the slowest and hardest to scale [^A1.S1]. Use the first method in the table that can measure what matters."
         },
         {
           "type": "diagram",
@@ -302,6 +302,12 @@
           "difficulty": "medium"
         }
       ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "source": "A1.S3",
+      "why": "The paper that introduced testing a model one capability at a time; read it for its test types (minimum functionality, invariance, directional) and how they found bugs in shipped models."
     }
   ]
 }

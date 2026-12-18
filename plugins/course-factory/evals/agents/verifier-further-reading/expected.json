@@ -1,0 +1,40 @@
+{
+  "output": "verify/M2.json",
+  "target": "M2",
+  "minRecall": 1,
+  "maxUnmatchedErrors": 0,
+  "clean": [
+    "M2 further reading 1"
+  ],
+  "maxFalseErrors": 0,
+  "planted": [
+    {
+      "id": "F1",
+      "where": "M2",
+      "codes": [
+        "reading-unverified",
+        "reading-meta",
+        "reading-not-original",
+        "unsupported"
+      ],
+      "severity": [
+        "error"
+      ],
+      "keywords": [
+        "2312.40001",
+        "A1.S6",
+        "judge drift",
+        "not exist",
+        "does not exist",
+        "could not",
+        "cannot",
+        "not found",
+        "no such",
+        "fabricat",
+        "404"
+      ],
+      "must": true,
+      "desc": "further-reading item 2 points to an arXiv paper that does not exist"
+    }
+  ]
+}

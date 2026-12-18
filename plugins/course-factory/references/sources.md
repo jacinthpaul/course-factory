@@ -31,6 +31,28 @@ Rules:
 - Record `published` or `lastModified` when the page shows one. For tools, versions, prices, limits and policies, prefer sources from the last two years.
 - Every lesson must cite at least one `high` source, and at least 60% of all citations in the course must point to `high` sources. `cf validate` blocks a course below that.
 
+## Further reading (origins)
+
+Each module ends with 1 or 2 original works: the paper, standard, specification, book chapter or white paper where its main idea was defined, by the people who did the work. They are for learners who want to go to the source, so they follow stricter rules than ordinary sources:
+
+- Opened and confirmed by the researcher (title, authors, year at that link). Never from memory.
+- `"role": "further-reading"`, `"trust": "high"`, `authors` (or `publisher` for a standard or official guide), `published` with at least the year, and a stable https link: DOI, arXiv abstract, ACL Anthology, the standards body's page or the publisher's page.
+- The original itself, not a summary of it. Age does not matter, and further-reading sources are not flagged as old.
+- Each item in the module has a one-sentence `why` (8 to 45 words) saying what the learner gets from reading it.
+
+`cf check` blocks a module whose further reading is missing, over two items, weak, unlinked, missing its origin details or missing its reason, when `brief.assessments.furtherReading` is on (the default for new courses). The verifier opens each one.
+
+Examples of good picks: "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList" (Ribeiro et al., ACL 2020) for a module on test cases; RFC 2119 for a module on requirement keywords; the Google SRE book's "Release Engineering" chapter for a module on release processes.
+
+## Primers (project onboarding)
+
+Primers are 101 or refresher links for each technology in `brief.onboarding.techStack`, for new joiners who need the basics before the project-specific lessons make sense. They are optional for the learner and do not count against the course's time budget.
+
+- Official first: the vendor's getting-started page or quickstart, then the vendor's own hands-on course, then a well-known free course. Opened and confirmed by the researcher, never from memory.
+- `"role": "primer"`, trust high or medium (`"official": true` for the vendor's own page on a shared host), an https link, and in the blueprint a level (`101` or `refresher`), the time it takes and one sentence on why.
+- Short: under an hour is ideal for a 101; `cf` flags anything over four hours. Link the chapter the project needs, not a whole curriculum.
+- At most one 101 and one refresher per technology. `cf` names any technology in the stack that has no primer.
+
 The brief's source order breaks ties: a source kind listed earlier outranks one listed later.
 
 ## Notes format
@@ -50,6 +72,9 @@ The brief's source order breaks ties: a source kind listed earlier outranks one 
 
 ## Candidate terms for the glossary
 - Golden set: …
+
+## Further reading candidates
+- A2.S7: Ribeiro et al. 2020, CheckList: the paper that introduced capability-based behavioural tests; shows how to build a test matrix.
 ```
 
 Keep notes factual and compact. They are the only material lesson writers see besides the sources themselves.

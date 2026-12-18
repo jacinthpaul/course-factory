@@ -68,6 +68,15 @@ Write for the brief's audience and level. Use short sentences, active voice and 
 - Questions must be answerable from the course content, and must not be answerable from the wording alone: the quiz-auditor answers every question blind (stems and options only) and blocks any it can get right from cues.
 - Each `why` is one or two plain sentences: the reasoning, not a restatement of the option.
 
+## Further reading
+Each module ends with 1 or 2 original works (see `sources.md` → Further reading). Each gets one `why` sentence of 8 to 45 words:
+- Say what the learner gets from the original that the lessons left out: "Read it for the full list of capability tests and how the authors used them to find bugs in shipped models."
+- Name the work's actual contribution. No praise ("seminal", "must-read", "groundbreaking"), no "This paper explores…".
+- Do not repeat the title or authors: the page shows them.
+
+## Primers (project onboarding)
+Each primer gets one `why` sentence of 6 to 40 words: what the learner needs it for on this project ("A hands-on first workflow, so the release pipeline lessons make sense on day one"). Say what it covers that the project relies on; no praise, no "This course explores…".
+
 ## Glossary, cheat sheet, final exam
 
 - Glossary definitions: one or two sentences, in the course's own words.

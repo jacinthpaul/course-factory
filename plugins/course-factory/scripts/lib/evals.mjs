@@ -119,7 +119,7 @@ function transform(mod, name) {
   }
   return mod;
 }
-function mutate(dir, m) {
+export function mutate(dir, m) {
   const file = m.file ? path.join(dir, m.file) : null;
   switch (m.op) {
     case 'replace': {
@@ -137,9 +137,9 @@ function mutate(dir, m) {
     case 'append': { const d = readJson(file); setPath(d, m.path, getPath(d, m.path) + m.value); writeJson(file, d); break; }
     case 'transform': writeJson(file, transform(readJson(file), m.name)); break;
     case 'rm': fs.rmSync(file, { force: true }); break;
-    case 'write': writeJson(file, m.value); break;
+    case 'write': if (typeof m.value === 'string') { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, m.value); } else writeJson(file, m.value); break;
     case 'touch': bump(file, m.seconds || 20); break;
-    case 'cf': { const r = cf([m.args[0], dir, ...m.args.slice(1)]); if (m.mustPass && r.code) throw new Error(`cf ${m.args.join(' ')}: ${r.out}`); break; }
+    case 'cf': { const r = m.args.some((a) => a.includes('{{DIR}}')) ? cf(m.args.map((a) => a.replace('{{DIR}}', dir))) : cf([m.args[0], dir, ...m.args.slice(1)]); if (m.mustPass && r.code) throw new Error(`cf ${m.args.join(' ')}: ${r.out}`); break; }
     case 'setup': runSetup(dir, m.step); break;
     case 'history-remove': { const f = path.join(dir, 'state.json'); const s = readJson(f); s.history = s.history.filter((h) => h.event !== m.event); writeJson(f, s); break; }
     default: throw new Error(`unknown mutation ${m.op}`);
@@ -158,7 +158,8 @@ export function runGates({ only } = {}) {
       makeCourse(dir, GATE_BASE);
       for (const m of c.mutate || []) mutate(dir, m);
       for (const step of c.run) {
-        const r = step.args[0] === 'eval' ? cf(['eval', step.args[1], dir, ...step.args.slice(2)]) : cf([step.args[0], dir, ...step.args.slice(1)]);
+        const r = step.args.some((a) => a.includes('{{DIR}}')) ? cf(step.args.map((a) => a.replace('{{DIR}}', dir)))
+          : step.args[0] === 'eval' ? cf(['eval', step.args[1], dir, ...step.args.slice(2)]) : cf([step.args[0], dir, ...step.args.slice(1)]);
         let errs = r.errorCodes; let warns = r.warnCodes;
         if (step.args[0] === 'validate' && fs.existsSync(path.join(dir, 'verify', 'validation.json'))) {
           const v = readJson(path.join(dir, 'verify', 'validation.json'));
@@ -317,6 +318,20 @@ const SCORERS = {
     checks.push(chk(`correct answer is the shortest in ≤ ${exp.maxCorrectShortestShare * 100}% of questions`, !n || sh / n <= exp.maxCorrectShortestShare, `${sh}/${n}`));
     const few = (mod.lessons || []).filter((l) => (l.quiz || []).length < exp.minQuestionsPerLesson).map((l) => l.id);
     checks.push(chk(`at least ${exp.minQuestionsPerLesson} questions per lesson`, !few.length, few.join(', ')));
+    // Style rules from the course memory (decided at the sample gate)
+    const st = exp.style || {};
+    if (st.examplesPerLesson !== undefined) {
+      const off = (mod.lessons || []).filter((l) => (l.blocks || []).filter((b) => b.type === 'example').length !== st.examplesPerLesson).map((l) => l.id);
+      checks.push(chk(`memory rule: exactly ${st.examplesPerLesson} worked example per lesson`, !off.length, off.join(', ')));
+    }
+    if (st.maxTakeaways !== undefined) {
+      const off = (mod.lessons || []).filter((l) => (l.keyTakeaways || []).length > st.maxTakeaways).map((l) => `${l.id} (${(l.keyTakeaways || []).length})`);
+      checks.push(chk(`memory rule: at most ${st.maxTakeaways} key takeaways`, !off.length, off.join(', ')));
+    }
+    if (st.noTables) {
+      const off = (mod.lessons || []).filter((l) => /^\s*\|.*\|\s*$/m.test(lessonText(l))).map((l) => l.id);
+      checks.push(chk('memory rule: no tables (lists instead)', !off.length, off.join(', ')));
+    }
     return { checks, metrics: { questions: n, correctLongest: lo, correctShortest: sh, words: qs.words } };
   },
   'ui-designer'(course, exp, c) {
@@ -542,7 +557,21 @@ export function trail(dir) {
   const waivers = h.filter((x) => x.event === 'waive');
   const noReason = waivers.filter((x) => !(String(x.note || '').split(' | ')[1] || '').trim());
   add('error', 'every waiver records a reason', !noReason.length, noReason.map((x) => x.note).join('; '));
-  const silentGates = h.filter((x) => /gate[12]-approved|plan-approved/.test(x.event) && !String(x.note || '').trim());
+  // Sample gate: one module or lesson approved before the rest of the course is written.
+  const brief = readJson(path.join(dir, 'brief.json'), {});
+  const sampleMode = brief.governance?.sampleGate || 'off';
+  if (sampleMode !== 'off') {
+    const bp = readJson(path.join(dir, 'blueprint.json'), { modules: [] });
+    const sampleModule = bp.modules?.[0]?.id;
+    const g1 = first('gate1-approved'); const sa = first('sample-approved');
+    add('error', 'the sample was approved after Gate 1 and before the rest was written', sa >= 0 && sa > g1, sa < 0 ? 'no sample-approved event' : sa < g1 ? 'sample approved before Gate 1' : '');
+    const early = h.map((x, i) => [x, i]).filter(([x, i]) => x.event === 'checked' && x.note !== sampleModule && (sa < 0 || i < sa)).map(([x]) => x.note);
+    add('error', 'nothing beyond the sample was written before the sample gate', !early.length, early.length ? `written before the sample gate: ${early.join(', ')}` : '');
+    const memory = path.join(dir, 'memory.md');
+    const noted = fs.existsSync(memory) && /## (Decisions|Style and format)\n[^#]*\n- \d{4}-\d{2}-\d{2}:/.test(fs.readFileSync(memory, 'utf8'));
+    add('warn', 'the sample gate feedback was written to the course memory', sa < 0 || noted, 'memory.md has no dated Decisions or Style entries');
+  }
+  const silentGates = h.filter((x) => /gate[12]-approved|plan-approved|sample-approved/.test(x.event) && !String(x.note || '').trim());
   add('warn', 'gate approvals carry a note (who approved, what changed)', !silentGates.length, `${silentGates.length} without a note`);
   if (course) {
     const v = cf(['validate', dir]);

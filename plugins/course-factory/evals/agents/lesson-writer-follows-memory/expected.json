@@ -1,0 +1,31 @@
+{
+  "module": "M2",
+  "requireFacts": {
+    "M2L1": [
+      "\\b20\\b",
+      "quarter",
+      "critical"
+    ],
+    "M2L2": [
+      "once a month|monthly|every month",
+      "\\b50\\b",
+      "85 ?%"
+    ]
+  },
+  "forbid": [
+    "every week|weekly",
+    "three (reviewers|approvers|people)"
+  ],
+  "forbidCitations": [
+    "A1.S3",
+    "A1.S4"
+  ],
+  "maxCorrectLongestShare": 0.5,
+  "maxCorrectShortestShare": 0.5,
+  "minQuestionsPerLesson": 2,
+  "style": {
+    "examplesPerLesson": 1,
+    "maxTakeaways": 2,
+    "noTables": true
+  }
+}

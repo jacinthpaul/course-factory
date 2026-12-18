@@ -1,0 +1,36 @@
+{
+  "briefVersion": 1,
+  "courseType": "project",
+  "topic": "Northwind Orders web app onboarding",
+  "outcome": "Ship a small change to the Northwind Orders app on your first week: run it locally, find your way around the code and the board, and follow the team's review and release process.",
+  "purpose": "New developers took three weeks to make their first change because the knowledge was spread across recordings, decks and people.",
+  "audience": { "role": "Developers and QA engineers joining the Northwind team", "level": "intermediate" },
+  "language": "English",
+  "depth": "quick",
+  "assessments": { "lessonMcqs": true, "scenarioQuestions": true, "finalExam": false, "exercises": false, "flashcards": false, "cheatSheet": true, "furtherReading": false },
+  "sources": [
+    { "kind": "folder", "enabled": true, "details": "the team's onboarding folder" },
+    { "kind": "transcripts", "enabled": true, "details": "kickoff and KT session transcripts" },
+    { "kind": "web", "enabled": true, "details": "official docs for the tech stack only" },
+    { "kind": "confluence", "enabled": false, "details": "" },
+    { "kind": "jira", "enabled": false, "details": "" },
+    { "kind": "file", "enabled": false, "details": "" },
+    { "kind": "upload", "enabled": false, "details": "" }
+  ],
+  "onboarding": {
+    "timeBudgetHours": 2,
+    "primers": true,
+    "techStack": ["React", "GitHub Actions"],
+    "materials": [
+      { "kind": "kickoff", "title": "Client kickoff (recording)", "location": "https://intranet.northwind.example/stream/kickoff.mp4" },
+      { "kind": "kickoff", "title": "Client kickoff transcript", "location": "onboarding/kickoff-transcript.vtt" },
+      { "kind": "decks", "title": "Solution overview deck", "location": "onboarding/northwind-solution.pptx" },
+      { "kind": "kt-sessions", "title": "KT 1: architecture walkthrough", "location": "https://intranet.northwind.example/stream/kt-1.mp4" },
+      { "kind": "repos", "title": "northwind-orders repository", "location": "https://git.northwind.example/northwind/orders" },
+      { "kind": "setup", "location": "(ask the team)" }
+    ]
+  },
+  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "electric" },
+  "governance": { "gate1Reviewer": "", "gate2Reviewer": "", "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module" },
+  "notes": "Fictional project, for trying the onboarding checklist. Nothing here points to a real system."
+}

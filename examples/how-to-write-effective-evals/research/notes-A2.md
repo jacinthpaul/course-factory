@@ -10,3 +10,7 @@
 
 ## Candidate terms for the glossary
 - LLM-as-a-judge, position bias, verbosity bias, self-enhancement bias
+
+## Further reading candidates
+- A2.S1: Zheng et al. 2023: the original large study of LLM judges, their agreement with people and their biases.
+- A2.S2: Liu et al. 2023, G-Eval: rubric-based judging with step-by-step evaluation, measured against human ratings.

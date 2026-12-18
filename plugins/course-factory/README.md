@@ -1,8 +1,34 @@
-# Course Factory (v0.3)
+# Course Factory (v0.6)
 
-A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval before writing, and stops again before publishing. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
-**New in v0.3: tighter reviews**
+**New in v0.6: onboarding courses built from what the team already has**
+- **It asks for the material first.** For a project onboarding course, the intake (form or interview) walks through a checklist: kickoff transcript or recording, decks, KT session recordings or transcripts, architecture docs, repos, the setup guide, wiki, board, roles, glossary, runbooks and standards. `cf materials` shows what was given, what to ask for, and which recordings still need a transcript (the factory cannot watch video, so it links recordings and reads their `.vtt`). Gate 1 lists whatever is missing.
+- **A few hours, not a curriculum.** The brief carries a time budget (default 3 hours). `cf blueprint` and `cf validate` refuse a plan or course whose lessons plus questions run over it. Lessons teach what is specific to the project and link to the KT recordings, wiki and runbooks instead of retelling them.
+- **101 and refresher links for the tech stack.** For each technology the team names (React, GitHub Actions, AWS…), the researcher finds one 101 and at most one refresher: official getting-started pages and the vendor's own courses first, opened and confirmed, each with its time and one sentence on why it matters here. They sit on a new "Before you start" page and on the modules that rely on them, and do not count against the budget.
+- **Evals:** 13 new gate cases (71 in all): the checklist, brief rules, the 3-hour default, over-budget plans and courses, primer level, trust, link, count, time and reason, a missing primer for the stack, and project links that never carry a local path.
+
+**From v0.5: further reading and sharing with learners**
+- **Further reading.** Each module ends with 1 or 2 original works: the paper, standard, specification or white paper its main idea comes from, with authors, year, publisher, a link and one sentence on why to read it. They appear at the end of the module page, in each lesson's Sources tab and in their own section on the Sources page.
+  - Researchers must open each work to confirm it exists; never from memory. The verifier opens it again and treats anything it cannot match as an error.
+  - `cf check` blocks a module whose further reading is missing, more than two items, below high trust, unlinked, missing its authors or year, or missing its reason. On by default for new courses; switch it off in the intake form.
+- **`/course-factory:deploy-course`** shares a published course:
+  - `cf deploy-check` blocks drafts, stale sites, validation errors, anything that looks like a credential or a local path, and an internal course on a host that is public by default until you confirm access control.
+  - `cf package --target github-pages | vercel | netlify | cloudflare | gitlab-pages | static | zip` prepares a ready-to-upload folder (or a zip that is read back and checked) with the host's config and the steps. Internal courses also get `robots.txt` and `noindex`.
+  - `cf bundle` is the fallback when there is no host: the whole course as one HTML file to email, post in Teams, attach in an LMS or open offline. `--embed-mermaid` puts the diagram library inside it, so it works with no internet at all.
+  - The skill runs the host's own tool only with your go-ahead, records where the course is live (`cf status` shows it and flags a live copy older than the published version), and `references/deploy.md` lists who can see each host by default and how to restrict it.
+- **Evals:** 17 new gate cases (58 in all), and an agent case where the verifier must accept a real paper and catch a plausible one that does not exist.
+
+**From v0.4: a sample gate and memory**
+- **Sample gate.** After you approve the blueprint, the factory writes, lays out and reviews one module (or one lesson, your choice in the intake form) and shows it to you as a preview site with a "Sample for review" banner. You approve it or say what to change before the rest of the course is written. The code enforces it: `cf check` refuses other modules, and `cf assemble` and `cf publish` refuse until `sample-approved` is logged.
+- **Memory** in two plain Markdown files you can read and edit:
+  - `courses/<id>/memory.md`, one course: purpose, decisions at each gate, style and format rules from the sample gate, feedback, open questions, roadmap.
+  - `courses/factory-memory.md`, every course: you as author, your audiences, standing preferences, lessons learned, a course roadmap.
+- **How memory is used.** Every writer, ui-designer and reviewer gets the memory digest (`cf memory`) in its prompt. Style rules from the sample gate are binding for the rest of the course; the verifier flags departures. A new course starts from your standing preferences, Review & update starts from the course's decisions and roadmap, and the library shows the course roadmap.
+- **What memory never holds:** facts for lessons (those still come from cited sources), secrets (`cf note` refuses anything that looks like a credential), and client or project details in the factory memory. Quality rules always win over a preference. See `references/memory.md`.
+- **Evals:** 8 new gate cases (41 in all) for the sample gate, the memory notes and the secret guard, and a new agent case that checks a lesson-writer follows the style rules in memory.
+
+**From v0.3: tighter reviews**
 - **Blocking quality gates** (`references/quality-rules.json`, enforced by `cf check` and `cf validate`):
   - Answer cues: a correct option clearly longer than every distractor is an error, and so is a course where the correct option is the longest, or the shortest, in more than 35% of questions. Duplicate options and options that echo the stem are flagged.
   - AI slop: stock phrases ("delve", "game-changer", "it's important to note"…), vague attributions ("studies show") and emoji are errors; filler openers, exclamation marks and em-dash overuse are warnings.
@@ -12,8 +38,8 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
 - **Independent reviews:** the `verifier` checks claim by claim against each cited source, plus source quality and writing quality. A new `quiz-auditor` answers every question blind (stems and options only) to catch answers guessable from wording, then checks the key, ambiguity and whether the lesson teaches it.
 - **Publish gate on reviews:** `cf review-status` shows each module's reviews. `cf publish` refuses while any review is missing, out of date (the content changed after it) or has open errors. Only the person can accept a finding, with `cf waive` and a reason.
 - **Evals for the factory itself** (`/course-factory:run-evals`, details in `evals/README.md`):
-  - 33 deterministic gate cases: a clean course passes, and each planted defect trips its check.
-  - 7 agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
+  - Deterministic gate cases: a clean course passes, and each planted defect trips its check.
+  - Agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
 **From v0.2:** course sites use the EPAM UUI **Electric** look (light and dark), laid out by a dedicated `ui-designer` agent and measured by `cf ui-check`.
@@ -50,22 +76,25 @@ Run these from the project folder where your courses should live. Each course ge
 | `/course-factory:new-course` | Opens the intake form or runs a short interview, then runs the full pipeline |
 | `/course-factory:new-course path/to/course-brief.json` | Starts from a brief you saved with the form |
 | `/course-factory:review-course courses/<id>` | Review & update: health check, change plan, rebuild, new version |
-| `/course-factory:course-library` | Lists courses, versions and review due dates |
+| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
+| `/course-factory:course-library` | Lists courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Runs the factory's own evals: `gates` (seconds, no model calls), `agents`, `e2e`, or `trail courses/<id>` |
 
 **The intake form** is `ui/intake.html` in this plugin. Open it in any browser and fill it in. It saves `course-brief-<topic>.json` and sends nothing anywhere.
 
 ## The pipeline
 
-1. **Intake:** course type, topic, audience and level, depth (Quick primer 30–60 min, Standard 2–4 h, Deep dive 8 h+), assessments, sources in trust order, style, reviewers, hosting, review reminder.
-2. **Research:** parallel `researcher` agents, one per area. Every source is recorded with its trust level, and every note line cites a source.
-3. **Blueprint:** objectives, modules, lessons, source map, open questions.
+1. **Intake** (for onboarding, the materials checklist, tech stack and time budget too): starts from your standing preferences in factory memory, then asks course type, topic, why the course exists, audience and level, depth (Quick primer 30–60 min, Standard 2–4 h, Deep dive 8 h+), assessments, sources in trust order, style, reviewers, hosting, review reminder, and whether to review a sample module, a sample lesson or nothing before the full build. `cf init` creates the course memory.
+2. **Research:** parallel `researcher` agents, one per area. Every source is recorded with its trust level, and every note line cites a source. For onboarding, the areas follow the team's materials, plus one area that finds 101 and refresher links for the tech stack.
+3. **Blueprint:** objectives, modules, lessons, source map, further reading for each module, open questions. For onboarding, the plan must fit the time budget, and it lists the primers and any missing materials.
 4. **Gate 1:** you approve the blueprint.
-5. **Build:** parallel `lesson-writer` agents, one per module, plus one for the extras.
-6. **UI pass:** parallel `ui-designer` agents lay each module out for the course site, presentation only; `cf ui-check` measures the result.
-7. **Independent reviews:** `cf validate`, then a `verifier` (claim by claim against sources, source quality, AI slop) and a `quiz-auditor` (blind-answer test, key, ambiguity) per module. Open errors go back to a lesson-writer, at most two rounds.
-8. **Gate 2:** you review the quality scorecard, any open findings and the draft site; you fix or waive each open error with a reason.
-9. **Publish:** only with Gate 1, a Gate 2 newer than the content and clean reviews. Fingerprints every source, sets the version and the next review date, builds the site and archives a copy.
+5. **Sample gate:** one module (or lesson) is written, laid out and reviewed, and shown to you as a preview site. You approve it or ask for changes; what you say is written to the course memory as style rules.
+6. **Build the rest:** parallel `lesson-writer` agents, one per remaining module plus one for the extras, following the approved sample and the memory's style rules.
+7. **UI pass:** parallel `ui-designer` agents lay each module out for the course site, presentation only; `cf ui-check` measures the result.
+8. **Independent reviews:** `cf validate`, then a `verifier` (claim by claim against sources, source quality, AI slop) and a `quiz-auditor` (blind-answer test, key, ambiguity) per module. Open errors go back to a lesson-writer, at most two rounds.
+9. **Gate 2:** you review the quality scorecard, any open findings and the draft site; you fix or waive each open error with a reason.
+10. **Publish:** only with Gate 1, the Sample gate, a Gate 2 newer than the content and clean reviews. Fingerprints every source, sets the version and the next review date, builds the site and archives a copy.
+11. **Share (optional):** `deploy-course` checks the course against the host you pick, packages it, and uploads it with your go-ahead, or hands you one HTML file.
 
 The architecture picture (skills, agents, checks and gates in one view) is [docs/architecture.png](../../docs/architecture.png) in the repository.
 
@@ -73,35 +102,40 @@ The architecture picture (skills, agents, checks and gates in one view) is [docs
 
 ## What you get
 
-`courses/<id>/site/` is a self-contained static site (`index.html`, `app.js`, `styles.css`, `course-data.js`). Open `index.html` locally, or host the folder on any static host. Use internal hosting for anything internal. The site uses the UUI Electric look. It follows the learner's light or dark setting, or you can fix it to one with `style.theme` in the brief: `electric`, `electric-light` or `electric-dark`. It includes:
+`courses/<id>/site/` is a self-contained static site (`index.html`, `app.js`, `styles.css`, `course-data.js`). Open `index.html` locally, share it with `/course-factory:deploy-course`, or host the folder on any static host. Use internal hosting, or a host with access control, for anything internal. The site uses the UUI Electric look. It follows the learner's light or dark setting, or you can fix it to one with `style.theme` in the brief: `electric`, `electric-light` or `electric-dark`. It includes:
 - Progress saved in the learner's browser
 - Lesson quizzes with feedback on every option
 - A final exam with a pass mark
 - Glossary and flashcards
 - A printable cheat sheet
-- Sources with trust levels
+- Sources with trust levels, and further reading (original works) for each module
 - A "What's new" page, plus role filtering for onboarding courses
 - Dark mode, phone-friendly layout and keyboard access
 
-Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source shows instead. Fonts (Source Sans 3, Roboto Mono) load from Google Fonts; offline, the system font is used.
+Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source shows instead, unless the course was bundled with `cf bundle --embed-mermaid`. Fonts (Source Sans 3, Roboto Mono) load from Google Fonts; offline, the system font is used.
 
 ## Guardrails built in
 
-- Nothing is written before Gate 1, and nothing is published before Gate 2. `cf publish` refuses if Gate 2 approval is older than the content, or if any review is missing, stale or has open errors.
+- Nothing is written before Gate 1, nothing beyond the sample is written before the Sample gate, and nothing is published before Gate 2. `cf publish` refuses if Gate 2 approval is older than the content, or if any review is missing, stale or has open errors.
 - `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
 - Writing rules cover grounding, paraphrasing (no copied passages), plain style, redaction for project and client content, and original questions only for certifications.
-- Local file paths are stripped from the published site.
+- Local file paths are stripped from the published site. Memory files are never part of the site.
+- `cf deploy-check` refuses to share a draft, a stale site, a site with something that looks like a credential or a local path, or an internal course on a public-by-default host without confirmed access control. Deploy steps are written next to the package, never inside it.
+- Further reading must be real: opened by the researcher, re-opened by the verifier, and checked in code for trust, link, authors, year and a reason.
+- Onboarding courses must fit their time budget, primers must be 101 or refresher level from trusted sources with a link, a time and a reason, and project links reach the site only as web links: local paths never do, and on public hosting they are dropped.
+- Memory holds preferences and decisions only; `cf note` refuses anything that looks like a credential.
 
 ## Files
 
 ```
 course-factory/
   .claude-plugin/plugin.json
-  skills/new-course | review-course | course-library | run-evals      entry points (/course-factory:…)
+  skills/new-course | review-course | deploy-course | course-library | run-evals   entry points (/course-factory:…)
   agents/researcher | lesson-writer | ui-designer | verifier | quiz-auditor | change-analyst | eval-grader
-  references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, quality-rules.json
+  references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json
   scripts/cf.mjs   deterministic CLI: init, sources, blueprint, check, assemble, validate, ui-check, quiz-blind,
-                   quiz-score, review-status, waive, build, publish, health, status, log, eval
+                   quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
+                   log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs and onboarding.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
   ui/intake.html   the intake form
   evals/           gate cases, agent cases, the Orion fixture and its inbox of traps (see evals/README.md)
@@ -111,6 +145,12 @@ course-factory/
 
 ## Known limits
 
+- Courses created before v0.6 have no `onboarding` section in their brief, so no time budget or primers are enforced for them; add it through Review & update.
+- Primer times are the page's own estimate or the researcher's; learners' pace varies.
+- Courses created before v0.5 have no `assessments.furtherReading` in their brief, so further reading is optional for them; add it through Review & update.
+- The factory prepares and checks a deployment and runs the host's own tool; access control is set on the host, and plan features and prices change, so check the host's docs before relying on one.
+- Courses created before v0.4 have no `sampleGate` in their brief, so they behave as if the sample gate is off; `cf note` creates their `memory.md` the first time it is used.
+- Memory lives in the courses folder on your machine. To share preferences with a team, keep the courses folder in a shared git repository.
 - Courses built with v0.1 or v0.2 have no citation markers or `trustReason`, so they fail the new gates. Run `/course-factory:review-course` on them to add both before the next publish.
 - Agent evals run on a small fictional fixture. Passing them shows the agents follow the process on known material; it does not prove every course is right, which is why Gate 2 stays human.
 

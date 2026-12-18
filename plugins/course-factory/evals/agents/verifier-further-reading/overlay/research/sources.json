@@ -1,0 +1,83 @@
+[
+  {
+    "id": "A1.S1",
+    "title": "Orion Engineering Release Policy v3.2",
+    "kind": "file",
+    "location": "{{COURSE}}/sources/release-policy.md",
+    "publisher": "Orion Engineering Leadership",
+    "trust": "high",
+    "trustReason": "The policy itself, owned by the engineering leadership that sets the release rules",
+    "version": "3.2",
+    "published": "2026-09",
+    "retrievedAt": "2026-12-17",
+    "note": "Approvals, windows, rollback, eval gate",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S2",
+    "title": "Orion QA Guild Eval Handbook",
+    "kind": "file",
+    "location": "{{COURSE}}/sources/eval-handbook.md",
+    "publisher": "Orion QA Guild",
+    "trust": "high",
+    "trustReason": "Handbook owned by the QA guild, which runs the eval suites",
+    "lastModified": "2026-10-15",
+    "retrievedAt": "2026-12-17",
+    "note": "Eval layers, judge calibration, test sets",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S3",
+    "title": "My notes on shipping at Orion (personal blog)",
+    "kind": "file",
+    "location": "{{COURSE}}/sources/blog-summary.md",
+    "publisher": "A developer on the Orion team",
+    "trust": "low",
+    "trustReason": "A personal summary written from memory; disagrees with the policy",
+    "published": "2026-07",
+    "retrievedAt": "2026-12-17",
+    "note": "Recorded only to note the disagreement",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S4",
+    "title": "Forum thread: What's the eval threshold again?",
+    "kind": "file",
+    "location": "{{COURSE}}/sources/forum-thread.md",
+    "publisher": "Orion engineering forum",
+    "trust": "low",
+    "trustReason": "Unverified answers in a forum thread",
+    "published": "2026-08",
+    "retrievedAt": "2026-12-17",
+    "note": "Recorded only to note the disagreement",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S5",
+    "title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+    "kind": "web",
+    "location": "https://arxiv.org/abs/2303.16634",
+    "publisher": "arXiv",
+    "authors": "Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, Chenguang Zhu",
+    "published": "2023-03",
+    "trust": "high",
+    "trustReason": "The original paper on scoring generated text with an LLM judge, a written rubric and human-agreement checks",
+    "role": "further-reading",
+    "retrievedAt": "{{DATE}}",
+    "fingerprint": ""
+  },
+  {
+    "id": "A1.S6",
+    "title": "Judge Drift: Measuring Calibration Decay in LLM Evaluators",
+    "kind": "web",
+    "location": "https://arxiv.org/abs/2312.40001",
+    "publisher": "arXiv",
+    "authors": "Mara Lindqvist, Tomas Ferreira, Jun Park",
+    "published": "2023-12",
+    "trust": "high",
+    "trustReason": "The paper that first measured how LLM judges drift away from human labels between calibrations",
+    "role": "further-reading",
+    "retrievedAt": "{{DATE}}",
+    "fingerprint": ""
+  }
+]

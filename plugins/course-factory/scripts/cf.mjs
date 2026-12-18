@@ -15,6 +15,9 @@ import { fingerprintSource } from './lib/fingerprint.mjs';
 import { uiCheck } from './lib/uicheck.mjs';
 import { isBlocked, trustCap, RULES as QRULES } from './lib/quality.mjs';
 import * as evals from './lib/evals.mjs';
+import * as mem from './lib/memory.mjs';
+import * as dep from './lib/deploy.mjs';
+import * as onb from './lib/onboarding.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(SCRIPT_DIR, '..', 'site-template');
@@ -24,7 +27,8 @@ const HELP = `Course Factory CLI
   init <brief.json> [--root courses] [--id slug] [--force]   create a course workspace from a brief
   sources <courseDir>                                        merge research/sources-*.json into research/sources.json
   blueprint <courseDir>                                      check blueprint.json and write blueprint.md
-  assemble <courseDir>                                       merge blueprint, modules and extras into course.json
+  assemble <courseDir> [--sample]                            merge blueprint, modules and extras into course.json
+                                                             (--sample: only the sample, for the sample gate preview)
   check <courseDir> <M1|extras>                              check one module file (or extras.json) before assembly
   validate <courseDir>                                       run the guardrail checks (exit 1 on errors)
   ui-check <courseDir> [M1 …]                                presentation checks for the ui-designer agent (warnings only)
@@ -39,6 +43,28 @@ const HELP = `Course Factory CLI
   health <courseDir> [--offline] [--base dir]                check sources for changes (Review & update)
   status [root]                                              list courses and when each is due for review
   log <courseDir> <event> [note]                             record a stage or gate decision in state.json
+                                                             (gates: gate1-approved, sample-approved, gate2-approved, plan-approved)
+
+Project onboarding
+  materials <brief.json|courseDir>                           the materials checklist: what was given, what to ask for,
+                                                             recordings that need transcripts, the tech stack for primers
+
+Share (after publishing; nothing is uploaded by these commands)
+  deploy-check <courseDir> [--target t] [--access-controlled] [--allow-draft]
+                                                             is it safe to share there? published, clean, no secrets or
+                                                             local paths, hosting policy vs the host's visibility
+  bundle <courseDir> [--out file.html] [--embed-mermaid | --mermaid-file mermaid.min.js]
+                                                             the whole course as one HTML file (email, Teams, LMS, offline)
+  package <courseDir> --target github-pages|vercel|netlify|cloudflare|gitlab-pages|static|zip [--access-controlled]
+                                                             a ready-to-upload folder (or a verified zip) with DEPLOY.md
+  log <courseDir> deployed "<target> <url> v<version>"       record where the course is live
+
+Memory (preferences and decisions, never facts; plain Markdown you can edit)
+  note <courseDir> <section> "text"                          add to the course's memory.md
+                                                             sections: purpose, decisions, style, feedback, questions, roadmap
+  note factory <section> "text" [--root courses]             add to factory-memory.md (all courses)
+                                                             sections: about, audiences, preferences, lessons, roadmap
+  memory <courseDir> | memory factory [--root courses]       print the digest agents get in their prompts
 
 Evals (is the factory itself giving the right output?)
   eval gates [id …]                                          deterministic: planted defects must trip the right checks
@@ -55,7 +81,7 @@ Evals (is the factory itself giving the right output?)
 const STAGE_FOR = {
   init: 'research', 'sources-merged': 'blueprint', 'blueprint-written': 'gate1',
   'gate1-approved': 'build', assembled: 'verify', 'gate2-approved': 'publish', published: 'published',
-  'review-start': 'review', 'plan-approved': 'rebuild', hold: 'on-hold',
+  'sample-approved': 'build', 'review-start': 'review', 'plan-approved': 'rebuild', hold: 'on-hold',
 };
 
 function courseDirArg(pos) {
@@ -92,10 +118,12 @@ function cmdInit(pos, flags) {
   const brief = readJson(path.resolve(briefPath));
   const { errors, warnings } = validateBrief(brief);
   if (errors.length) fail(`brief has problems:\n  - ${errors.join('\n  - ')}`);
-  brief.governance = { hosting: 'internal', clientData: false, reviewEvery: '6m', ...(brief.governance || {}) };
+  brief.governance = { hosting: 'internal', clientData: false, reviewEvery: '6m', sampleGate: 'module', ...(brief.governance || {}) };
   if (brief.governance.clientData) brief.governance.hosting = 'internal';
   brief.audience = { level: 'intermediate', ...brief.audience };
+  brief.assessments = { furtherReading: true, ...(brief.assessments || {}) };
   brief.language = brief.language || 'English';
+  if (brief.courseType === 'project') brief.onboarding = onb.onboardingDefaults(brief);
   const id = flags.id ? slugify(flags.id) : slugify(brief.topic);
   const root = path.resolve(flags.root || 'courses');
   const dir = path.join(root, id);
@@ -106,7 +134,29 @@ function cmdInit(pos, flags) {
   writeJson(path.join(dir, 'brief.json'), brief);
   if (!fs.existsSync(path.join(dir, 'state.json'))) writeJson(path.join(dir, 'state.json'), { courseId: id, createdAt: nowIso(), stage: 'research', history: [] });
   log(dir, 'init', briefPath);
-  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], warnings }, null, 2));
+  const madeCourseMem = mem.ensureMemory(mem.courseMemoryPath(dir), mem.courseMemoryTemplate(brief, id));
+  const factoryMem = mem.factoryMemoryPath(root);
+  const madeFactoryMem = mem.ensureMemory(factoryMem, mem.factoryMemoryTemplate());
+  const ob = brief.onboarding ? { timeBudgetHours: brief.onboarding.timeBudgetHours, techStack: brief.onboarding.techStack, primers: brief.onboarding.primers !== false, materials: onb.materialsReport(brief) } : undefined;
+  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, onboarding: ob,
+    memory: { course: mem.courseMemoryPath(dir), factory: factoryMem, created: [madeCourseMem && 'course', madeFactoryMem && 'factory'].filter(Boolean) }, warnings }, null, 2));
+}
+
+// ---------- onboarding materials checklist ----------
+function cmdMaterials(pos) {
+  const p = pos[0] ? path.resolve(pos[0]) : fail('give a course folder or a brief.json');
+  const brief = readJson(fs.statSync(p).isDirectory() ? path.join(p, 'brief.json') : p);
+  const r = onb.materialsReport(brief);
+  const o = brief.onboarding || {};
+  console.log(`Onboarding materials for "${brief.topic}"${o.timeBudgetHours ? ` · time budget ${onb.minutesLabel(Math.round(o.timeBudgetHours * 60))}` : ''}`);
+  console.log('\nHave:');
+  if (!r.have.length && !r.other.length) console.log('  (nothing listed yet)');
+  r.have.forEach((h) => h.items.forEach((i) => console.log(`  ✔ ${h.label}: ${i.title ? `${i.title} — ` : ''}${i.location} [${i.format}]`)));
+  r.other.forEach((i) => console.log(`  ✔ Other: ${i.title ? `${i.title} — ` : ''}${i.location} [${i.format}]`));
+  console.log('\nAsk for (not given yet):');
+  r.missing.forEach((m) => console.log(`  ☐ ${m.label}  (${m.why})`));
+  if (r.recordingsWithoutTranscript.length) console.log(`\nRecordings the factory cannot watch: ${r.recordingsWithoutTranscript.join('; ')}. Ask for their transcripts (.vtt from Teams, Zoom or Stream); the course can still link to them.`);
+  console.log(`\nTech stack for primers: ${(o.techStack || []).join(', ') || '(none listed)'}${o.primers === false ? ' (primers off)' : ''}`);
 }
 
 // ---------- sources ----------
@@ -194,6 +244,31 @@ function cmdBlueprint(pos) {
     if (lessons < tier.lessons[0] || lessons > tier.lessons[1]) warnings.push(`${lessons} lessons; ${tier.lessons.join('–')} expected for ${tier.label}`);
   }
   if (weakLessons.length) warnings.push(`no high-trust source for: ${weakLessons.join(', ')}`);
+  if (brief.assessments?.furtherReading) {
+    for (const m of bp.modules || []) {
+      const fr = m.furtherReading || [];
+      if (fr.length < 1 || fr.length > 2) warnings.push(`${m.id}: pick 1-2 further-reading sources (original works) in furtherReading; it has ${fr.length}`);
+      for (const id of fr) {
+        const s = sources.get(id);
+        if (!s) errors.push(`${m.id}: further-reading source ${id} is not in research/sources.json`);
+        else if (s.trust !== 'high') warnings.push(`${m.id}: further-reading source ${id} is ${s.trust} trust; it should be an original, high-trust work`);
+      }
+    }
+  }
+
+  // Project onboarding: fit the time budget; primers are 101 or refresher links for the tech stack.
+  const ob = brief.onboarding;
+  const coreMin = onb.coreMinutesFromBlueprint(bp);
+  let primerRes = null;
+  if (ob) {
+    const e2 = []; const w2 = [];
+    onb.budgetCheck(coreMin, ob.timeBudgetHours, 'blueprint', e2, w2);
+    e2.forEach((x) => errors.push(x.msg)); w2.forEach((x) => warnings.push(x.msg));
+    if (ob.primers !== false) {
+      primerRes = onb.checkPrimers(bp.primers || [], sources, { techStack: ob.techStack || [], moduleIds: new Set((bp.modules || []).map((m) => m.id)) });
+      primerRes.errors.forEach((x) => errors.push(`${x.where}: ${x.msg}`)); primerRes.warnings.forEach((x) => warnings.push(`${x.where}: ${x.msg}`));
+    }
+  }
 
   const trustCount = (ids2) => {
     const c = { high: 0, medium: 0, low: 0 };
@@ -215,6 +290,22 @@ function cmdBlueprint(pos) {
     for (const l of m.lessons || []) {
       md += `| ${l.id} ${l.title} | ${l.minutes || ''} | ${(l.objectives || []).join(', ')} | ${trustCount(l.sources || [])} | ${l.mcqs ?? ''}${bp.courseType === 'project' ? ` | ${(l.roles || []).join(', ') || 'All'}` : ''} |\n`;
     }
+    if ((m.furtherReading || []).length) {
+      md += `\n**Further reading:** ${m.furtherReading.map((id) => { const s = sources.get(id); return s ? `${s.title}${s.authors ? `, ${s.authors}` : ''}${s.published ? ` (${String(s.published).slice(0, 4)})` : ''}` : id; }).join('; ')}\n`;
+    }
+  }
+  if (ob) {
+    const rep = onb.materialsReport(brief);
+    md += `\n## Onboarding\n\n`;
+    md += `- **Time:** the core course takes about ${onb.minutesLabel(coreMin)} (reading plus questions); the budget is ${ob.timeBudgetHours ? onb.minutesLabel(Math.round(ob.timeBudgetHours * 60)) : 'not set'}.`;
+    if (primerRes) md += ` Primers add ${onb.minutesLabel(primerRes.minutes)} for learners who need them.`;
+    md += `\n- **Materials used:** ${rep.have.map((h) => `${h.label.split(':')[0]} (${h.items.length})`).join(', ') || 'none listed'}${rep.other.length ? `, other (${rep.other.length})` : ''}\n`;
+    if (rep.missing.length) md += `- **Not given** (the course will not cover these unless you add them): ${rep.missing.map((m) => m.label.split(':')[0]).join('; ')}\n`;
+    if (rep.recordingsWithoutTranscript.length) md += `- **Recordings without transcripts** (linked, not used for content): ${rep.recordingsWithoutTranscript.join('; ')}\n`;
+    if ((bp.primers || []).length) {
+      md += `\n### Before you start: primers\n\n| Topic | Level | Resource | Time | Why |\n|---|---|---|---|---|\n`;
+      for (const p of bp.primers) { const s = sources.get(p.source); md += `| ${p.topic} | ${p.level} | ${s ? `${s.title}${s.publisher ? ` (${s.publisher})` : ''}` : p.source} | ${p.minutes ? onb.minutesLabel(Number(p.minutes)) : '?'} | ${p.why || ''} |\n`; }
+    }
   }
   const ex = bp.extras || {};
   md += `\n## Extras\n\n`;
@@ -230,13 +321,36 @@ function cmdBlueprint(pos) {
   if (warnings.length) { md += `\n## Checks\n\n`; warnings.forEach((w) => { md += `- ${w}\n`; }); }
   md += `\nReviewer named in the brief: ${brief.governance?.gate1Reviewer || 'not set'}\n`;
   writeText(path.join(dir, 'blueprint.md'), md);
-  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, finalExam: fxq, learnerMinutes: minutes, errors, warnings }, null, 2));
+  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, finalExam: fxq, learnerMinutes: minutes,
+    ...(ob ? { coreMinutes: coreMin, timeBudgetMinutes: Math.round((ob.timeBudgetHours || 0) * 60), primers: (bp.primers || []).length, primerMinutes: primerRes?.minutes || 0 } : {}), errors, warnings }, null, 2));
   if (errors.length) process.exitCode = 1;
   else log(dir, 'blueprint-written');
 }
 
 // ---------- assemble ----------
-function cmdAssemble(pos) {
+// ---------- sample gate ----------
+// After Gate 1, one module (or one lesson) is written, laid out and reviewed, and the person approves it before the rest is written.
+function sampleInfo(dir) {
+  const brief = readJson(path.join(dir, 'brief.json'), {});
+  const mode = brief.governance?.sampleGate || 'off';
+  const bp = readJson(path.join(dir, 'blueprint.json'), { modules: [] });
+  const m = (bp.modules || [])[0];
+  const hist = readJson(path.join(dir, 'state.json'), { history: [] }).history || [];
+  return { mode, module: m?.id, lesson: m?.lessons?.[0]?.id, approved: hist.some((h) => h.event === 'sample-approved') };
+}
+function sampleGateErrors(dir, which, mod) {
+  const s = sampleInfo(dir);
+  if (s.mode === 'off' || s.approved) return [];
+  const msg = `the sample gate is not approved yet: write and review ${s.mode === 'lesson' ? `lesson ${s.lesson}` : `module ${s.module}`} first, then log sample-approved once the person signs off`;
+  if (which !== s.module) return [{ code: 'sample-gate', where: which, msg }];
+  if (s.mode === 'lesson') {
+    const extra = (mod?.lessons || []).map((l) => l.id).filter((id) => id !== s.lesson);
+    if (extra.length) return [{ code: 'sample-gate', where: which, msg: `only ${s.lesson} may be written before the sample gate; found ${extra.join(', ')}` }];
+  }
+  return [];
+}
+
+function cmdAssemble(pos, flags = {}) {
   const dir = courseDirArg(pos);
   const bp = readJson(path.join(dir, 'blueprint.json'));
   const brief = readJson(path.join(dir, 'brief.json'), {});
@@ -247,16 +361,27 @@ function cmdAssemble(pos) {
   for (const m of bp.modules || []) {
     const f = path.join(dir, 'modules', `${m.id}.json`);
     if (!fs.existsSync(f)) { missing.push(m.id); continue; }
+    if (flags.sample && m.id !== sampleInfo(dir).module) continue;
     const mod = readJson(f);
     if (mod.id !== m.id) fail(`${f} has id ${mod.id}, expected ${m.id}`);
     if (m.weight != null && mod.weight == null) mod.weight = m.weight;
     modules.push(mod);
   }
-  if (missing.length) fail(`module files missing: ${missing.join(', ')}`);
-  const extras = readJson(path.join(dir, 'extras.json'), {});
+  const sample = sampleInfo(dir);
+  if (flags.sample) {
+    if (sample.mode === 'off') fail('this course has no sample gate (brief governance.sampleGate is off)');
+    if (!modules.length) fail(`write modules/${sample.module}.json first`);
+  } else {
+    if (sample.mode !== 'off' && !sample.approved) fail(`the sample gate is not approved: build the preview with cf assemble ${dir} --sample, show it, then log sample-approved`);
+    if (missing.length) fail(`module files missing: ${missing.join(', ')}`);
+  }
+  const extras = flags.sample ? {} : readJson(path.join(dir, 'extras.json'), {});
   const used = new Set();
   const add = (arr) => (arr || []).forEach((s) => used.add(s));
   for (const m of modules) for (const l of m.lessons || []) { add(l.sources); (l.quiz || []).forEach((q) => add(q.sources)); }
+  for (const m of modules) add((m.furtherReading || []).map((r) => r.source));
+  const primers = flags.sample ? [] : (bp.primers || []);
+  add(primers.map((p) => p.source));
   (extras.glossary || []).forEach((g) => add(g.sources));
   (extras.finalExam?.questions || []).forEach((q) => add(q.sources));
   const sources = allSources.filter((s) => used.has(s.id));
@@ -282,10 +407,18 @@ function cmdAssemble(pos) {
     cheatSheet: extras.cheatSheet || null,
     finalExam: extras.finalExam || null,
     capstone: extras.capstone || null,
+    ...(primers.length ? { primers } : {}),
+    ...(brief.onboarding ? { onboarding: {
+      timeBudgetHours: brief.onboarding.timeBudgetHours || null,
+      primers: brief.onboarding.primers !== false,
+      techStack: brief.onboarding.techStack || [],
+      // Links learners keep open while they work: only web links, never local paths.
+      links: (brief.onboarding.materials || []).filter((m) => /^https:\/\//i.test(m.location || '')).map((m) => ({ kind: m.kind, title: m.title || '', url: m.location, format: onb.materialFormat(m) })),
+    } } : {}),
     sources,
     version: prev?.version || '0.0.0',
     publishedVersion: prev?.publishedVersion || null,
-    status: 'draft',
+    status: flags.sample ? 'sample' : 'draft',
     builtAt: today(),
     reviewedAt: prev?.reviewedAt || null,
     nextReviewAt: prev?.nextReviewAt || null,
@@ -293,14 +426,16 @@ function cmdAssemble(pos) {
   };
   writeJson(path.join(dir, 'course.json'), course);
   const res = validateCourse(course);
+  if (flags.sample) { res.errors = res.errors.filter((e) => !COURSE_LEVEL.has(e.code)); res.warnings = res.warnings.filter((w) => !COURSE_LEVEL.has(w.code)); }
   writeJson(path.join(dir, 'verify', 'validation.json'), { checkedAt: nowIso(), ...res });
-  log(dir, 'assembled');
+  log(dir, flags.sample ? 'sample-assembled' : 'assembled', flags.sample ? sample.module : '');
+  if (flags.sample) console.log(`  sample preview: ${sample.mode === 'lesson' ? `lesson ${sample.lesson}` : `module ${sample.module}`} only; course-level checks wait for the full build`);
   console.log(`✔ course.json assembled: ${res.stats.modules} modules, ${res.stats.lessons} lessons, ${res.stats.mcqs} MCQs, ${res.stats.learnerMinutes} min, ${res.stats.sources} sources (${allSources.length - sources.length} unused dropped)`);
   console.log(`  validation: ${res.errors.length} errors, ${res.warnings.length} warnings (verify/validation.json)`);
 }
 
 // ---------- check (one module or extras, before assembly) ----------
-const COURSE_LEVEL = new Set(['depth-modules', 'depth-lessons', 'objective-uncovered', 'objective-untested', 'source-unused', 'final-exam-missing', 'cheat-sheet-missing', 'answer-position', 'cue-length-share', 'cue-short-share', 'high-trust-share', 'slop-dashes', 'slop-word', 'source-blocked', 'source-trust-cap', 'source-trust-reason', 'source-publisher', 'source-old']);
+const COURSE_LEVEL = new Set(['primer-missing', 'primer-total', 'near-time-budget', 'depth-modules', 'depth-lessons', 'objective-uncovered', 'objective-untested', 'source-unused', 'final-exam-missing', 'cheat-sheet-missing', 'answer-position', 'cue-length-share', 'cue-short-share', 'high-trust-share', 'slop-dashes', 'slop-word', 'source-blocked', 'source-trust-cap', 'source-trust-reason', 'source-publisher', 'source-old']);
 function cmdCheck(pos) {
   const dir = courseDirArg(pos);
   const which = pos[1];
@@ -328,12 +463,17 @@ function cmdCheck(pos) {
     course = { ...base, modules: [mod] };
   }
   const res = validateCourse(course);
+  res.errors.push(...sampleGateErrors(dir, which, course.modules[0]));
   const placeholder = (x) => which === 'extras' && /\bM0L0\b|\bM0\b/.test(x.where);
   res.warnings = res.warnings.filter((w) => !COURSE_LEVEL.has(w.code) && !placeholder(w));
   res.errors = res.errors.filter((e) => !COURSE_LEVEL.has(e.code) && !placeholder(e));
   printIssues(res);
   if (res.errors.length) { console.log(`✘ ${which} has errors`); process.exitCode = 1; }
-  else console.log(`✔ ${which} passes${res.warnings.length ? ` with ${res.warnings.length} warnings` : ''}`);
+  else {
+    console.log(`✔ ${which} passes${res.warnings.length ? ` with ${res.warnings.length} warnings` : ''}`);
+    const hist = readJson(path.join(dir, 'state.json'), { history: [] }).history || [];
+    if (!hist.some((h) => h.event === 'checked' && h.note === which)) log(dir, 'checked', which);
+  }
 }
 
 // ---------- ui-check (presentation, warnings only) ----------
@@ -403,6 +543,8 @@ function cmdQuizScore(pos) {
 // ---------- review-status / waive (publish gate on review findings) ----------
 // A review is current when it was written after the content it covers. That is decided by content hash once known
 // (verify/review-ledger.json), so a git clone or a copy, which resets file times, does not make reviews look stale.
+// The quiz audit reads only lessons and questions, so its record also keeps a hash of the lessons: an edit elsewhere in the
+// module (further reading, the summary) leaves it current, while the verifier, which checks everything, must look again.
 function reviewState(dir, bp) {
   const vdir = path.join(dir, 'verify');
   const state = readJson(path.join(dir, 'state.json'), { history: [] });
@@ -424,9 +566,13 @@ function reviewState(dir, bp) {
       const rHash = sha256(fs.readFileSync(file));
       const key = `${t}:${kind}`;
       const rec = ledger[key];
-      // Same review as recorded: stale only if the content changed since. A new review: it must be newer than the content.
-      const stale = rec && rec.review === rHash ? rec.content !== cHash : fs.statSync(file).mtimeMs < cTime;
-      if (!stale && (!rec || rec.review !== rHash || rec.content !== cHash)) { ledger[key] = { content: cHash, review: rHash }; ledgerChanged = true; }
+      const lHash = kind === 'quiz-auditor' && t !== 'extras' ? sha256(JSON.stringify(readJson(content, {}).lessons || [])) : null;
+      // Same review as recorded: stale only if the content it covers changed since. A new review: it must be newer than the content.
+      const stale = rec && rec.review === rHash ? rec.content !== cHash && !(lHash && rec.lessons === lHash) : fs.statSync(file).mtimeMs < cTime;
+      if (!stale && (!rec || rec.review !== rHash || rec.content !== cHash || (lHash && rec.lessons !== lHash))) {
+        ledger[key] = { content: cHash, review: rHash, ...(lHash ? { lessons: lHash } : {}) };
+        ledgerChanged = true;
+      }
       const open = (rep.findings || []).filter((f) => f.severity === 'error' && !waived.has(`${t}:${f.where}`) && !waived.has(f.where));
       const warn = (rep.findings || []).filter((f) => f.severity === 'warn').length;
       rows.push({ target: t, kind, status: stale ? 'stale' : open.length ? 'open-errors' : 'ok', open, warn });
@@ -479,11 +625,13 @@ function siteData(course, draft) {
     const internal = ['confluence', 'jira'].includes(s.kind);
     return {
       id: s.id, title: s.title, kind: s.kind, publisher: s.publisher || '', trust: s.trust,
+      authors: s.authors || '', published: s.published || '', role: s.role || '',
       version: s.version || '', lastModified: s.lastModified || '',
       url: isUrl && (!internal || course.hosting === 'internal') ? s.location : '',
     };
   });
   delete clean.assessments;
+  if (clean.onboarding && course.hosting === 'public') clean.onboarding.links = [];
   return clean;
 }
 
@@ -512,9 +660,11 @@ function cmdBuild(pos, flags) {
   const dir = courseDirArg(pos);
   const course = readJson(path.join(dir, 'course.json'));
   const res = validateCourse(course);
+  if (course.status === 'sample') res.errors = res.errors.filter((e) => !COURSE_LEVEL.has(e.code));
   if (res.errors.length && !flags.force) { printIssues(res); fail('fix the errors before building (or pass --force for a preview)'); }
-  const target = buildSite(dir, course, { out: flags.out, draft: course.status !== 'published' });
-  console.log(`✔ site built: ${path.join(target, 'index.html')}${course.status !== 'published' ? ' (draft banner on)' : ''}`);
+  const draft = course.status === 'sample' ? 'sample' : course.status !== 'published';
+  const target = buildSite(dir, course, { out: flags.out, draft });
+  console.log(`✔ site built: ${path.join(target, 'index.html')}${draft === 'sample' ? ' (sample preview for the sample gate)' : draft ? ' (draft banner on)' : ''}`);
 }
 
 // ---------- publish ----------
@@ -526,6 +676,9 @@ async function cmdPublish(pos, flags) {
   const lastIdx = (ev) => { for (let i = hist.length - 1; i >= 0; i--) if (hist[i].event === ev) return i; return -1; };
   if (!flags.force) {
     if (lastIdx('gate1-approved') < 0) fail('Gate 1 has not been approved (cf log <dir> gate1-approved)');
+    const sm = sampleInfo(dir);
+    if (sm.mode !== 'off' && !sm.approved) fail('the Sample gate has not been approved (cf log <dir> sample-approved after the person signs off on the sample)');
+    if (course.status === 'sample') fail('course.json is a sample preview: run cf assemble without --sample first');
     if (lastIdx('gate2-approved') < lastIdx('assembled')) fail('Gate 2 approval is missing or older than the last assemble. Get sign-off on the current content first.');
   }
   const res = validateCourse(course);
@@ -651,6 +804,15 @@ async function cmdHealth(pos, flags) {
 }
 
 // ---------- status ----------
+// Where the course was last deployed, from `cf log <dir> deployed "<target> <url> v<version>"`; flags a live copy older than the published version.
+function liveAt(st, c) {
+  const last = [...(st.history || [])].reverse().find((h) => h.event === 'deployed');
+  if (!last) return '—';
+  const [target, where, ver] = String(last.note || '').split(/\s+/);
+  const v = (ver || '').replace(/^v/, '');
+  const stale = c?.publishedVersion && v && v !== c.publishedVersion ? ` (v${v}, update it)` : '';
+  return `${where || target || 'yes'}${stale}`;
+}
 function cmdStatus(pos) {
   const root = path.resolve(pos[0] || 'courses');
   if (!fs.existsSync(root)) { console.log(`No courses yet (looked in ${root}).`); return; }
@@ -673,10 +835,80 @@ function cmdStatus(pos) {
       reviewedAt: c?.reviewedAt || '—',
       nextReviewAt: c?.nextReviewAt || '—',
       due: c?.nextReviewAt ? (c.nextReviewAt < date ? 'OVERDUE' : daysBetween(date, c.nextReviewAt) <= 30 ? 'soon' : '') : '',
+      live: liveAt(st, c),
     });
   }
   if (!rows.length) { console.log(`No courses yet (looked in ${root}).`); return; }
   console.table(rows);
+}
+
+// ---------- memory ----------
+function memTarget(pos, flags) {
+  if (pos[0] === 'factory') return { file: mem.factoryMemoryPath(flags.root || 'courses'), sections: mem.FACTORY_SECTIONS, template: mem.factoryMemoryTemplate(), rest: pos.slice(1) };
+  const dir = courseDirArg(pos);
+  const brief = readJson(path.join(dir, 'brief.json'), {});
+  return { file: mem.courseMemoryPath(dir), sections: mem.COURSE_SECTIONS, template: mem.courseMemoryTemplate(brief, path.basename(dir)), rest: pos.slice(1), dir };
+}
+function cmdNote(pos, flags) {
+  const t = memTarget(pos, flags);
+  const [key, ...words] = t.rest;
+  if (!key || !words.length) fail(`usage: cf note <courseDir|factory> <section> "text"   sections: ${t.sections.map(([k]) => k).join(', ')}`);
+  try {
+    const line = mem.addNote(t.file, t.sections, key, words.join(' '), t.template);
+    console.log(`✔ noted in ${path.relative(process.cwd(), t.file) || t.file} (${key}): ${line.slice(2)}`);
+  } catch (e) { fail(e.message); }
+}
+function cmdMemory(pos, flags) {
+  let factoryFile; let course = null; let courseFile = null;
+  if (pos[0] === 'factory') factoryFile = mem.factoryMemoryPath(flags.root || 'courses');
+  else {
+    const dir = courseDirArg(pos);
+    courseFile = mem.courseMemoryPath(dir);
+    course = mem.readSections(courseFile, mem.COURSE_SECTIONS);
+    factoryFile = mem.factoryMemoryPath(flags.root || path.dirname(dir));
+  }
+  const factory = mem.readSections(factoryFile, mem.FACTORY_SECTIONS);
+  console.log(`Memory digest (files: ${[courseFile, factoryFile].filter((f) => f && fs.existsSync(f)).join(', ') || 'none yet'})\n`);
+  process.stdout.write(mem.digest({ factory, course }));
+  if (pos[0] === 'factory' && factory?.roadmap?.length) console.log(`\n### Course roadmap\n${factory.roadmap.map((r) => `- ${r}`).join('\n')}`);
+}
+
+// ---------- deploy ----------
+function printCheck(r) {
+  console.log(`Deploy check: ${r.course ? `${r.course.title} v${r.course.version}` : ''} → ${r.host || r.target} (${r.visibility || '?'}${r.internal ? ', internal course' : ''})`);
+  r.errors.forEach((e) => console.log(`  ✘ ${e}`));
+  r.warnings.forEach((w) => console.log(`  ! ${w}`));
+  r.info.forEach((i) => console.log(`  · ${i}`));
+  if (r.tools && Object.keys(r.tools).length) console.log(`  tools: ${Object.entries(r.tools).map(([k, v]) => `${k} ${v ? 'found' : 'not found'}`).join(', ')}`);
+}
+function deployGuard(dir, target, flags) {
+  const r = dep.deployCheck(dir, target, { accessControlled: !!flags['access-controlled'], allowDraft: !!flags['allow-draft'] });
+  printCheck(r);
+  if (!r.ok) fail('not ready to share: fix the items above');
+  return r;
+}
+function cmdDeployCheck(pos, flags) {
+  const dir = courseDirArg(pos);
+  const r = dep.deployCheck(dir, flags.target || 'bundle', { accessControlled: !!flags['access-controlled'], allowDraft: !!flags['allow-draft'] });
+  printCheck(r);
+  console.log(r.ok ? '✔ ready to share' : '✘ not ready to share');
+  if (!r.ok) process.exitCode = 1;
+}
+async function cmdBundle(pos, flags) {
+  const dir = courseDirArg(pos);
+  const r = deployGuard(dir, 'bundle', flags);
+  const b = await dep.bundle(dir, { out: flags.out, embedMermaid: !!flags['embed-mermaid'], mermaidFile: flags['mermaid-file'], noindex: r.internal });
+  console.log(`✔ single-file course: ${b.file} (${Math.round(b.bytes / 1024)} KB; ${b.mermaid}; verified: no local file references)`);
+}
+function cmdPackage(pos, flags) {
+  const dir = courseDirArg(pos);
+  const target = flags.target;
+  if (!target || target === 'bundle') fail(`give --target ${Object.keys(dep.TARGETS).filter((t) => t !== 'bundle').join('|')} (for one HTML file use cf bundle)`);
+  const r = deployGuard(dir, target, flags);
+  const p = dep.packageFor(dir, target, { internal: r.internal });
+  if (p.zip) console.log(`✔ zip verified: ${p.entries} files → ${p.zip}`);
+  else console.log(`✔ package for ${r.host}: ${p.root} (${p.files} files; next steps in ${p.stepsFile})`);
+  p.steps.forEach((s) => console.log(`  - ${s}`));
 }
 
 // ---------- eval ----------
@@ -744,7 +976,7 @@ const run = {
   init: () => cmdInit(pos, flags),
   sources: () => cmdSources(pos),
   blueprint: () => cmdBlueprint(pos),
-  assemble: () => cmdAssemble(pos),
+  assemble: () => cmdAssemble(pos, flags),
   check: () => cmdCheck(pos),
   validate: () => cmdValidate(pos),
   'ui-check': () => cmdUiCheck(pos),
@@ -757,6 +989,12 @@ const run = {
   health: () => cmdHealth(pos, flags),
   status: () => cmdStatus(pos),
   eval: () => cmdEval(pos, flags),
+  note: () => cmdNote(pos, flags),
+  'deploy-check': () => cmdDeployCheck(pos, flags),
+  bundle: () => cmdBundle(pos, flags),
+  materials: () => cmdMaterials(pos),
+  package: () => cmdPackage(pos, flags),
+  memory: () => cmdMemory(pos, flags),
   log: () => {
     const dir = courseDirArg(pos);
     if (!pos[1]) fail('give an event name, e.g. gate1-approved');

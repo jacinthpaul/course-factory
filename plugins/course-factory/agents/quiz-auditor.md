@@ -21,6 +21,7 @@ Now read the module file (or `extras.json` and the modules it draws on). For eac
 - If your answer differs from the key: `error`, `code: key-disputed`, quote the lesson line that supports your answer.
 - If two options are defensible from the lesson: `error`, `code: ambiguous`.
 - If the lesson does not teach what the question needs: `error`, `code: not-taught`.
+- If your prompt gives a Memory line, run it after the blind test: a question that breaks a **Style and format** rule about questions (for example "scenario questions only") is a `warn`, `code: style-rule`.
 
 ## Step 3 — Item-writing review
 For each question, check against `writing.md` → MCQ rules:

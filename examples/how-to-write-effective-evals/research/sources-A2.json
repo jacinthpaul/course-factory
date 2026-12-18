@@ -9,6 +9,22 @@
     "retrievedAt": "2026-12-17",
     "note": "Judge biases and agreement with human preferences",
     "trustReason": "Peer-reviewed paper, NeurIPS 2023 Datasets and Benchmarks track; widely cited study of LLM judges",
-    "published": "2023-06"
+    "published": "2023-06",
+    "authors": "Lianmin Zheng et al."
+  },
+  {
+    "id": "A2.S2",
+    "title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+    "kind": "web",
+    "location": "https://arxiv.org/abs/2303.16634",
+    "publisher": "arXiv",
+    "authors": "Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, Chenguang Zhu",
+    "published": "2023-03",
+    "trust": "high",
+    "trustReason": "The original paper on rubric-based LLM judges that reason step by step and are checked against human ratings",
+    "role": "further-reading",
+    "retrievedAt": "2026-12-18",
+    "note": "Further reading for M2: how a rubric-based judge is built and measured",
+    "fingerprint": ""
   }
 ]

@@ -1093,6 +1093,2496 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sample-gate-blocks-the-rest",
+      "what": "Before the sample is approved, only the sample module may be written, and nothing publishes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 1,
+          "errors": [
+            "sample-gate"
+          ]
+        },
+        {
+          "args": [
+            "assemble"
+          ],
+          "exit": 1,
+          "stdout": [
+            "sample gate is not approved"
+          ]
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "Sample gate has not been approved"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample-gate-lesson-scope",
+      "what": "With a one-lesson sample, a second lesson in the module is refused until approval",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "lesson"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "sample-gate"
+          ],
+          "stdout": [
+            "only M1L1 may be written"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample-preview-builds",
+      "what": "The sample alone assembles and builds as a preview site",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        },
+        {
+          "op": "rm",
+          "file": "modules/M2.json"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "assemble",
+            "--sample"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "sample preview for the sample gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sample-gate-approved",
+      "what": "Once the sample is approved, the rest of the course can be written and assembled",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "sample-approved",
+            "Approved: tone and depth right"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "assemble"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "trail-catches-skipped-sample",
+      "what": "The process audit catches a module written before the sample gate",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        },
+        {
+          "op": "push",
+          "file": "state.json",
+          "path": "history",
+          "value": {
+            "at": "2026-12-17T10:00:00.000Z",
+            "event": "checked",
+            "note": "M2"
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "sample-approved",
+            "Approved late"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 1,
+          "stdout": [
+            "written before the sample gate: M2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory-note-and-digest",
+      "what": "A style rule noted at the sample gate appears in the digest agents receive",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "note",
+            "style",
+            "Use one worked example per lesson"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "note",
+            "factory",
+            "preferences",
+            "Practitioner tone",
+            "--root",
+            "{{DIR}}/.."
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "memory"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Style and format \\(follow these\\)\\n- \\d{4}-\\d{2}-\\d{2}: Use one worked example per lesson",
+            "Standing preferences \\(all courses\\)\\n- \\d{4}-\\d{2}-\\d{2}: Practitioner tone"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory-refuses-secrets",
+      "what": "Memory refuses anything that looks like a credential",
+      "run": [
+        {
+          "args": [
+            "note",
+            "feedback",
+            "api_key = sk-abcdefghijklmnopqrstuv"
+          ],
+          "exit": 1,
+          "stdout": [
+            "credential"
+          ]
+        },
+        {
+          "args": [
+            "note",
+            "{{DIR}}",
+            "feedback",
+            "connect with postgres://admin:hunter2@db.internal/app"
+          ],
+          "exit": 1,
+          "stdout": [
+            "credential"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory-unknown-section",
+      "what": "Notes go only into the known sections",
+      "run": [
+        {
+          "args": [
+            "note",
+            "tasks",
+            "Buy milk"
+          ],
+          "exit": 1,
+          "stdout": [
+            "unknown section"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-required",
+      "what": "With further reading on, a module without 1-2 original works fails",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-passes-and-publishes",
+      "what": "Modules with real, high-trust original works pass, assemble without 'unused source' warnings, and publish",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S5",
+            "title": "Site Reliability Engineering, Chapter 8: Release Engineering",
+            "kind": "web",
+            "location": "https://sre.google/sre-book/release-engineering/",
+            "publisher": "Google / O'Reilly Media",
+            "authors": "Dinah McNutt",
+            "published": "2016",
+            "trust": "high",
+            "trustReason": "The chapter by Google's release engineering lead in the book that defined SRE practice",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S6",
+            "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+            "kind": "web",
+            "location": "https://arxiv.org/abs/2306.05685",
+            "publisher": "arXiv (NeurIPS 2023 Datasets and Benchmarks)",
+            "authors": "Lianmin Zheng et al.",
+            "published": "2023-06",
+            "trust": "high",
+            "trustReason": "The original paper that measured how often LLM judges agree with human preferences",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S5",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S6",
+              "why": "The paper that first measured how often an LLM judge agrees with people, and the biases that make it drift."
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "reading-weak-source",
+      "what": "A personal blog cannot be further reading: low trust and no public link",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S3",
+              "why": "A developer's summary of how releases work at Orion, written from memory."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-trust",
+            "reading-link"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-needs-origin-details",
+      "what": "An original work names its authors or publisher and its year",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S6",
+            "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+            "kind": "web",
+            "location": "https://arxiv.org/abs/2306.05685",
+            "trust": "high",
+            "trustReason": "The original paper that measured how often LLM judges agree with human preferences",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S6",
+              "why": "The paper that first measured how often an LLM judge agrees with people, and the biases that make it drift."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-meta"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-too-many",
+      "what": "At most two further-reading items per module",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S5",
+            "title": "Site Reliability Engineering, Chapter 8: Release Engineering",
+            "kind": "web",
+            "location": "https://sre.google/sre-book/release-engineering/",
+            "publisher": "Google / O'Reilly Media",
+            "authors": "Dinah McNutt",
+            "published": "2016",
+            "trust": "high",
+            "trustReason": "The chapter by Google's release engineering lead in the book that defined SRE practice",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S6",
+            "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+            "kind": "web",
+            "location": "https://arxiv.org/abs/2306.05685",
+            "publisher": "arXiv (NeurIPS 2023 Datasets and Benchmarks)",
+            "authors": "Lianmin Zheng et al.",
+            "published": "2023-06",
+            "trust": "high",
+            "trustReason": "The original paper that measured how often LLM judges agree with human preferences",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S5",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S6",
+              "why": "The paper that first measured how often an LLM judge agrees with people, and the biases that make it drift."
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S7",
+            "title": "Site Reliability Engineering, Chapter 27: Reliable Product Launches at Scale",
+            "kind": "web",
+            "location": "https://sre.google/sre-book/reliable-product-launches/",
+            "publisher": "Google / O'Reilly Media",
+            "authors": "Dinah McNutt",
+            "published": "2016",
+            "trust": "high",
+            "trustReason": "The chapter by Google's release engineering lead in the book that defined SRE practice",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S5",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            },
+            {
+              "source": "A1.S6",
+              "why": "The paper that first measured how often an LLM judge agrees with people, and the biases that make it drift."
+            },
+            {
+              "source": "A1.S7",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-needs-a-reason",
+      "what": "Each item says in one sentence why to read it",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S5",
+            "title": "Site Reliability Engineering, Chapter 8: Release Engineering",
+            "kind": "web",
+            "location": "https://sre.google/sre-book/release-engineering/",
+            "publisher": "Google / O'Reilly Media",
+            "authors": "Dinah McNutt",
+            "published": "2016",
+            "trust": "high",
+            "trustReason": "The chapter by Google's release engineering lead in the book that defined SRE practice",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "A1.S6",
+            "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+            "kind": "web",
+            "location": "https://arxiv.org/abs/2306.05685",
+            "publisher": "arXiv (NeurIPS 2023 Datasets and Benchmarks)",
+            "authors": "Lianmin Zheng et al.",
+            "published": "2023-06",
+            "trust": "high",
+            "trustReason": "The original paper that measured how often LLM judges agree with human preferences",
+            "role": "further-reading",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S5",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M2.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S6",
+              "why": "The paper that first measured how often an LLM judge agrees with people, and the biases that make it drift."
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S5",
+              "why": "Read it."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-unknown-source",
+      "what": "An item must point to a recorded source",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.furtherReading",
+          "value": true
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A9.S1",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "reading-unknown"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reading-edit-keeps-quiz-audit",
+      "what": "Adding further reading sends the module back to the verifier but leaves the quiz audit current",
+      "mutate": [
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "review-status"
+          ]
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "furtherReading",
+          "value": [
+            {
+              "source": "A1.S1",
+              "why": "The original account of release engineering at Google: hermetic builds, staged rollouts and why every release must be repeatable."
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 1,
+          "stdout": [
+            "M1\\s+verifier\\s+stale",
+            "M1\\s+quiz-auditor\\s+ok"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lesson-edit-needs-new-quiz-audit",
+      "what": "Changing lesson text still makes the quiz audit stale",
+      "mutate": [
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "review-status"
+          ]
+        },
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.0.md",
+          "value": " A release also needs a rollback plan [^A1.S1]."
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "review-status"
+          ],
+          "exit": 1,
+          "stdout": [
+            "M1\\s+verifier\\s+stale",
+            "M1\\s+quiz-auditor\\s+stale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deploy-needs-a-published-course",
+      "what": "Nothing is shared before the course is published",
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "bundle"
+          ],
+          "exit": 1,
+          "stdout": [
+            "publish"
+          ]
+        },
+        {
+          "args": [
+            "bundle"
+          ],
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "id": "deploy-internal-not-public",
+      "what": "An internal course is refused on a public-by-default host until access control is confirmed",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "github-pages"
+          ],
+          "exit": 1,
+          "stdout": [
+            "internal course"
+          ]
+        },
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "github-pages",
+            "--access-controlled"
+          ],
+          "exit": 0,
+          "stdout": [
+            "confirm access control is on"
+          ]
+        },
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "gitlab-pages"
+          ],
+          "exit": 0,
+          "stdout": [
+            "turn on access control"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deploy-public-course",
+      "what": "A public course can go to GitHub Pages without extra steps",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.hosting",
+          "value": "public"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "github-pages"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "deploy-catches-secrets",
+      "what": "A credential that slipped into the course blocks sharing",
+      "mutate": [
+        {
+          "op": "append",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks.3.md",
+          "value": " Use password: hunter2 for the release tool [^A1.S1]."
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "bundle"
+          ],
+          "exit": 1,
+          "stdout": [
+            "looks like a credential"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle-single-file",
+      "what": "The whole course becomes one HTML file with no local file references",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "bundle"
+          ],
+          "exit": 0,
+          "stdout": [
+            "single-file course",
+            "verified: no local file references"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bundle-embeds-diagrams",
+      "what": "An embedded Mermaid copy goes inside the file intact, even when its code contains $& and $' (a String.replace trap)",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "vendor-mermaid.min.js",
+          "value": "/* mermaid test stub */ window.mermaid={initialize(){},run(){}}; var t='$& $' + \"'\" + ' $`';\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n// padding to look like the real library\n"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "bundle",
+            "{{DIR}}",
+            "--mermaid-file",
+            "{{DIR}}/vendor-mermaid.min.js"
+          ],
+          "exit": 0,
+          "stdout": [
+            "diagrams embedded",
+            "no local file references"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-zip-verified",
+      "what": "The zip package is read back and every entry checked",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "package",
+            "--target",
+            "zip"
+          ],
+          "exit": 0,
+          "stdout": [
+            "zip verified: 6 files"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-github-pages",
+      "what": "A GitHub Pages package is prepared, with its steps kept outside the upload",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "package",
+            "--target",
+            "github-pages",
+            "--access-controlled"
+          ],
+          "exit": 0,
+          "stdout": [
+            "package for GitHub Pages",
+            "github-pages-DEPLOY\\.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-materials-checklist",
+      "what": "The checklist shows what the team gave, what to ask for, and which recordings need transcripts",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "materials"
+          ],
+          "exit": 0,
+          "stdout": [
+            "✔ Kickoff meeting",
+            "☐ Environment and access setup guide",
+            "☐ Code repositories",
+            "cannot watch",
+            "Tech stack for primers: GitHub Actions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-brief-rules",
+      "what": "A brief with an impossible budget, an unknown material kind, a material with no location or a tech stack that is not a list is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 20,
+            "techStack": "React",
+            "materials": [
+              {
+                "kind": "slides",
+                "location": ""
+              }
+            ]
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 1,
+          "stdout": [
+            "timeBudgetHours must be a number",
+            "kind must be one of",
+            "give where it is",
+            "techStack must be a list"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-init-defaults",
+      "what": "A new project course gets a 3-hour budget, primers on, and the materials checklist",
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"timeBudgetHours\": 3",
+            "\"missing\"",
+            "Kickoff meeting",
+            "no project materials listed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-blueprint-over-budget",
+      "what": "A blueprint longer than the onboarding budget is refused before anything is written",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 0.5,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.minutes",
+          "value": 30
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "the onboarding budget is 30 min"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-course-over-budget",
+      "what": "An assembled course that grew past the budget fails validation",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 0.5,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.minutes",
+          "value": 30
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "over-time-budget"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-primers-pass",
+      "what": "A course within budget, with a 101 and a refresher for its stack, passes, publishes and keeps a clean trail",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"primers\": 2",
+            "\"coreMinutes\": 29",
+            "\"primerMinutes\": 40"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "primer-not-basic",
+      "what": "A primer must be 101 or refresher level, not a full advanced course",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "advanced",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "level must be 101 or refresher"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "primer-level"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primer-weak-source",
+      "what": "A low-trust blog with no public link cannot be a primer",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "A1.S3",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "primer-trust",
+            "primer-link"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primer-too-many",
+      "what": "At most two primers per technology: one 101 and one refresher",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S3",
+            "title": "Understanding GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S3",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "primer-count"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primer-needs-time-and-reason",
+      "what": "Each primer says how long it takes and what the learner needs it for",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 0,
+              "why": "Read it.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "primer-minutes",
+            "primer-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primer-long-warns",
+      "what": "A primer longer than four hours is flagged: link the 101 chapter instead",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 600,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "warnings": [
+            "primer-long"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primer-missing-for-stack",
+      "what": "Every technology in the stack gets a primer, or the gap is named",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions",
+              "React"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "warnings": [
+            "primer-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "onboarding-links-web-only",
+      "what": "Project links reach the site only as web links; a local transcript path never does",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "onboarding",
+          "value": {
+            "timeBudgetHours": 1,
+            "primers": true,
+            "techStack": [
+              "GitHub Actions"
+            ],
+            "materials": [
+              {
+                "kind": "kickoff",
+                "title": "Release kickoff (recording)",
+                "location": "https://intranet.orion.example/stream/kickoff.mp4"
+              },
+              {
+                "kind": "decks",
+                "title": "Orion solution deck",
+                "location": "https://intranet.orion.example/docs/orion-solution.pptx"
+              },
+              {
+                "kind": "kt-sessions",
+                "title": "KT session 1 transcript",
+                "location": "C:\\Users\\me\\Orion\\kt-1.vtt"
+              }
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S1",
+            "title": "Quickstart for GitHub Actions",
+            "kind": "web",
+            "location": "https://docs.github.com/en/actions/get-started/quickstart",
+            "publisher": "GitHub Docs",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's official quickstart for Actions",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "push",
+          "file": "research/sources.json",
+          "value": {
+            "id": "P.S2",
+            "title": "Hello GitHub Actions",
+            "kind": "web",
+            "location": "https://github.com/skills/hello-github-actions",
+            "publisher": "GitHub Skills",
+            "trust": "high",
+            "official": true,
+            "trustReason": "GitHub's own hands-on course; it says under 30 minutes",
+            "role": "primer",
+            "retrievedAt": "2026-12-18",
+            "fingerprint": ""
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "primers",
+          "value": [
+            {
+              "topic": "GitHub Actions",
+              "level": "101",
+              "source": "P.S2",
+              "minutes": 30,
+              "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one.",
+              "modules": [
+                "M1"
+              ]
+            },
+            {
+              "topic": "GitHub Actions",
+              "level": "refresher",
+              "source": "P.S1",
+              "minutes": 10,
+              "why": "A ten-minute reminder of workflows, jobs and runs for people who have used Actions before.",
+              "modules": [
+                "M1"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "deploy-check",
+            "--target",
+            "bundle"
+          ],
+          "exit": 0
+        }
+      ]
     }
   ]
 }

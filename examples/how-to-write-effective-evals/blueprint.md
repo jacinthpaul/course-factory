@@ -24,6 +24,8 @@ Build a test set that looks like real traffic, then grade it automatically where
 | M1L1 What an eval is, and what goes in the test set | 6 | O1 | 1 high · 0 med · 0 low | 3 |
 | M1L2 Choosing a grading method | 7 | O2 | 1 high · 0 med · 0 low | 3 |
 
+**Further reading:** Beyond Accuracy: Behavioral Testing of NLP Models with CheckList, Marco Tulio Ribeiro, Tongshuang Wu, Carlos Guestrin, Sameer Singh (2020)
+
 ### M2 · Making evals trustworthy
 
 Use LLM judges with their biases in mind, and turn results into a clear ship-or-fix decision.
@@ -32,6 +34,8 @@ Use LLM judges with their biases in mind, and turn results into a clear ship-or-
 |---|---|---|---|---|
 | M2L1 Using an LLM as a judge, carefully | 7 | O3 | 2 high · 0 med · 0 low | 3 |
 | M2L2 Evals as a release gate | 6 | O4 | 1 high · 1 med · 0 low | 2 |
+
+**Further reading:** Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023), Lianmin Zheng et al. (2023); G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment, Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, Chenguang Zhu (2023)
 
 ## Extras
 
@@ -42,7 +46,7 @@ Use LLM judges with their biases in mind, and turn results into a clear ship-or-
 
 ## Sources
 
-3 sources: 2 high · 1 med · 0 low. Full list: research/sources.json
+5 sources: 4 high · 1 med · 0 low. Full list: research/sources.json
 
 ## Gaps
 

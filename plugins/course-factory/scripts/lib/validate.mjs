@@ -1,5 +1,6 @@
 import { TIERS, BLOCK_TYPES, TRUST, SOURCE_KINDS } from './rules.mjs';
 import { qualityChecks } from './quality.mjs';
+import { checkPrimers, coreMinutesFromCourse, budgetCheck } from './onboarding.mjs';
 
 const BANNED_OPTION = /\b(all|none) of the (above|options)\b|\bboth [a-d] and [a-d]\b/i;
 const RAW_HTML = /<\s*(script|iframe|object|embed|style)\b/i;
@@ -194,6 +195,19 @@ export function validateCourse(course) {
   const used = new Set();
   const collect = (arr) => (arr || []).forEach((s) => used.add(s));
   for (const m of modules) for (const l of m.lessons || []) { collect(l.sources); (l.quiz || []).forEach((q) => collect(q.sources)); }
+  for (const m of modules) collect((m.furtherReading || []).map((r) => r.source));
+  collect((course.primers || []).map((p) => p.source));
+  // Project onboarding: the core course must fit the time budget; primers are optional links, checked like sources.
+  const ob = course.onboarding;
+  let coreMinutes = null; let primerMinutes = 0;
+  if (ob) {
+    coreMinutes = coreMinutesFromCourse(course);
+    budgetCheck(coreMinutes, ob.timeBudgetHours, 'course', errors, warnings);
+  }
+  if ((course.primers || []).length || (ob && ob.primers !== false && (ob.techStack || []).length)) {
+    const pr = checkPrimers(course.primers || [], sources, { techStack: ob?.techStack || [], moduleIds: new Set(modules.map((m) => m.id)) });
+    errors.push(...pr.errors); warnings.push(...pr.warnings); primerMinutes = pr.minutes;
+  }
   for (const s of sources.keys()) if (!used.has(s)) warnings.push({ code: 'source-unused', where: s, msg: 'listed but never cited' });
 
   const q = qualityChecks(course);
@@ -205,6 +219,7 @@ export function validateCourse(course) {
     mcqs: ctx.mcqCount,
     finalExamQuestions: fx?.questions?.length || 0,
     learnerMinutes: minutes,
+    ...(coreMinutes !== null ? { coreMinutes, primerMinutes, timeBudgetMinutes: Math.round((ob.timeBudgetHours || 0) * 60) } : {}),
     sources: sources.size,
     sourcesByTrust: Object.fromEntries(TRUST.map((t) => [t, [...sources.values()].filter((s) => s.trust === t).length])),
     quality: q.stats,

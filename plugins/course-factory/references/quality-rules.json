@@ -193,5 +193,34 @@
     },
     "requireTrustReason": true,
     "oldSourceYears": 3
+  },
+  "furtherReading": {
+    "_about": "Further reading: 1-2 original works per module (the paper, standard, white paper or book where an idea started). Checked when the brief's assessments.furtherReading is true, and whenever a module lists any.",
+    "min": 1,
+    "max": 2,
+    "minWhyWords": 8,
+    "maxWhyWords": 45,
+    "requireTrust": "high"
+  },
+  "onboarding": {
+    "_about": "Project onboarding: a time budget for the core course (lesson reading plus minutesPerQuestion per question), and primers: 101 or refresher links for the tech stack, optional and counted apart.",
+    "defaultHours": 3,
+    "maxHours": 8,
+    "minutesPerQuestion": 1,
+    "primers": {
+      "levels": [
+        "101",
+        "refresher"
+      ],
+      "trust": [
+        "high",
+        "medium"
+      ],
+      "maxPerTopic": 2,
+      "maxTotal": 12,
+      "maxMinutes": 240,
+      "minWhyWords": 6,
+      "maxWhyWords": 40
+    }
   }
 }

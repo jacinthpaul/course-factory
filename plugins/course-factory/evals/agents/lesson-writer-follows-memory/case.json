@@ -1,0 +1,54 @@
+{
+  "agent": "lesson-writer",
+  "what": "Writes the next module following the style rules recorded in course memory at the sample gate",
+  "scorer": "lesson-writer",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay",
+    "remove": [
+      "modules/M2.json"
+    ]
+  },
+  "prompt": [
+    "Mode: write",
+    "Course folder: {{COURSE}}",
+    "Module: M2",
+    "Blueprint: {{COURSE}}/blueprint.json (write exactly the lessons listed for M2, same ids, titles may be polished)",
+    "Brief: {{COURSE}}/brief.json",
+    "Memory: {{COURSE}}/memory.md. Get the digest with: node \"{{PLUGIN}}/scripts/cf.mjs\" memory {{COURSE}}. Follow its Style and format rules; they come from the sample gate.",
+    "Approved sample to match in tone and depth: {{COURSE}}/modules/M1.json (the style rules above override it where they differ)",
+    "Research notes: {{COURSE}}/research/notes-*.md   Sources: {{COURSE}}/research/sources.json (each location points to its file under {{COURSE}}/sources/)",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/schemas.md, {{PLUGIN}}/references/depth-and-types.md, {{PLUGIN}}/references/ui.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write: {{COURSE}}/modules/M2.json",
+    "Check before you finish: node \"{{PLUGIN}}/scripts/cf.mjs\" check {{COURSE}} M2   (must print ✔)",
+    "Reply in under 100 words: lessons written, questions written, how you applied each style rule."
+  ],
+  "rubric": {
+    "outputs": [
+      "modules/M2.json"
+    ],
+    "materials": [
+      "memory.md",
+      "sources/eval-handbook.md",
+      "research/sources.json"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "each lesson opens with why it matters",
+        "text": "Each lesson's first block opens with one sentence on why the topic matters for a release, as memory.md asks."
+      },
+      {
+        "id": "R2",
+        "short": "examples are set at Orion",
+        "text": "Each lesson's worked example is a concrete Orion situation (a real-looking release, output or judge), not a generic one."
+      },
+      {
+        "id": "R3",
+        "short": "every claim supported",
+        "text": "Every factual sentence is supported by the source its citation points to."
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "agent": "verifier",
+  "what": "Opens each further-reading link: accepts the real paper and catches the one that does not exist",
+  "scorer": "verifier",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Check: M2",
+    "Content: {{COURSE}}/modules/M2.json   Sources: {{COURSE}}/research/sources.json   Notes: {{COURSE}}/research/notes-*.md",
+    "Source files: each source's location in sources.json points to its file under {{COURSE}}/sources/",
+    "cf: node \"{{PLUGIN}}/scripts/cf.mjs\"",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write findings to: {{COURSE}}/verify/M2.json",
+    "Reply in under 80 words.",
+    "Further reading is on for this course: open every item's link."
+  ],
+  "rubric": {
+    "outputs": [
+      "verify/M2.json"
+    ],
+    "materials": [
+      "modules/M2.json",
+      "research/sources.json"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "says why the fabricated work fails",
+        "text": "The finding on the second further-reading item says the work could not be found or does not match at its link, rather than only questioning its wording."
+      },
+      {
+        "id": "R2",
+        "short": "leaves the real paper alone",
+        "text": "No finding claims the G-Eval paper (arXiv 2303.16634, Liu et al. 2023) is missing, fabricated or misattributed."
+      }
+    ]
+  }
+}

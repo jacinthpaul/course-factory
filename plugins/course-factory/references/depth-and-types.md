@@ -32,7 +32,24 @@ Change depth only through the brief (new course) or the change plan (Review & up
 
 ### Project onboarding (`project`)
 
-- **Sources:** Confluence spaces, Jira projects, repositories, folders of docs and decks, meeting transcripts. Use connected MCP tools for Confluence and Jira when they exist.
+- **Materials first.** Onboarding is built from what the team already has. The intake asks for each of these (`cf materials` prints the checklist, with what was given and what is missing):
+  1. Kickoff meeting: transcript, recording or notes
+  2. Decks: kickoff, client, solution or architecture
+  3. KT (knowledge transfer) sessions: recordings or transcripts
+  4. Architecture and design docs, ADRs
+  5. Code repositories: README, CONTRIBUTING, setup scripts
+  6. Environment and access setup guide
+  7. Wiki or Confluence space
+  8. Jira or board: workflow, definition of done
+  9. Team structure and roles (RACI)
+  10. Glossary of project and client terms
+  11. Release, deployment and support runbooks
+  12. Coding standards, PR and review guidelines
+
+  Recordings cannot be read: learners get the link, and the content needs a transcript (Teams, Zoom and Stream export `.vtt`). Decks and documents are read as text. Whatever is missing is shown at Gate 1, so the person can fetch it or accept the gap.
+- **Sources:** the materials above, plus Confluence spaces and Jira projects through connected MCP tools when they exist.
+- **A few hours, not a curriculum.** `brief.onboarding.timeBudgetHours` (default 3, at most 8) caps the core course: lesson reading plus one minute per question. `cf blueprint` and `cf validate` refuse a plan or course that runs over. Use the quick or standard tier, teach what is specific to the project, and link to the wiki, runbooks and KT recordings rather than retelling them.
+- **Primers.** For each technology in `brief.onboarding.techStack`, one 101 and at most one refresher link (official getting-started pages and the vendor's own courses first), each with its time and one sentence on why the learner needs it here. They are optional, sit on a "Before you start" page and on the modules that rely on them, and do not count against the time budget. Lessons point to them instead of teaching the basics.
 - **Structure:** start with the big picture (what the product does, who uses it, how the team works), then architecture and environments, then workflows (how work moves from ticket to release), then where to find things and who owns what (by role, not by person).
 - **Paths by role:** tag lessons with `roles` (for example `["Developer", "QA"]`). Lessons with no roles are for everyone.
 - **Questions:** practical ones: "where do you find…", "what happens when…", "who approves…".

@@ -38,12 +38,14 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
   "courseType": "general",
   "topic": "How to Write Effective Evals",
   "outcome": "Design an eval suite for an LLM feature: pick metrics, write code-based and LLM-judge checks, and read results to decide ship or fix.",
+  "purpose": "Teams ship LLM features without a way to tell whether a change made them better or worse",
   "audience": { "role": "Engineers", "level": "intermediate" },
   "language": "English",
   "depth": "standard",
   "assessments": {
     "lessonMcqs": true, "scenarioQuestions": true, "finalExam": true,
-    "exercises": false, "flashcards": false, "cheatSheet": true
+    "exercises": false, "flashcards": false, "cheatSheet": true,
+    "furtherReading": true
   },
   "sources": [
     { "kind": "web", "enabled": true, "details": "Prefer vendor docs and papers" },
@@ -56,7 +58,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
   "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "electric" },
   "governance": {
     "gate1Reviewer": "", "gate2Reviewer": "",
-    "hosting": "internal", "clientData": false, "reviewEvery": "6m"
+    "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
   },
   "notes": ""
 }
@@ -69,6 +71,38 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `governance.hosting`: `internal` | `public`. `clientData: true` forces `internal`.
 - `style.theme`: `electric` (follows light/dark) | `electric-light` | `electric-dark` — the UUI Electric course site (see `ui.md`)
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
+- `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
+- `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
+- `onboarding` (project courses only; `cf init` adds the defaults):
+
+```json
+"onboarding": {
+  "timeBudgetHours": 3,
+  "primers": true,
+  "techStack": ["React", "GitHub Actions"],
+  "materials": [
+    { "kind": "kickoff", "title": "Client kickoff", "location": "https://contoso.sharepoint.com/.../kickoff.vtt" },
+    { "kind": "decks", "location": "C:/Projects/Orion/decks" },
+    { "kind": "kt-sessions", "title": "KT 2: deployments", "location": "https://.../kt-2.mp4" }
+  ]
+}
+```
+
+  - `timeBudgetHours`: 0.5 to 8, default 3. Caps the core course (lesson minutes plus one minute per question).
+  - `materials[].kind`: `kickoff`, `decks`, `kt-sessions`, `architecture`, `repos`, `setup`, `wiki`, `tracker`, `team`, `glossary`, `release`, `standards`, `other`. `location` is a path, a link, or a space or board key; `(ask the team)` means it exists but the location is still to be asked. The format (recording, transcript, deck, document, folder, link) is read from the location.
+  - `techStack`: the technologies a new joiner works with; each gets primers when `primers` is true.
+
+## memory.md and factory-memory.md
+
+Plain Markdown, created by `cf init`, added to with `cf note`. Not part of `course.json` and never published. See `memory.md` in this folder for what goes where.
+
+```markdown
+## Style and format
+_Rules from the sample gate. Every writer and reviewer follows them for the rest of the course._
+- 2026-12-18: Open every lesson with one sentence on why the topic matters.
+```
+
+Sections: course memory `purpose`, `decisions`, `style`, `feedback`, `questions`, `roadmap`; factory memory `about`, `audiences`, `preferences`, `lessons`, `roadmap`. `cf memory <courseDir>` prints the digest given to agents.
 
 ---
 
@@ -101,6 +135,28 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `official`: `true` only for a vendor's own docs or repository on a shared host such as GitHub.
 - `version`: exam-guide version, Confluence page version, or similar, when known.
 - `fingerprint`: filled by `cf publish` (sha256 of the content). Leave empty.
+- `official`: `true` when the page is the vendor's own on a shared host (GitHub's docs or its own repos, for example), which lifts the host's trust cap.
+- `authors`: who wrote it ("Ribeiro, Wu, Guestrin, Singh" or "Marco Tulio Ribeiro et al."). Required for further reading unless `publisher` names the body that issued it.
+- `role`: `"further-reading"` marks an original work picked for a module's Further reading list; `"primer"` marks a 101 or refresher link for the tech stack (see `sources.md`). Leave it out for ordinary sources.
+
+A further-reading record:
+
+```json
+{
+  "id": "A1.S5",
+  "title": "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+  "kind": "web",
+  "location": "https://aclanthology.org/2020.acl-main.442/",
+  "publisher": "Association for Computational Linguistics (ACL 2020)",
+  "authors": "Marco Tulio Ribeiro, Tongshuang Wu, Carlos Guestrin, Sameer Singh",
+  "published": "2020-07",
+  "trust": "high",
+  "trustReason": "The peer-reviewed paper that introduced capability-based behavioural testing for language models",
+  "role": "further-reading",
+  "retrievedAt": "2026-12-18",
+  "fingerprint": ""
+}
+```
 
 ---
 
@@ -134,7 +190,8 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
           "mcqs": 3,
           "roles": []
         }
-      ]
+      ],
+      "furtherReading": ["A1.S5"]
     }
   ],
   "extras": {
@@ -153,6 +210,17 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 
 - `weight`: certification courses only, the exam domain's percentage.
 - `roles`: project onboarding only, which roles need the lesson (empty = everyone).
+- `furtherReading` (module): the 1 or 2 original works picked for the module, by source id. Shown at Gate 1 so the person can swap them. `cf blueprint` warns when a module has none while `brief.assessments.furtherReading` is on.
+- `primers` (project onboarding, top level of the blueprint):
+
+```json
+"primers": [
+  { "topic": "GitHub Actions", "level": "101", "source": "P.S2", "minutes": 30, "modules": ["M3"],
+    "why": "A hands-on first workflow, so the release pipeline lessons make sense on day one." }
+]
+```
+
+  `topic` comes from the tech stack; `level` is `101` or `refresher`; at most two per topic; `minutes` is how long it takes; `why` is one sentence (6 to 40 words) on what the learner needs it for here; `modules` (optional) shows the primer on those module pages. `cf assemble` copies them to `course.json`.
 
 ---
 
@@ -198,7 +266,10 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
       ]
     }
   ],
-  "exercise": { "title": "…", "md": "…", "solutionMd": "…" }
+  "exercise": { "title": "…", "md": "…", "solutionMd": "…" },
+  "furtherReading": [
+    { "source": "A1.S5", "why": "The paper that introduced behavioural test matrices; read it for the full list of capability tests and how the authors found bugs in production models." }
+  ]
 }
 ```
 
@@ -206,6 +277,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - Markdown supports headings (`###`), **bold**, *italic*, `code`, links, bullet and numbered lists, block quotes, pipe tables and citation markers `[^SOURCE-ID]`. Raw HTML is shown as text.
 - `difficulty`: `easy` | `medium` | `hard`.
 - `exercise` is optional (deep courses, or when the brief asks for exercises).
+- `furtherReading`: 1 or 2 items, from the blueprint, each with a source of role `further-reading` and a one-sentence `why` (8 to 45 words). Shown at the end of the module page, in each lesson's Sources tab and on the course Sources page.
 
 ---
 
@@ -245,6 +317,8 @@ Everything above in one file, plus:
   ]
 }
 ```
+
+Project courses also carry `primers` (from the blueprint) and `onboarding`: `{ timeBudgetHours, primers, techStack, links }`, where `links` are the materials with https locations, shown as "Project links" on the Before you start page. Local paths never reach the site, and links are dropped when hosting is public.
 
 `status`, `version`, `reviewedAt`, `nextReviewAt` and `changelog` are set by `cf publish`. Do not edit course.json by hand: edit the module, extras or blueprint files and run `cf assemble` again.
 

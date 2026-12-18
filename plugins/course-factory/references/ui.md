@@ -15,6 +15,8 @@ Course sites use the EPAM UUI **Electric** look: Source Sans typography, the Ele
 | `diagram` | Mermaid, themed with Electric blue, with a caption under it | Flows, structures, decisions |
 | `keyTakeaways` | Panel with the Electric gradient top line and check marks | 2–4 lines to remember |
 | Lesson quiz | "Check your understanding" tab, UUI radio options, green/red feedback | Questions |
+| `primers` and `onboarding.links` (project courses) | A "Before you start" page (in the top menu and as a card on the home page): the core time, then primers grouped by technology with a 101 or Refresher badge, time and reason, then "Project links" (recordings get a play icon). Modules a primer is tagged for show a "New to …?" note above the lesson list. Primers have their own section on the Sources page, not the main table | 101 and refresher links; kickoff, KT and deck links |
+| `furtherReading` (module) | "Further reading" list at the end of the module page, in each lesson's Sources tab and as its own section on the Sources page: book icon, linked title, authors · year · publisher, the `why` line, an "Original work" badge | 1 or 2 origin papers, standards or white papers |
 
 ## Presentation rules (what `cf ui-check` measures)
 

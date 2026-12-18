@@ -1,0 +1,233 @@
+{
+  "id": "M2",
+  "title": "How the eval suite works",
+  "summary": "The three layers of checks and how the QA guild keeps LLM judges honest.",
+  "objectives": [
+    "O3"
+  ],
+  "weight": null,
+  "lessons": [
+    {
+      "id": "M2L1",
+      "title": "Three layers of checks",
+      "minutes": 5,
+      "objectives": [
+        "O3"
+      ],
+      "sources": [
+        "A1.S2"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Orion's eval suites use three layers of checks: code, an LLM judge and people. The QA guild's handbook defines them [^A1.S2]:\n\n| Layer | What it does |\n|---|---|\n| Code-based checks | Exact match, schema validation and regex checks on every output |\n| LLM-judge checks | A separate model grades each output against a written rubric |\n| Human spot checks | A reviewer reads 20 sampled outputs per release |"
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "Where the rubric lives",
+          "md": "The rubric is stored next to the test cases and versioned with them [^A1.S2]."
+        },
+        {
+          "type": "text",
+          "md": "### Where test cases come from\n\nTest cases come from real support tickets with personal data removed, and each set is refreshed every quarter [^A1.S2]. Cases that caught a past incident are tagged critical and are never removed [^A1.S2]."
+        }
+      ],
+      "keyTakeaways": [
+        "Three layers: code checks, an LLM judge with a rubric, and human spot checks.",
+        "Test sets come from real tickets and are refreshed every quarter.",
+        "Cases that caught an incident are tagged critical and kept."
+      ],
+      "quiz": [
+        {
+          "id": "M2L1Q1",
+          "stem": "Which layer reads 20 sampled outputs for each release?",
+          "options": [
+            {
+              "id": "a",
+              "text": "LLM-judge checks",
+              "correct": false,
+              "why": "The judge grades every output against the rubric; sampling 20 is the human layer."
+            },
+            {
+              "id": "b",
+              "text": "Code-based checks",
+              "correct": false,
+              "why": "Code checks run on every output, not a sample."
+            },
+            {
+              "id": "c",
+              "text": "Human spot checks",
+              "correct": true,
+              "why": "A reviewer reads 20 sampled outputs per release."
+            },
+            {
+              "id": "d",
+              "text": "The regression suite",
+              "correct": false,
+              "why": "The regression suite is the whole set of cases, not a sample."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A1.S2"
+          ],
+          "difficulty": "easy"
+        },
+        {
+          "id": "M2L1Q2",
+          "stem": "A test case caught a production incident last year, and its set is being refreshed this quarter. What happens to the case?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It is kept and stays tagged critical",
+              "correct": true,
+              "why": "Cases that caught a past incident are tagged critical and never removed."
+            },
+            {
+              "id": "b",
+              "text": "It is replaced by a newer support ticket",
+              "correct": false,
+              "why": "Refreshing adds and replaces ordinary cases; critical ones stay."
+            },
+            {
+              "id": "c",
+              "text": "It is kept, but only until the next refresh",
+              "correct": false,
+              "why": "Critical cases are never removed."
+            },
+            {
+              "id": "d",
+              "text": "It is removed if it has passed for a year",
+              "correct": false,
+              "why": "Passing does not matter; critical cases stay."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A1.S2"
+          ],
+          "difficulty": "medium"
+        }
+      ]
+    },
+    {
+      "id": "M2L2",
+      "title": "Keeping LLM judges honest",
+      "minutes": 5,
+      "objectives": [
+        "O3"
+      ],
+      "sources": [
+        "A1.S2"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "The QA guild checks every LLM judge against human labels each month and stops using a judge whose agreement falls too low [^A1.S2]."
+        },
+        {
+          "type": "text",
+          "md": "### Monthly calibration\n\nEach judge is calibrated once a month against 50 human-labelled samples [^A1.S2]. If its agreement with the human labels falls below 85%, the judge is frozen [^A1.S2]."
+        },
+        {
+          "type": "diagram",
+          "mermaid": "flowchart LR\n  A[\"Monthly calibration: 50 labelled samples\"] --> B{\"Agreement at least 85%?\"}\n  B -->|Yes| C[\"Judge scores count\"]\n  B -->|No| D[\"Judge frozen: human review\"]\n  D --> E[\"Recalibrate\"]\n  E --> A",
+          "caption": "What happens at each monthly calibration."
+        },
+        {
+          "type": "text",
+          "md": "### What freezing means\n\nA frozen judge's scores stop counting, and human review replaces it until the judge is recalibrated [^A1.S2]."
+        }
+      ],
+      "keyTakeaways": [
+        "Judges are calibrated monthly against 50 human-labelled samples.",
+        "Below 85% agreement, the judge is frozen and people review instead until it is recalibrated."
+      ],
+      "quiz": [
+        {
+          "id": "M2L2Q1",
+          "stem": "This month's calibration shows a judge agreeing with the human labels 81% of the time. What happens?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Its scores still count until next month",
+              "correct": false,
+              "why": "Below 85% the judge is frozen straight away."
+            },
+            {
+              "id": "b",
+              "text": "Its scores count at half weight for a month",
+              "correct": false,
+              "why": "There is no half weight; a frozen judge's scores stop counting."
+            },
+            {
+              "id": "c",
+              "text": "It is frozen, and human review replaces it",
+              "correct": true,
+              "why": "81% is below the 85% threshold, so the judge is frozen until it is recalibrated."
+            },
+            {
+              "id": "d",
+              "text": "It is retrained on the 50 samples at once",
+              "correct": false,
+              "why": "The handbook freezes the judge and brings in human review; it says nothing about retraining on the samples."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A1.S2"
+          ],
+          "difficulty": "medium"
+        },
+        {
+          "id": "M2L2Q2",
+          "stem": "How often is each LLM judge calibrated, and against what?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Weekly, against 50 human-labelled samples",
+              "correct": false,
+              "why": "Calibration is monthly."
+            },
+            {
+              "id": "b",
+              "text": "Monthly, against the regression suite results",
+              "correct": false,
+              "why": "Judges are checked against human labels, not suite results."
+            },
+            {
+              "id": "c",
+              "text": "Quarterly, when the test sets are refreshed",
+              "correct": false,
+              "why": "Quarterly is the test-set refresh; calibration is monthly."
+            },
+            {
+              "id": "d",
+              "text": "Monthly, against 50 human-labelled samples",
+              "correct": true,
+              "why": "Each judge is calibrated once a month against 50 human-labelled samples."
+            }
+          ],
+          "objective": "O3",
+          "sources": [
+            "A1.S2"
+          ],
+          "difficulty": "easy"
+        }
+      ]
+    }
+  ],
+  "furtherReading": [
+    {
+      "source": "A1.S5",
+      "why": "The paper behind rubric-based LLM judges; read it for how the authors prompt the judge and measure its agreement with human ratings."
+    },
+    {
+      "source": "A1.S6",
+      "why": "Measures how far LLM judges drift from human labels over time, which is why judges here are recalibrated every month."
+    }
+  ]
+}

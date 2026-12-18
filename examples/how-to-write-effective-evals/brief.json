@@ -15,7 +15,8 @@
     "finalExam": true,
     "exercises": false,
     "flashcards": true,
-    "cheatSheet": true
+    "cheatSheet": true,
+    "furtherReading": true
   },
   "sources": [
     {

@@ -15,3 +15,6 @@
 
 ## Candidate terms for the glossary
 - Golden set, exact match, ROUGE-L, Likert scale, ship gate
+
+## Further reading candidates
+- A1.S3: Ribeiro et al. 2020, CheckList: introduced testing a model capability by capability with simple, invariance and directional tests; shows how to build a test matrix.

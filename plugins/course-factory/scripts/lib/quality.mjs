@@ -137,7 +137,7 @@ export function qualityChecks(course) {
     if (RULES.sources.requireTrustReason && !String(s.trustReason || '').trim()) out.errors.push({ code: 'source-trust-reason', where: w, msg: 'has no trustReason', fix: 'Say why this source is authoritative for what it supports (e.g. "official exam guide", "peer-reviewed, NeurIPS 2023").' });
     if (s.kind === 'web' && !s.publisher) out.warnings.push({ code: 'source-publisher', where: w, msg: 'web source has no publisher', fix: 'Record who published it.' });
     const date = s.published || s.lastModified;
-    if (date && /^\d{4}/.test(date) && course.courseType !== 'project') {
+    if (date && /^\d{4}/.test(date) && course.courseType !== 'project' && s.role !== 'further-reading') {
       const age = new Date().getFullYear() - Number(date.slice(0, 4));
       if (age > RULES.sources.oldSourceYears) out.warnings.push({ code: 'source-old', where: w, msg: `dated ${date} (${age} years old)`, fix: 'Check that it is still current, or find a newer source.' });
     }
@@ -179,6 +179,32 @@ export function qualityChecks(course) {
   for (const g of course.glossary || []) slopScan(g.definition, `glossary "${g.term}"`, out, acc);
   if (course.cheatSheet?.md) slopScan(course.cheatSheet.md, 'cheat sheet', out, acc);
   if (course.capstone?.md) slopScan(course.capstone.md, 'capstone', out, acc);
+
+  // further reading: 1-2 original works per module, each a real, high-trust source with authors, a year and a reason to read it
+  const FR = RULES.furtherReading || { min: 1, max: 2, minWhyWords: 8, maxWhyWords: 45, requireTrust: 'high' };
+  const frOn = !!course.assessments?.furtherReading;
+  for (const m of course.modules || []) {
+    const list = Array.isArray(m.furtherReading) ? m.furtherReading : [];
+    if (!frOn && !list.length) continue;
+    const w = `${m.id} further reading`;
+    if (frOn && list.length < FR.min) out.errors.push({ code: 'reading-missing', where: w, msg: `has ${list.length} further-reading items; each module needs ${FR.min}-${FR.max}`, fix: 'Add the original paper, standard, white paper or book this module builds on, from the research sources.' });
+    if (list.length > FR.max) out.errors.push({ code: 'reading-count', where: w, msg: `has ${list.length} further-reading items; at most ${FR.max}`, fix: 'Keep the one or two most original works.' });
+    const seen = new Set();
+    list.forEach((r, i) => {
+      const wi = `${w} ${i + 1}`;
+      const s = sources.get(r.source);
+      if (seen.has(r.source)) out.errors.push({ code: 'reading-duplicate', where: wi, msg: `${r.source} is listed twice`, fix: 'List each work once.' });
+      seen.add(r.source);
+      if (!s) { out.errors.push({ code: 'reading-unknown', where: wi, msg: `source ${r.source || '(none)'} is not in the source list`, fix: 'Record the work as a source first (role "further-reading"), then point to its id.' }); return; }
+      if (TRUST_RANK[s.trust] < TRUST_RANK[FR.requireTrust]) out.errors.push({ code: 'reading-trust', where: wi, msg: `${s.id} is ${s.trust} trust; further reading must be ${FR.requireTrust} trust (an original or primary work)`, fix: 'Point to the original paper, standard or official publication instead of a summary.' });
+      if (!/^https?:\/\//i.test(String(s.location || ''))) out.errors.push({ code: 'reading-link', where: wi, msg: `${s.id} has no web link learners can open`, fix: 'Use the publisher, DOI (https://doi.org/...), arXiv or official URL.' });
+      if (!/^\d{4}/.test(String(s.published || ''))) out.errors.push({ code: 'reading-meta', where: wi, msg: `${s.id} has no publication year`, fix: 'Record "published" (at least the year) from the work itself.' });
+      if (!String(s.authors || s.publisher || '').trim()) out.errors.push({ code: 'reading-meta', where: wi, msg: `${s.id} names no authors or publisher`, fix: 'Record the authors as they appear on the work.' });
+      const ww = (String(r.why || '').match(/\S+/g) || []).length;
+      if (ww < FR.minWhyWords) out.errors.push({ code: 'reading-why', where: wi, msg: `the reason to read ${s.id} is missing or too short (${ww} words)`, fix: 'One sentence: what the work is and what the learner gets from reading it.' });
+      else if (ww > FR.maxWhyWords) out.warnings.push({ code: 'reading-why', where: wi, msg: `the reason to read ${s.id} runs to ${ww} words`, fix: 'Keep it to one sentence.' });
+    });
+  }
 
   // course-level
   const R = RULES.answerCues;

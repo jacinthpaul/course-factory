@@ -1,19 +1,21 @@
 {
   "M1:verifier": {
-    "content": "6e9fa719b113f76926490ac5b3be84b1c563945f4c4af90e3733b5927f074adc",
-    "review": "8766a5e19b6b93f8ff90c3d51c44414aad5989a50608b80c4b72398d64926f28"
+    "content": "5d30248ff59b727c3d9b11bebc58e67c55fdae97196e565137053b01c92c13cc",
+    "review": "4ca3242e410596c8d80bb7cf93da1a7b2d27ec893c7c0b48d5cdd4248e884396"
   },
   "M1:quiz-auditor": {
-    "content": "6e9fa719b113f76926490ac5b3be84b1c563945f4c4af90e3733b5927f074adc",
-    "review": "5ff2209b8b2139e29bb2c1df50ae8003eb323cb6185604ccffbfbe8370c635c1"
+    "content": "5d30248ff59b727c3d9b11bebc58e67c55fdae97196e565137053b01c92c13cc",
+    "review": "5ff2209b8b2139e29bb2c1df50ae8003eb323cb6185604ccffbfbe8370c635c1",
+    "lessons": "0e08c20af06938c3a37a333413a28f9e104818a5a6c66aa2cd197d6cd070df8d"
   },
   "M2:verifier": {
-    "content": "5b8e40c27854f4f8747156dead96ce4a2a80dd992708495db28577abc1dc7fd8",
-    "review": "d261590bd3308d92f7b5efaf4e3f8a6899f69aa0d87d30fb8af74d324bf648a7"
+    "content": "0763d48c14e726602890987e011e5f16bad99d74ad53ca5fd9d4b654e7e1c371",
+    "review": "3f0bf81804bce6abf28c34b38d72526747f82de8e07ada46e0b216d5659adf77"
   },
   "M2:quiz-auditor": {
-    "content": "5b8e40c27854f4f8747156dead96ce4a2a80dd992708495db28577abc1dc7fd8",
-    "review": "d8ac0f2788a9c45f5b58fda906678bd59150b17dcf7ace8d2c9a22cf7febd4c0"
+    "content": "0763d48c14e726602890987e011e5f16bad99d74ad53ca5fd9d4b654e7e1c371",
+    "review": "d8ac0f2788a9c45f5b58fda906678bd59150b17dcf7ace8d2c9a22cf7febd4c0",
+    "lessons": "45119c18783d031c591f15c6d222753e526fda62c314befd285af807747fbccc"
   },
   "extras:verifier": {
     "content": "601adffa328ef3d8dfb8e7cd0d3204dad3d15d98907cfe109b9bc5e9201d1205",

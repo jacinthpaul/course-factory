@@ -1,5 +1,7 @@
 // Depth tiers, enums and brief validation. Keep in step with references/depth-and-types.md.
 
+import { validateOnboarding } from './onboarding.mjs';
+
 export const TIERS = {
   quick: { label: 'Quick primer', modules: [2, 3], lessons: [4, 9], minutes: [5, 8], mcqs: [2, 3], finalExam: 10, options: [3, 4] },
   standard: { label: 'Standard', modules: [4, 6], lessons: [12, 30], minutes: [6, 12], mcqs: [3, 4], finalExam: 20, options: [4, 4] },
@@ -13,6 +15,7 @@ export const BRIEF_SOURCE_KINDS = ['web', 'confluence', 'folder', 'file', 'jira'
 export const TRUST = ['high', 'medium', 'low'];
 export const BLOCK_TYPES = ['text', 'callout', 'example', 'code', 'diagram'];
 export const REVIEW_EVERY = ['3m', '6m', '12m', 'on-change'];
+export const SAMPLE_GATE = ['module', 'lesson', 'off'];
 
 export function validateBrief(b) {
   const errors = [];
@@ -33,6 +36,8 @@ export function validateBrief(b) {
   if (g.hosting && !['internal', 'public'].includes(g.hosting)) errors.push('governance.hosting must be internal or public');
   if (g.clientData && g.hosting === 'public') errors.push('clientData is true, so hosting must be internal');
   if (g.reviewEvery && !REVIEW_EVERY.includes(g.reviewEvery)) errors.push(`governance.reviewEvery must be one of ${REVIEW_EVERY.join(', ')}`);
+  if (g.sampleGate && !SAMPLE_GATE.includes(g.sampleGate)) errors.push(`governance.sampleGate must be one of ${SAMPLE_GATE.join(', ')}`);
   if (b.courseType === 'project' && g.hosting === 'public') warnings.push('project onboarding course set to public hosting: confirm no internal content is included');
+  validateOnboarding(b, errors, warnings);
   return { errors, warnings };
 }

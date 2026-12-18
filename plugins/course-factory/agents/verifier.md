@@ -27,6 +27,19 @@ Every passage in a lesson carries citation markers like `[^A2.S3]`. For each mar
 - Secondary sources that merely summarise a primary source: `warn`, `code: cite-primary`; name the primary to cite instead.
 - Outdated sources for things that change (versions, prices, limits, policies): `warn`, `code: stale-source`.
 
+### Further reading
+For each item in the module's `furtherReading`, open its link (WebFetch) and check it against the source record. Use `where: "M2 further reading 1"` (counting from 1, in list order), and count each item you open in `claims.checked`:
+- The work does not exist at that link, or the title, authors or year do not match → `error`, `code: reading-unverified`. Treat any work you cannot open and match as unverified.
+- Authors, year or publisher missing or wrong in the record → `error`, `code: reading-meta`.
+- It is not the original (a blog, course, video or vendor summary of the work; a mirror instead of the publisher's page) → `error`, `code: reading-not-original`; name the original.
+- The `why` overstates or misdescribes what the work contains → `warn`, `code: reading-why`.
+
+### Primers (project onboarding)
+If the course has primers (`blueprint.json` → `primers`, or `course.json` → `primers`) and your target is `extras` or a module they are tagged for, open each primer's link:
+- It does not open, or is not what the record says → `error`, `code: primer-unverified`.
+- It is far beyond the basics (an advanced or certification course) or much longer than its `minutes` → `warn`, `code: primer-level`; suggest the 101 chapter.
+- It is paywalled with no note that the company provides access → `warn`, `code: primer-access`.
+
 ## 3. Writing quality (no AI slop)
 Flag, with the exact phrase:
 - Stock phrases and hype from `quality-rules.json` → `error`, `code: slop`.
@@ -36,6 +49,8 @@ Flag, with the exact phrase:
 - Confident tone where the source hedges, or hedging where the source is clear → `warn`, `code: tone-mismatch`.
 
 ## 4. Also check
+Memory style rules: if your prompt gives a Memory line, run it and check the module against each rule under **Style and format** (they come from the person at the Sample gate). Each lesson that breaks one is a `warn`, `code: style-rule`, quoting the rule.
+
 Confidentiality (credentials, internal hostnames, personal data, unapproved client names, opinions tied to named people), copyright (passages that read as copied; more than one short quotation from one source; anything resembling real exam questions), and clarity (jargon before definition, steps out of order).
 
 ## Output

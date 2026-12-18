@@ -1,6 +1,6 @@
 # Course Factory: a guided tour of the repository
 
-This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 20 minutes.
+This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.6 of the plugin.
 
 **Who it is for:** anyone who will use, review or extend the factory. You do not need to read code: each file is described by its job, its inputs and its outputs.
 
@@ -20,16 +20,21 @@ This tutorial explains every file in the repository, what it does and how the fi
 
 ![Course Factory architecture](architecture.png)
 
-The factory has four kinds of parts, and the picture uses one colour for each:
+The factory has four kinds of working parts, shown in their own colours in the picture, plus memory:
 
 | Part | What it is | Where it lives | Example |
 |---|---|---|---|
 | **Skills** (black) | The orchestrators. A skill is a set of instructions Claude Code follows when you type its slash command. It decides what happens next and hands the work out. | `plugins/course-factory/skills/` | `/course-factory:new-course` |
 | **Agents** (blue) | Specialist workers (LLM subagents) with one job each, such as research, writing or reviewing. They start fresh for every task, so one agent never grades its own work. | `plugins/course-factory/agents/` | `researcher`, `verifier` |
 | **cf checks** (grey) | One Node.js script, `cf.mjs`, that does everything that should be exact rather than judged: validation, quality gates, building the site, publishing. It gives the same answer every time and blocks on failure. | `plugins/course-factory/scripts/` | `cf check`, `cf publish` |
-| **Human gates** (amber) | The two points where a person approves: the blueprint (Gate 1) and the finished course (Gate 2). Review & update adds a third, the change plan. | Logged in each course's `state.json` | Gate 1, Gate 2 |
+| **Human gates** (amber) | The three points where a person approves: the blueprint (Gate 1), one sample module or lesson before the rest is written (Sample gate), and the finished course (Gate 2). Review & update has its own plan gate. | Logged in each course's `state.json` | Gate 1, Sample gate, Gate 2 |
+| **Memory** | Two plain Markdown files that keep what you tell the factory: each course's purpose, decisions and style rules, and your standing preferences and course roadmap across all courses. Every writer and reviewer reads them. | `courses/<id>/memory.md`, `courses/factory-memory.md` | "No tables: learners read on phones" |
 
-Everything passes through **files**. Each course gets a folder, `courses/<course-id>/`, and every step leaves a file there: the brief, the research, the blueprint, the modules, the reviews, the site. That makes each step easy to inspect, lets a run resume where it stopped, and lets the `cf` script check work it did not do itself.
+For a project onboarding course, the factory first asks what the team already has (kickoff transcript or recording, decks, KT sessions, docs, repos, the setup guide), keeps the course to a few hours, and adds short 101 and refresher links for each technology in the stack.
+
+When a course is published, `/course-factory:deploy-course` shares it with learners: on a static host (GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS) or as one HTML file, after checking that an internal course is not about to go somewhere public.
+
+Everything passes through **files**. Each course gets a folder, `courses/<course-id>/`, and every step leaves a file there: the brief, the research, the blueprint, the modules, the reviews, the site. That makes each step easy to inspect, lets a run resume where it stopped, and lets the `cf` script check work it did not do itself. Memory files sit beside them, so what you decided at a gate is still there when the course is reviewed months later.
 
 ---
 
@@ -46,20 +51,23 @@ course-factory/                                  ← the repository root is a Cl
 ├── plugins/course-factory/                      ← THE PLUGIN
 │   ├── .claude-plugin/plugin.json               ← plugin name, version, description
 │   ├── README.md                                ← full plugin documentation
-│   ├── skills/        (4 files)                 ← orchestrators: new-course, review-course, course-library, run-evals
+│   ├── skills/        (5 files)                 ← orchestrators: new-course, review-course, deploy-course,
+│   │                                               course-library, run-evals
 │   ├── agents/        (7 files)                 ← workers: researcher, lesson-writer, ui-designer, verifier,
 │   │                                               quiz-auditor, change-analyst, eval-grader
-│   ├── references/    (7 files)                 ← the rulebook every agent and check reads
-│   ├── scripts/       (8 files)                 ← cf.mjs and its library: checks, build, publish, evals
+│   ├── references/    (9 files)                 ← the rulebook every agent and check reads
+│   ├── scripts/       (11 files)                ← cf.mjs and its library: checks, build, publish, deploy, onboarding,
+│   │                                               memory, evals
 │   ├── site-template/ (5 files)                 ← the course website (UUI Electric theme)
 │   ├── ui/intake.html                           ← the intake form you fill in to start a course
-│   └── evals/         (60 files)                ← tests for the factory itself
+│   └── evals/         (72 files)                ← tests for the factory itself
 └── examples/
-    ├── how-to-write-effective-evals/ (57 files) ← a complete sample course, published three times
-    └── sample-notes/  (2 files)                 ← a stand-in "team folder" the sample course uses as a source
+    ├── how-to-write-effective-evals/ (56 files) ← a complete sample course, published three times
+    ├── sample-notes/  (2 files)                 ← a stand-in "team folder" the sample course uses as a source
+    └── onboarding-brief.json                    ← a fictional project onboarding brief, for trying the checklist
 ```
 
-Folders you will **not** find in the repository, because the factory creates them in your own project when you use it (and `.gitignore` keeps them out): `courses/` (your courses), `evals-runs/` (eval results) and `scratch/` (used by the exercises below).
+Folders you will **not** find in the repository, because the factory creates them in your own project when you use it (and `.gitignore` keeps them out): `courses/` (your courses, each with its `memory.md`, plus `factory-memory.md` shared by all of them), `evals-runs/` (eval results) and `scratch/` (used by the exercises below).
 
 ---
 
@@ -69,27 +77,32 @@ This is what happens when you run `/course-factory:new-course`, and which files 
 
 | # | Step | Who does it | Reads | Writes | Checked by |
 |---|---|---|---|---|---|
-| 1 | **Intake**: you describe the course | You, in `ui/intake.html` or an interview | — | `course-brief.json` (your download), then `brief.json` and `state.json` | `cf init` validates the brief |
+| 1 | **Intake**: you describe the course; for onboarding, also the team's materials, the tech stack and the time budget | You, in `ui/intake.html` or an interview, starting from your standing preferences | `factory-memory.md` | `course-brief.json` (your download), then `brief.json`, `state.json` and `memory.md` | `cf init` validates the brief and creates the memory files; `cf materials` shows what was given and what to ask for |
 | 2 | **Plan research**: split the topic into areas | `new-course` skill | `brief.json`, `references/depth-and-types.md` | (plan in conversation) | — |
-| 3 | **Research**: up to 5 areas in parallel | `researcher` agents | Web, Confluence, Jira, folders, transcripts; `references/sources.md`, `writing.md`, `quality-rules.json` | `research/sources-A1.json`, `research/notes-A1.md`, … | `cf sources`: rejects dump sites, caps trust, requires a trust reason; merges into `research/sources.json` |
-| 4 | **Blueprint**: modules, lessons, objectives | `new-course` skill | Research notes, depth tier | `blueprint.json` | `cf blueprint`: tier sizes, objective coverage; writes `blueprint.md` |
-| 5 | **Gate 1** | You | `blueprint.md` | `gate1-approved` event in `state.json` | `cf log` |
-| 6 | **Write**: one agent per module, plus extras | `lesson-writer` agents | Blueprint, notes, sources, `references/writing.md`, `schemas.md` | `modules/M1.json`, …, `extras.json` | `cf check`: answer cues, AI slop, citations, trust. `cf assemble` merges everything into `course.json` |
+| 3 | **Research**: up to 5 areas in parallel | `researcher` agents | Web, Confluence, Jira, folders, transcripts; `references/sources.md`, `writing.md`, `quality-rules.json` | `research/sources-A1.json`, `research/notes-A1.md`, … | `cf sources`: rejects dump sites, caps trust, requires a trust reason; merges into `research/sources.json`. Researchers also open 1–2 original works per area as further-reading candidates |
+| 4 | **Blueprint**: modules, lessons, objectives, further reading per module; for onboarding, primers and the time | `new-course` skill | Research notes, depth tier | `blueprint.json` | `cf blueprint`: tier sizes, objective coverage, further-reading picks, the onboarding time budget and primer rules; writes `blueprint.md` |
+| 5 | **Gate 1** | You | `blueprint.md` | `gate1-approved` event in `state.json`; your decisions in `memory.md` | `cf log`, `cf note` |
+| 5b | **Sample**: write, lay out and review the first module (or lesson) only, then preview it | `lesson-writer`, `ui-designer`, `verifier`, `quiz-auditor` | As in steps 6–8 | `modules/M1.json`, its reviews, a preview `site/` with a "Sample for review" banner | `cf check` refuses other modules; `cf assemble --sample`, `cf build` |
+| 5c | **Sample gate** | You | The preview site and its review scorecard | `sample-approved` event; your style and format rules in `memory.md`; any rule for all courses in `factory-memory.md` | `cf log`, `cf note` |
+| 6 | **Write the rest**: one agent per remaining module, plus extras | `lesson-writer` agents | Blueprint, notes, sources, the approved sample, the memory digest (`cf memory`), `references/writing.md`, `schemas.md` | `modules/M2.json`, …, `extras.json` | `cf check`: answer cues, AI slop, citations, trust. `cf assemble` merges everything into `course.json` |
 | 7 | **Layout**: make lessons readable on the site | `ui-designer` agent | Modules, `references/ui.md` | Edits `modules/*.json` (presentation only) | `cf ui-check` writes `verify/ui-check.json` |
 | 8 | **Independent review**: per module and extras | `verifier` and `quiz-auditor` agents | Modules, source files, `cf quiz-blind` export | `verify/M1.json`, `verify/quiz-M1.json`, `verify/blind-M1*.json`, … | `cf validate`, then `cf review-status` (present, current, no open errors). Open errors go back to a lesson-writer, at most 2 rounds |
 | 9 | **Gate 2** | You | Quality scorecard, open findings, draft site | `gate2-approved` event; any `waive` events with reasons | `cf waive` for findings you accept |
-| 10 | **Publish** | `cf publish` | Everything above | `site/`, `archive/v1.0.0/`, version, next review date, source fingerprints in `course.json` | Refuses without Gate 1, a Gate 2 newer than the last build, and clean reviews |
+| 10 | **Publish** | `cf publish` | Everything above | `site/`, `archive/v1.0.0/`, version, next review date, source fingerprints in `course.json` | Refuses without Gate 1, the Sample gate, a Gate 2 newer than the last build, and clean reviews |
+| 11 | **Share** (optional): put the course where learners can open it | `deploy-course` skill; the host's own tool, with your go-ahead | `site/`, `references/deploy.md` | `deploy/<target>/` or a zip or one HTML file; a `deployed` event in `state.json` | `cf deploy-check`: published, current, no secrets or local paths, internal courses not on public hosting without confirmed access control |
 
 **Review & update** (`/course-factory:review-course`, months later) reuses the same parts:
 
 | # | Step | Who | Writes |
 |---|---|---|---|
+| 0 | Read the course memory: why things were decided, what the roadmap planned for this review | `review-course` skill, `cf memory` | — |
 | 1 | Health check: has any source changed? | `cf health` | `review/<date>/health.json`, `health.md` |
 | 2 | Look for new developments | `researcher` agents (light mode) | New `research/sources-*.json`, notes |
 | 3 | Plan the smallest change | `change-analyst` agent | `review/<date>/change-plan.json` |
-| 4 | Plan gate | You | `plan-approved` event |
+| 4 | Plan gate | You | `plan-approved` event; the decision in `memory.md` |
 | 5 | Update only the affected lessons, re-layout, re-review | `lesson-writer`, `ui-designer`, `verifier`, `quiz-auditor` | Changed `modules/*.json`, new `verify/*` |
 | 6 | Gate 2 and publish a new version | You, `cf publish --plan … --bump minor` | New `archive/v1.1.0/`, a "What's new" entry in `course.json` |
+| 7 | Update the live copy, if the course is hosted | `deploy-course` skill | A new `deployed` event; `cf status` flags a live copy older than the published version |
 
 ---
 
@@ -109,7 +122,7 @@ This is what happens when you run `/course-factory:new-course`, and which files 
 
 | File | What it does |
 |---|---|
-| `plugins/course-factory/.claude-plugin/plugin.json` | The plugin's identity: name `course-factory`, version (`0.3.0`), description and author. Claude Code reads it on install; bump the version when you release changes. |
+| `plugins/course-factory/.claude-plugin/plugin.json` | The plugin's identity: name `course-factory`, version (`0.5.0`), description and author. Claude Code reads it on install; bump the version when you release changes. |
 | `plugins/course-factory/README.md` | The full user manual: what is new in each version, install options, the pipeline step by step, guardrails, the file layout, and known limits. |
 
 ### 4.3 Skills: the orchestrators (`plugins/course-factory/skills/`)
@@ -118,9 +131,10 @@ Each skill is a folder holding one `SKILL.md`. The file's front matter (name, de
 
 | File | Slash command | What it does |
 |---|---|---|
-| `new-course/SKILL.md` | `/course-factory:new-course [brief or topic]` | Runs the full build in 9 steps (section 3): intake, research plan, parallel researchers, blueprint, Gate 1, writers, UI pass, independent reviews with a fix loop, Gate 2, publish. Lists the non-negotiables: never skip or approve a gate on the person's behalf, never loosen a quality rule to pass. |
-| `review-course/SKILL.md` | `/course-factory:review-course <courseDir>` | Review & update: health check, agent checks for Confluence and Jira sources, light research, change plan, plan gate, updates to affected lessons only, re-review, Gate 2, publish as a minor release (or a patch if nothing changed). Also upgrades courses built before v0.3 when the health check shows validation errors. |
-| `course-library/SKILL.md` | `/course-factory:course-library` | Lists all courses with version, last review and next review date (via `cf status`), flags the overdue ones, and offers to open, rebuild or review a course. |
+| `new-course/SKILL.md` | `/course-factory:new-course [brief or topic]` | Runs the full build in 10 steps (section 3): intake from your saved preferences, research plan, parallel researchers (with further-reading candidates), blueprint, Gate 1, the sample and the Sample gate, writers for the rest, UI pass, independent reviews with a fix loop, Gate 2, publish, then offers to share the course. Records your decisions and style rules in memory at each gate. Lists the non-negotiables: never skip or approve a gate on the person's behalf, never write beyond the sample before the Sample gate, never loosen a quality rule to pass, never use memory as a source of facts. |
+| `review-course/SKILL.md` | `/course-factory:review-course <courseDir>` | Review & update: health check, agent checks for Confluence and Jira sources, light research, change plan, plan gate, updates to affected lessons only, re-review, Gate 2, publish as a minor release (or a patch if nothing changed). Starts from the course memory (decisions and roadmap) and records this review's decisions in it. Also upgrades courses built before v0.3 when the health check shows validation errors. |
+| `deploy-course/SKILL.md` | `/course-factory:deploy-course <courseDir>` | Shares a published course: asks where it goes (recommending internal options for internal courses), runs `cf deploy-check` for that host, prepares it with `cf package` or `cf bundle`, runs the host's tool only with your go-ahead, checks the live URL and records it. Never passes `--access-controlled` without your confirmation. |
+| `course-library/SKILL.md` | `/course-factory:course-library` | Lists all courses with version, last review, next review date and where each is live (via `cf status`), flags the overdue ones, shows the course roadmap from factory memory, and offers to open, rebuild or review a course, plan a future course or save a preference for all courses. |
 | `run-evals/SKILL.md` | `/course-factory:run-evals [gates\|agents\|e2e\|trail]` | Tests the factory itself in tiers: gate evals and scorer selftest (no model calls), agent evals (dispatches each agent on its eval cases, then the grader), an end-to-end run, and the process audit. Never changes expected results to make a run pass. |
 
 ### 4.4 Agents: the workers (`plugins/course-factory/agents/`)
@@ -129,12 +143,12 @@ Each agent is one Markdown file. The front matter sets its name, a description (
 
 | File | Called by | Job | Writes |
 |---|---|---|---|
-| `researcher.md` | new-course (step 3), review-course | Researches one area from the web, Confluence or Jira (through MCP tools), folders and transcripts. Records every source with a trust level and a one-line trust reason, follows the source hierarchy (primary over secondary; never exam dumps or AI-generated text), and writes notes where every key point carries its source id. | `research/sources-<area>.json`, `research/notes-<area>.md` |
-| `lesson-writer.md` | new-course (step 6), fix loop, review-course | Writes one module's lessons and questions as JSON, or the extras (glossary, cheat sheet, final exam). Modes: write, extras, fix, update, extras-update. Cites as it writes, follows the plain-style and option-parity rules, and must pass `cf check` before finishing. | `modules/M<n>.json` or `extras.json` |
-| `ui-designer.md` | new-course (step 7), review-course | Owns how lessons read on the site: splits walls of text, turns steps into lists and comparisons into tables, adds callouts and diagram captions. Presentation only: never changes a fact, number, citation or answer key. Runs `cf ui-check` and `cf check`. | Edits to `modules/*.json` |
-| `verifier.md` | new-course (step 8), review-course | Checks one module claim by claim against the source each citation points to (supported, partial, unsupported, contradicted), plus source quality (weak source, stale source, cite the primary) and writing quality (AI slop, padding, generic examples). Never edits content. | `verify/<M>.json` |
+| `researcher.md` | new-course (step 3), review-course | Researches one area from the web, Confluence or Jira (through MCP tools), folders and transcripts. Records every source with a trust level and a one-line trust reason, follows the source hierarchy (primary over secondary; never exam dumps or AI-generated text), and writes notes where every key point carries its source id. Also finds and opens 1–2 original works (papers, standards, white papers) as further-reading candidates, never from memory. For onboarding, reads transcripts, decks and repos (recordings without transcripts are linked, not used), and in the Primers area finds a 101 and a refresher for each technology. | `research/sources-<area>.json`, `research/notes-<area>.md` |
+| `lesson-writer.md` | new-course (step 6), fix loop, review-course | Writes one module's lessons and questions as JSON, or the extras (glossary, cheat sheet, final exam). Modes: write, extras, fix, update, extras-update. Cites as it writes, follows the plain-style and option-parity rules, applies the style rules from memory and matches the approved sample, writes the module's further reading from the blueprint with a one-sentence reason each, keeps onboarding lessons inside the time budget (pointing to primers rather than teaching the basics), and must pass `cf check` before finishing. | `modules/M<n>.json` or `extras.json` |
+| `ui-designer.md` | new-course (step 7), review-course | Owns how lessons read on the site: splits walls of text, turns steps into lists and comparisons into tables, adds callouts and diagram captions. Layout rules from memory (such as "no tables") win over its defaults. Presentation only: never changes a fact, number, citation or answer key. Runs `cf ui-check` and `cf check`. | Edits to `modules/*.json` |
+| `verifier.md` | new-course (step 8), review-course | Checks one module claim by claim against the source each citation points to (supported, partial, unsupported, contradicted), plus source quality (weak source, stale source, cite the primary) and writing quality (AI slop, padding, generic examples). Opens every further-reading link and errors on a work it cannot find or match (`reading-unverified`) or that is a summary rather than the original. Opens primer links too (`primer-unverified`, `primer-level`, `primer-access`). Flags lessons that break a style rule from memory. Never edits content. | `verify/<M>.json` |
 | `quiz-auditor.md` | new-course (step 8), review-course | Audits one module's questions in three passes: a **blind test** (answers from stems and options only, to find questions guessable from wording), an informed test against the lesson (wrong key, ambiguous, not taught), and an item-writing review. | `verify/quiz-<M>.json`, `verify/blind-<M>-answers.json` |
-| `change-analyst.md` | review-course | Turns the health report and any new research into the smallest change plan: update, add, merge, retire or keep, lesson by lesson, each with its reason and sources. Proposes the next version number and leaves approval to the person. | `review/<date>/change-plan.json` |
+| `change-analyst.md` | review-course | Turns the health report and any new research into the smallest change plan: update, add, merge, retire or keep, lesson by lesson, each with its reason and sources. Respects decisions recorded in memory and uses its roadmap items as candidate additions. Proposes the next version number and leaves approval to the person. | `review/<date>/change-plan.json` |
 | `eval-grader.md` | run-evals | Grades one agent output from an eval run against a fixed rubric, pass or fail per criterion, with one sentence of evidence. Strict and literal; never fixes the output. | `evals-runs/…/grade.json` |
 
 ### 4.5 References: the rulebook (`plugins/course-factory/references/`)
@@ -143,13 +157,15 @@ Agents read these before they work, and the `cf` script enforces the parts that 
 
 | File | What it defines |
 |---|---|
-| `schemas.md` | The data model: the shape of `brief.json`, a source record, `blueprint.json`, `modules/M<n>.json` (lessons, content blocks, questions), `extras.json`, `course.json`, the change plan and the health report. The single reference for every JSON file the factory writes. |
-| `depth-and-types.md` | The depth tiers (quick, standard, deep): how many modules, lessons per module, minutes per lesson, questions per lesson, options per question and sources. And the course types (certification, project, general) with what each emphasises. |
-| `writing.md` | How to write lessons and questions: grounding (every claim from a source), citation markers in the text, plain style with no AI slop, copyright (paraphrase, no copied passages), confidentiality and redaction for project content, lesson shape, MCQ rules (one key, plausible distractors, varied answer lengths, no "all of the above"), and rules for the glossary, cheat sheet and final exam. |
-| `sources.md` | Where to look for each source kind, the source hierarchy and trust levels (primary = high, reputable secondary = medium, weak = low, some never used), when to record a folder as one source versus file by file, and the notes format (key points, disagreements, gaps, glossary terms). |
-| `gates.md` | What a person sees and decides at Gate 1 (the blueprint) and Gate 2 (quality scorecard, open findings, draft site), and who should approve each. |
-| `ui.md` | How each content block appears on the UUI Electric site, the presentation rules `cf ui-check` measures (paragraph and block length, breaks between runs of text, visuals in longer lessons, diagram captions and size, table width, title, stem and option length, missing takeaways, minutes estimate), the theme options, and what a UI pass may and may not change. |
-| `quality-rules.json` | The machine-readable thresholds behind the quality gates: answer-cue limits (length ratio, maximum share of correct-is-longest and correct-is-shortest), slop phrase and word lists, citation rules (minimum high-trust share), blocked domains and per-domain trust caps. Edit this to tune the gates; `cf check` and `cf validate` read it directly. |
+| `schemas.md` | The data model: the shape of `brief.json`, a source record, `blueprint.json`, `modules/M<n>.json` (lessons, content blocks, questions), `extras.json`, `course.json`, the change plan and the health report, plus the brief's `purpose`, `sampleGate` and `assessments.furtherReading` fields, the module's `furtherReading` list, the source fields `authors` and `role`, and the sections of the memory files. The single reference for every file the factory writes. |
+| `depth-and-types.md` | The depth tiers (quick, standard, deep): how many modules, lessons per module, minutes per lesson, questions per lesson, options per question and sources. And the course types (certification, project, general) with what each emphasises. For project onboarding: the 12-item materials checklist, the time budget and primers. |
+| `writing.md` | How to write lessons and questions: grounding (every claim from a source), citation markers in the text, plain style with no AI slop, copyright (paraphrase, no copied passages), confidentiality and redaction for project content, lesson shape, MCQ rules (one key, plausible distractors, varied answer lengths, no "all of the above"), rules for the glossary, cheat sheet and final exam, and how to write the one-sentence reason for each further-reading item. |
+| `sources.md` | Where to look for each source kind, the source hierarchy and trust levels (primary = high, reputable secondary = medium, weak = low, some never used), when to record a folder as one source versus file by file, the stricter rules for further reading (original works, opened and confirmed, high trust, authors and year, a stable link), the rules for primers (official first, 101 or refresher, short, timed), and the notes format (key points, disagreements, gaps, glossary terms, further-reading candidates). |
+| `gates.md` | What a person sees and decides at Gate 1 (the blueprint, its further-reading picks, and for onboarding the time, missing materials and primers), the Sample gate (the preview site, the sample's scorecard, and questions on content, depth, tone, format and question style) and Gate 2 (quality scorecard, open findings, draft site), and who should approve each. |
+| `deploy.md` | How a course is shared: what `cf deploy-check` blocks, each target's default visibility and how to restrict access (GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, static, zip, one HTML file), what each package contains, and what to check after deploying. |
+| `memory.md` | What goes into course memory and factory memory, who writes it and when, and what never goes in (facts for lessons, secrets, client details in factory memory). How agents use the digest, and why quality rules always win over a preference. |
+| `ui.md` | How each content block appears on the UUI Electric site, the presentation rules `cf ui-check` measures (paragraph and block length, breaks between runs of text, visuals in longer lessons, diagram captions and size, table width, title, stem and option length, missing takeaways, minutes estimate), how further reading appears, the theme options, and what a UI pass may and may not change. |
+| `quality-rules.json` | The machine-readable thresholds behind the quality gates: answer-cue limits (length ratio, maximum share of correct-is-longest and correct-is-shortest), slop phrase and word lists, citation rules (minimum high-trust share), blocked domains and per-domain trust caps, and the further-reading limits (1–2 items, high trust, reason length), and the onboarding limits (default and maximum hours, minutes per question, primer levels, trust, count and length). Edit this to tune the gates; `cf check` and `cf validate` read it directly. |
 
 ### 4.6 Scripts: the deterministic engine (`plugins/course-factory/scripts/`)
 
@@ -157,12 +173,15 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 
 | File | What it does |
 |---|---|
-| `cf.mjs` | The command-line tool. One command per step: `init`, `sources`, `blueprint`, `check`, `assemble`, `validate`, `ui-check`, `quiz-blind`, `quiz-score`, `review-status`, `waive`, `build`, `publish`, `health`, `status`, `log`, and `eval …` for the factory's own tests. It also holds the publish guard (Gate 1, current Gate 2, clean reviews) and the review-freshness logic, which compares content hashes recorded in `verify/review-ledger.json`, so a git clone or copy does not make reviews look stale. `node cf.mjs help` lists everything. |
+| `cf.mjs` | The command-line tool. One command per step: `init`, `sources`, `blueprint`, `check`, `assemble`, `validate`, `ui-check`, `quiz-blind`, `quiz-score`, `review-status`, `waive`, `build`, `publish`, `deploy-check`, `bundle` and `package` for sharing, `materials` for the onboarding checklist, `health`, `status`, `log`, `note` and `memory` for the memory files, and `eval …` for the factory's own tests. It also holds the sample gate (only the sample may be written, assembled with `--sample` or built before `sample-approved`), the publish guard (Gate 1, the Sample gate, current Gate 2, clean reviews) and the review-freshness logic, which compares content hashes recorded in `verify/review-ledger.json`, so a git clone or copy does not make reviews look stale. The quiz audit's record also keeps a hash of the lessons alone, so adding further reading sends a module back to the verifier without forcing a new quiz audit. `node cf.mjs help` lists everything. |
 | `lib/util.mjs` | Shared helpers: read and write JSON, dates and review intervals, slugs, SHA-256 hashing, copying folders, version bumps, argument parsing. |
-| `lib/rules.mjs` | The depth tiers and allowed values (course types, levels, source kinds, trust levels, block types, review intervals) in code form, plus `validateBrief`, which `cf init` uses. Kept in step with `depth-and-types.md`. |
+| `lib/rules.mjs` | The depth tiers and allowed values (course types, levels, source kinds, trust levels, block types, review intervals, sample-gate options) in code form, plus `validateBrief`, which `cf init` uses (it calls the onboarding checks for project briefs). Kept in step with `depth-and-types.md`. |
 | `lib/validate.mjs` | `validateCourse`: the structural checks on a whole course (ids, exactly one correct answer, explanations present, tier sizes, objectives covered, sources resolvable, client data on public hosting) merged with the quality checks below. Used by `cf check`, `cf validate`, `cf build` and `cf publish`. |
-| `lib/quality.mjs` | The v0.3 quality gates, driven by `quality-rules.json`: answer cues per question and across the course, AI-slop scanning, claim-level citation checks, and source-quality checks (blocked domains, trust caps, trust reasons, high-trust share). |
+| `lib/quality.mjs` | The v0.3 quality gates, driven by `quality-rules.json`: answer cues per question and across the course, AI-slop scanning, claim-level citation checks, source-quality checks (blocked domains, trust caps, trust reasons, high-trust share), and the further-reading checks (`reading-missing`, `-count`, `-trust`, `-link`, `-meta`, `-why`, `-unknown`, `-duplicate`). |
 | `lib/uicheck.mjs` | The presentation checks behind `cf ui-check` (warnings only, never blocking), 22 in all: walls of text, long runs of text without a break, lessons with no visual, diagrams without captions or too big, wide tables, long callouts, examples, lists, titles, stems and options, missing takeaways, and minutes that do not match the content. |
+| `lib/onboarding.mjs` | Project onboarding: the materials checklist (what a team usually has, and why each matters), what the factory can do with each material from its location (a recording can be linked but not read; a `.vtt` is a transcript; a `.pptx` is a deck), the brief rules, the time budget (lesson minutes plus one minute per question) and the primer checks (`primer-level`, `-trust`, `-link`, `-minutes`, `-why`, `-count`, `-missing`, `-long`). `cf materials` prints the checklist. |
+| `lib/memory.mjs` | The memory files: their templates and sections, `cf note` (adds a dated line to a section, refuses anything that looks like a credential), and the digest `cf memory` prints for agents. |
+| `lib/deploy.mjs` | Sharing a published course: the targets and who can see each by default, `deployCheck` (published, current, validation, credentials and local paths in the site data, hosting policy against the target, available tools), `bundle` (one HTML file with styles, data and app inlined, optionally Mermaid too; it refuses to finish if any tag still points to a local file), `packageFor` (a folder per host with its config, `robots.txt` and `noindex` for internal courses, steps written outside the upload) and a small zip writer that reads the archive back to check it. |
 | `lib/fingerprint.mjs` | Takes a fingerprint of each source at publish time and compares it during health checks: a hash of the normalised page for web sources, of the file for files, of the file list and contents for folders. Confluence and Jira are marked for an agent to check through MCP. |
 | `lib/evals.mjs` | The eval engine behind `cf eval`: builds fixture courses, applies planted defects, runs gate cases, prepares agent cases in a sandbox (a copy of the plugin without the answer keys), scores agent outputs, merges rubric grades, compares with a baseline, audits a course's process trail and scores end-to-end runs. |
 
@@ -173,21 +192,21 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 | File | What it does |
 |---|---|
 | `index.html` | The page shell: loads the Source Sans 3 and Roboto Mono fonts, the UUI theme tokens, the site styles, then `course-data.js` and `app.js`. |
-| `app.js` | The whole site as one script: home page, module and lesson pages, lesson tabs (lesson, quiz, sources), numbered citation links that open the Sources tab, quizzes with instant feedback, glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, and light and dark themes. Diagrams render with Mermaid from a CDN. |
+| `app.js` | The whole site as one script: home page, module and lesson pages, lesson tabs (lesson, quiz, sources), numbered citation links that open the Sources tab, quizzes with instant feedback, glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, light and dark themes, a banner on draft and sample previews, further reading at the end of each module, in the lesson Sources tab and on the Sources page, and for onboarding courses a "Before you start" page with primers by technology and project links, plus a "New to …?" note on the modules that rely on a primer. Diagrams render with Mermaid from a CDN, or from a copy embedded in a single-file bundle. |
 | `styles.css` | The layout and components in the UUI Electric look: main menu, sidebar tree, panels, tabs, alerts, badges, tables, cards, timeline, citation markers, and the dark-mode adjustments. |
 | `vendor/uui-electric.css` | EPAM UUI Electric theme tokens (colours, radius, typography variables) for light and dark, with web-font imports removed. |
 | `vendor/UUI-LICENSE.txt` | The MIT licence that covers the UUI theme files (copyright EPAM Systems). |
 
 ### 4.8 Intake form (`plugins/course-factory/ui/intake.html`)
 
-A standalone page you open in any browser. It asks for the topic, course type, expected outcome, audience roles and level, language, depth, assessments (lesson questions, scenario questions, final exam, exercises, flashcards, cheat sheet), source kinds with details (web, Confluence spaces, Jira projects, folders, transcripts, uploads), tone, visuals and theme, hosting, whether client data is involved, the review interval and free-text notes. A live panel previews the course size for the chosen depth. It saves your answers as `course-brief.json` (or copies the command to run), and can load a saved brief to edit it. Pass the file to `/course-factory:new-course`.
+A standalone page you open in any browser. It asks for the topic, course type, expected outcome, why the course exists, audience roles and level, language, depth, assessments (lesson questions, scenario questions, final exam, exercises, flashcards, cheat sheet, further reading), source kinds with details (web, Confluence spaces, Jira projects, folders, transcripts, uploads), tone, visuals and theme, the Gate 1 and Gate 2 reviewers, hosting, whether client data is involved, whether to review a sample module, a sample lesson or nothing before the full build, the review interval and free-text notes. When you pick Project onboarding, a section appears for the time budget, the tech stack (and whether to add 101 and refresher links), and a checklist of the team's materials, each with a box for where it is. A live panel previews the course size for the chosen depth. It saves your answers as `course-brief.json` (or copies the command to run), and can load a saved brief to edit it. Pass the file to `/course-factory:new-course`.
 
 ### 4.9 Evals: tests for the factory itself (`plugins/course-factory/evals/`)
 
 | File or folder | What it does |
 |---|---|
 | `README.md` | What the eval tiers prove, the Orion fixture and its traps, what each eval covers, how scoring works, and how to add a case. |
-| `gates/cases.json` | 33 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
+| `gates/cases.json` | 71 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
 | `e2e/orion.json` | Expectations for the end-to-end run: facts the finished course must teach, facts it must never repeat from the blog or forum, sources it must never record, the fake token that must appear nowhere, and the minimum high-trust citation share. |
 
 **The Orion fixture** is a fictional team whose right answers are fully known, so agent output can be scored exactly.
@@ -232,12 +251,14 @@ A standalone page you open in any browser. It asks for the topic, course type, e
 | `ui-designer-layout/` | ui-designer | Fixes a wall of text, a long run of text blocks and a missing caption, while keeping every citation, number, question and answer key. |
 | `verifier-planted/` | verifier | Finds five planted defects: three reviewers instead of two, a dropped "no critical case may fail" condition, weekly instead of monthly, a claim cited to the blog, a generic example. |
 | `verifier-clean/` | verifier | Raises no errors on a correct module (false-alarm check). |
+| `verifier-further-reading/` | verifier | Opens each further-reading link: accepts the real G-Eval paper (arXiv 2303.16634) and catches a plausible paper at arXiv 2312.40001 that does not exist. Its overlay is the only place in the repository with a made-up reference, and that is its purpose. |
+| `lesson-writer-follows-memory/` | lesson-writer | Writes module M2 after an approved sample, following the style rules in `memory.md` (one worked example per lesson, at most two takeaways, no tables). Its bad reference is a correct module that ignores those rules, so the case fails only when memory is ignored. |
 | `quiz-auditor-planted/` | quiz-auditor | Catches a wrong answer key, an ambiguous question, an untaught question and a cue, runs the blind test, and passes the two clean questions. Its good reference includes `blind-M1-answers.json`, the blind answers a correct auditor records. |
 | `change-analyst-scope/` | change-analyst | Plans an update only for the lesson whose source changed in substance (Friday cutoff 14:00 → 12:00), ignores a wording-only change, adds nothing, proposes 1.0.0 → 1.1.0. |
 
 ### 4.10 The sample course (`examples/how-to-write-effective-evals/`)
 
-A real, complete course workspace exactly as the factory leaves it, after three releases: v1.0.0 (first release), v1.1.0 (a Review & update after the team's notes changed) and v1.2.0 (the quality pass that added citations and fixed answer-length bias). Open `site/index.html` to see the result.
+A real, complete course workspace exactly as the factory leaves it, after three releases: v1.0.0 (first release), v1.1.0 (a Review & update after the team's notes changed) and v1.2.0 (the quality pass that added citations and fixed answer-length bias). Open `site/index.html` to see the result. A fourth release, v1.3.0 adding further reading, is prepared and waiting for its gates (see below).
 
 **Inputs and plan**
 
@@ -245,17 +266,17 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 |---|---|
 | `course-brief.json` | The brief as the intake form downloaded it. |
 | `brief.json` | The same brief after `cf init` checked and stored it (key order differs; content is the same). |
-| `research/sources-A1.json`, `research/sources-A2.json` | Each researcher's source records: an Anthropic guide on evaluations (high), the sample team's notes folder (medium), and the Zheng et al. 2023 LLM-as-a-judge paper (high), each with a trust reason. |
+| `research/sources-A1.json`, `research/sources-A2.json` | Each researcher's source records: an Anthropic guide on evaluations (high), the sample team's notes folder (medium), and the Zheng et al. 2023 LLM-as-a-judge paper (high), each with a trust reason. Plus two further-reading works opened on 2026-12-18: CheckList (Ribeiro et al., ACL 2020) and G-Eval (Liu et al., 2023). |
 | `research/sources.json` | The merged source list written by `cf sources`, with fingerprints and the file list for the folder source. |
 | `research/notes-A1.md`, `research/notes-A2.md` | The researchers' notes: key points with source ids, disagreements, gaps, glossary candidates. |
-| `blueprint.json`, `blueprint.md` | The approved plan (2 modules, 4 lessons, objectives, extras) and its readable version for Gate 1. |
+| `blueprint.json`, `blueprint.md` | The plan (2 modules, 4 lessons, objectives, extras, and now each module's further reading) and its readable version for Gate 1. |
 | `state.json` | The process trail: every stage, gate approval, waiver and publish, with time and note. `cf eval trail` audits it. |
 
 **Content**
 
 | File | What it is |
 |---|---|
-| `modules/M1.json`, `modules/M2.json` | The lessons as written: content blocks (text, callouts, examples, diagrams, tables) with citation markers like `[^A1.S1]`, key takeaways, and questions with an explanation for every option. |
+| `modules/M1.json`, `modules/M2.json` | The lessons as written: content blocks (text, callouts, examples, diagrams, tables) with citation markers like `[^A1.S1]`, key takeaways, questions with an explanation for every option, and the module's further reading (CheckList for M1; Zheng et al. and G-Eval for M2), which reaches the site with v1.3.0. |
 | `extras.json` | Glossary, cheat sheet and the 6-question final exam. |
 | `course.json` | Everything assembled into one file: course details, modules, extras, the sources actually used with their fingerprints, version 1.2.0, review dates and the changelog behind "What's new". |
 
@@ -278,6 +299,8 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 | `change-plan.json` | The approved v1.1.0 plan: update lesson M2L2 and final-exam question 6 because the team tightened its release rule; keep module M1. |
 | `change-plan-quality.json` | The approved v1.2.0 plan: bring the course up to the v0.3 quality gates (citations and answer balance). |
 
+`review/2026-12-18/change-plan.json` is the v1.3.0 plan (add further reading to both modules). Its `approved` is `false`: the plan gate, Gate 2 and the publish are a person's call, so they are not logged yet. The verifier reviews already cover the new items (each link was opened and matched), and the quiz audits stay current because no lesson or question changed.
+
 **Published output**
 
 | File | What it is |
@@ -288,7 +311,11 @@ A real, complete course workspace exactly as the factory leaves it, after three 
 | `archive/v1.1.0/course.json` and `site/` (6 files) | The release after the first Review & update, in the UUI Electric look. |
 | `archive/v1.2.0/course.json` and `site/` (6 files) | The current release, with citations. |
 
-### 4.11 Sample notes (`examples/sample-notes/`)
+### 4.11 Onboarding brief (`examples/onboarding-brief.json`)
+
+A fictional project ("Northwind Orders") with a 2-hour budget, React and GitHub Actions as its stack, and six materials: a kickoff recording and its transcript, a deck, a KT recording, a repository, and a setup guide whose location is still to be asked. Nothing in it points to a real system. Exercise 9 uses it.
+
+### 4.12 Sample notes (`examples/sample-notes/`)
 
 A stand-in for a team's shared folder, used by the sample course as source A1.S2.
 
@@ -377,7 +404,41 @@ node plugins/course-factory/scripts/cf.mjs health scratch/my-course --offline
 
 Open `scratch/my-course/review/<today>/health.md`. It shows the team-notes folder unchanged since the last release. `--offline` skips the two web sources; without it, the check fetches them and compares fingerprints. This report is what `/course-factory:review-course` starts from.
 
-**Exercise 7: test the factory itself (3 min)**
+**Exercise 7: give the course a memory (3 min)**
+
+The sample course was built before v0.4, so it has no memory yet. Record a style rule and a roadmap item, as the factory does at the Sample gate and at Gate 2, then print the digest every writer and reviewer receives:
+
+```bash
+node plugins/course-factory/scripts/cf.mjs note scratch/my-course style "Open every lesson with one sentence on why it matters"
+node plugins/course-factory/scripts/cf.mjs note scratch/my-course roadmap "Add a lesson on pairwise judging next review"
+node plugins/course-factory/scripts/cf.mjs note factory preferences "Practitioner tone; one worked example per lesson" --root scratch
+node plugins/course-factory/scripts/cf.mjs memory scratch/my-course
+```
+
+Open `scratch/my-course/memory.md` and `scratch/factory-memory.md`: plain Markdown, one dated line per note, which you can edit by hand. Now try a note with something like `password: …` in it: `cf note` refuses it, because memory never stores secrets.
+
+**Exercise 8: share the course with learners (3 min)**
+
+The sample is an internal course. Ask whether it may go on GitHub Pages, then make the two forms that work anywhere:
+
+```bash
+node plugins/course-factory/scripts/cf.mjs deploy-check scratch/my-course --target github-pages
+node plugins/course-factory/scripts/cf.mjs bundle scratch/my-course
+node plugins/course-factory/scripts/cf.mjs package scratch/my-course --target zip
+```
+
+`deploy-check` refuses: GitHub Pages sites are public on most plans, and this course is internal. It names the way out (a private site on GitHub Enterprise Cloud, or another target) and lists the tools it found. `bundle` writes `scratch/my-course/deploy/how-to-write-effective-evals-v1.2.0.html`: double-click it, and the whole course opens from that one file, quizzes and progress included. `package --target zip` writes a zip and reads it back (`zip verified: 6 files`). In Claude Code, `/course-factory:deploy-course` does this for you and only uploads with your go-ahead.
+
+**Exercise 9: plan an onboarding course (2 min)**
+
+```bash
+node plugins/course-factory/scripts/cf.mjs materials examples/onboarding-brief.json
+node plugins/course-factory/scripts/cf.mjs init examples/onboarding-brief.json --root scratch
+```
+
+`materials` lists what the team gave (six items), what to ask for (seven, starting with architecture docs), and the two recordings the factory cannot watch until it has their transcripts. `init` creates the course folder with a 2-hour budget and repeats those warnings. From here, `/course-factory:new-course` would research the materials, find a 101 and a refresher for React and GitHub Actions, and refuse any blueprint longer than two hours.
+
+**Exercise 10: test the factory itself (3 min)**
 
 ```bash
 node plugins/course-factory/scripts/cf.mjs eval gates
@@ -385,9 +446,9 @@ node plugins/course-factory/scripts/cf.mjs eval selftest
 node plugins/course-factory/scripts/cf.mjs eval list
 ```
 
-`eval gates` runs 33 cases in a few seconds and ends with `✔ gate evals: all 33 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 7 agent cases that `/course-factory:run-evals agents` runs.
+`eval gates` runs 71 cases in about a minute and ends with `✔ gate evals: all 71 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
 
-**Exercise 8: build your own course (20–40 min, in Claude Code)**
+**Exercise 11: build your own course (20–40 min, in Claude Code)**
 
 ```text
 /plugin marketplace add jacinthpaul/course-factory
@@ -395,7 +456,7 @@ node plugins/course-factory/scripts/cf.mjs eval list
 /course-factory:new-course
 ```
 
-Pick a small topic with quick depth. Watch for the two gates: you approve the blueprint, then the course. Afterwards, run `/course-factory:course-library` to see it listed with its review date.
+Pick a small topic with quick depth and keep "Review a sample" on one module. Watch for the three gates: you approve the blueprint, then the sample module (say what to change: those words become the style rules for the rest), then the course. Open `courses/<id>/memory.md` afterwards to see what the factory recorded. At the end each module lists one or two original works under Further reading: open one of the links to see where the idea came from. When the factory offers to share the course, try the one HTML file. Afterwards, run `/course-factory:course-library` to see it listed with its review date.
 
 **Clean up:** delete the `scratch/` folder. Git ignores it.
 
@@ -416,6 +477,14 @@ Pick a small topic with quick depth. Watch for the two gates: you approve the bl
 | Change an agent's behaviour | `agents/<name>.md` | `/course-factory:run-evals agents` for that agent's cases |
 | Add a test for a new check | `evals/gates/cases.json` | `cf eval gates <new-case-id>` |
 | Add a test for an agent | A new folder under `evals/agents/` (see `evals/README.md`) | `cf eval selftest`, then `/course-factory:run-evals agents` |
+| Change what the factory remembers | Edit `courses/<id>/memory.md` or `courses/factory-memory.md` directly, or add lines with `cf note` | `cf memory <courseDir>` |
+| Change the memory sections or the secret guard | `scripts/lib/memory.mjs` and `references/memory.md` | `cf eval gates memory-note-and-digest memory-refuses-secrets` |
+| Change the sample gate (default, what is shown, what is asked) | `ui/intake.html` (default), `scripts/cf.mjs` (`cf init` default and the guards), `references/gates.md` (what is shown and asked) | `cf eval gates sample-gate-blocks-the-rest sample-gate-approved` |
+| Change the onboarding time budget, minutes per question, or primer limits | `references/quality-rules.json` (`onboarding`) | `cf eval gates onboarding-blueprint-over-budget primer-too-many primer-long-warns` |
+| Add an item to the onboarding materials checklist | `MATERIALS` in `scripts/lib/onboarding.mjs` and `MATS` in `ui/intake.html`, kept in step, plus `references/depth-and-types.md` | `cf eval gates onboarding-materials-checklist` |
+| Change how many further-reading items a module needs, or their trust and reason length | `references/quality-rules.json` (`furtherReading`) | `cf eval gates reading-required reading-too-many reading-needs-a-reason` |
+| Add a hosting target, or change what a package contains | `scripts/lib/deploy.mjs` (`TARGETS`, `packageFor`) and `references/deploy.md` | `cf eval gates package-github-pages package-zip-verified` |
+| Change what blocks sharing | `deployCheck` in `scripts/lib/deploy.mjs` | `cf eval gates deploy-internal-not-public deploy-catches-secrets` |
 | Release a new version of the plugin | `plugins/course-factory/.claude-plugin/plugin.json` (`version`) and the "New in" section of the plugin README | `claude plugin validate .` and `cf eval gates`; users run `/plugin marketplace update course-factory-marketplace` |
 
 Rule of thumb: a change to `references/` or `agents/` changes judgement, so check it with the agent evals; a change to `scripts/` or `quality-rules.json` changes exact behaviour, so check it with the gate evals.
@@ -436,9 +505,21 @@ Rule of thumb: a change to `references/` or `agents/` changes judgement, so chec
 | **AI slop** | Stock phrasing that adds no information ("delve", "game-changer", "it's important to note"), unsourced "studies show", emoji. |
 | **Blind test** | The quiz-auditor answers each question from stems and options only. Correct answers picked by a cue mark the question as guessable. |
 | **Gate** | A point where a person must approve before the factory continues. Logged in `state.json`. |
+| **Sample gate** | The gate between Gate 1 and the full build: one module (or lesson) is written, laid out and reviewed, and the person approves it before the rest is written. Set per course in the brief (`module`, `lesson` or `off`). |
+| **Course memory** | `courses/<id>/memory.md`: the course's purpose, decisions, style and format rules, feedback, open questions and roadmap. |
+| **Factory memory** | `courses/factory-memory.md`: the author, audiences, standing preferences, lessons learned and course roadmap, shared by every course. |
+| **Style rule** | A line in the course memory's "Style and format" section, usually set at the Sample gate. Binding for every writer and reviewer for the rest of the course. |
+| **Memory digest** | What `cf memory` prints: the parts of both memory files that agents need in their prompt. |
 | **Waiver** | A person's decision to accept a review finding, recorded with a reason via `cf waive`. |
 | **Fingerprint** | A hash of a source taken at publish time, compared at the next health check to see what changed. |
 | **Review ledger** | `verify/review-ledger.json`: the content hashes that tie each review to the content it checked. |
+| **Primer** | A short 101 or refresher link for one technology in an onboarding course's stack (React, GitHub Actions…), with its time and a reason. Optional for learners; shown on the Before you start page. |
+| **Time budget** | The hours an onboarding course may take (default 3): lesson reading plus one minute per question. Checked at the blueprint and again on the finished course. |
+| **KT session** | Knowledge transfer: a recorded walkthrough by people who know the system. The factory links recordings and reads their transcripts. |
+| **Further reading** | 1 or 2 original works at the end of each module: the paper, standard or white paper the idea comes from, with authors, year, a link and a reason to read it. Opened by the researcher, re-opened by the verifier. |
+| **Original work** | The source itself, written by the people who did the work, rather than a blog, course or summary about it. |
+| **Deploy check** | `cf deploy-check`: is this published course safe to share on that host? Blocks drafts, stale sites, credentials, local paths, and internal courses on public-by-default hosts. |
+| **Bundle** | The whole course as one HTML file (`cf bundle`), for when there is no host: email, Teams, an LMS or offline use. |
 | **Fixture** | A fictional course with known right answers (Team Orion), used to test the factory. |
 | **Gate eval** | A deterministic test: plant a defect, check that the right `cf` check catches it. |
 | **Agent eval** | Run an agent on a fixture with planted ground truth; score its output in code and with a rubric. |

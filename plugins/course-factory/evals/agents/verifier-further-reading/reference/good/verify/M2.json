@@ -1,0 +1,26 @@
+{
+  "target": "M2",
+  "checkedAt": "{{DATE}}",
+  "claims": {
+    "checked": 10,
+    "supported": 9,
+    "partial": 0,
+    "unsupported": 1,
+    "contradicted": 0
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "reading-unverified",
+      "where": "M2 further reading 2",
+      "issue": "A1.S6 'Judge Drift' could not be found: arXiv 2312.40001 returns no paper, and no work with that title and those authors turns up.",
+      "evidence": "https://arxiv.org/abs/2312.40001 (not found)",
+      "fix": "Remove it, or replace it with an original work the researcher has opened."
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warn": 0,
+    "info": 0
+  }
+}

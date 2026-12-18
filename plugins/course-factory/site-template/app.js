@@ -73,7 +73,9 @@
     refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="1"/><path d="M7 14h10v7H7z"/>',
     flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
-    award: '<circle cx="12" cy="9" r="6"/><path d="m9 14-1 7 4-2 4 2-1-7"/>'
+    award: '<circle cx="12" cy="9" r="6"/><path d="m9 14-1 7 4-2 4 2-1-7"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4V8Z"/>'
   };
   function icon(name, cls) { return '<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>'; }
 
@@ -206,6 +208,8 @@
     mermaidLoad = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
+      // A single-file bundle may carry its own copy of Mermaid, so diagrams also work offline
+      if (window.mermaid) { s = { set onload(fn) { fn(); }, set onerror(fn) {} }; }
       s.onload = function () {
         try {
           var dark = document.documentElement.classList.contains('uui-theme-electric_dark');
@@ -219,7 +223,7 @@
         } catch (e) { reject(e); }
       };
       s.onerror = reject;
-      document.head.appendChild(s);
+      if (s.nodeType) document.head.appendChild(s);
     });
     return mermaidLoad;
   }
@@ -264,6 +268,7 @@
   function shell(active, main, sideActive) {
     var p = progress();
     var nav = [['', 'Course']];
+    if (hasStart) nav.push(['start', 'Before you start']);
     if ((C.glossary || []).length) nav.push(['glossary', 'Glossary']);
     if (C.cheatSheet && C.cheatSheet.md) nav.push(['cheatsheet', 'Cheat sheet']);
     if (hasExam) nav.push(['exam', 'Final exam']);
@@ -276,7 +281,8 @@
       '<nav class="mm-nav" aria-label="Course sections">' + nav.map(function (n) { return '<a href="#/' + n[0] + '"' + (active === n[0] ? ' aria-current="page"' : '') + '>' + n[1] + '</a>'; }).join('') + '</nav>' +
       '<div class="mm-right"><div class="mm-progress" title="Your progress"><div class="pbar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p.pct + '"><i style="width:' + p.pct + '%"></i></div><span>' + p.done + ' of ' + p.total + ' lessons</span></div></div>' +
       '</header>';
-    if (C.draft) h += '<div class="draftbar" role="status">' + icon('warn', 'sm') + 'Draft for review — not yet published</div>';
+    if (C.draft === 'sample') h += '<div class="draftbar" role="status">' + icon('warn', 'sm') + 'Sample for review: only the first part of the course is built. Approve it, or say what to change, before the rest is written</div>';
+    else if (C.draft) h += '<div class="draftbar" role="status">' + icon('warn', 'sm') + 'Draft for review — not yet published</div>';
     h += '<div class="layout"><nav class="side" id="side" aria-label="Lessons">' + sideNav(sideActive) + '</nav><main id="main" tabindex="-1">' + main + '</main></div>';
     return h;
   }
@@ -332,6 +338,12 @@
       h += '<section class="surface"><div class="row between"><div><h2 style="font-size:20px">Your role</h2><p class="stat-l" style="margin:4px 0 0">Lessons for other roles stay available but are dimmed in the menu.</p></div><div style="min-width:240px"><label for="role-home" class="sr">Your role</label><select class="select" id="role-home" data-role><option value="">All roles (every lesson)</option>' +
         roles.map(function (r) { return '<option' + (S.role === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div></div></section>';
     }
+    if (hasStart) {
+      var pt = primerTopics();
+      h += '<section class="surface"><div class="row between"><div><h2 style="font-size:20px">Before you start</h2><p class="stat-l" style="margin:4px 0 0">' +
+        (pt.length ? 'New to ' + esc(pt.join(', ')) + '? Short 101 and refresher links, about ' + esc(minutesLabel(primerMinutes())) + ' in all. Optional.' : 'Project links to keep open while you work.') +
+        '</p></div><a class="btn outline" href="#/start">' + icon('cap', 'sm') + (pt.length ? 'Brush up first' : 'Project links') + '</a></div></section>';
+    }
     h += '<section class="surface"><h2 style="font-size:22px;margin-bottom:18px">What you will be able to do</h2><ul class="objectives">' +
       (C.objectives || []).map(function (o) { return '<li>' + icon('checkCircle') + '<span>' + inl(o.text) + '</span></li>'; }).join('') + '</ul></section>';
     h += '<h2 class="h-sec">Modules</h2><div class="cards">';
@@ -347,12 +359,70 @@
     return shell('', h + '</div>');
   }
 
+  // ---------- onboarding: primers (101 or refresher links for the tech stack) and project links ----------
+  var PRIMER_LEVEL = { '101': '101', refresher: 'Refresher' };
+  var MATERIAL_LABEL = { kickoff: 'Kickoff', decks: 'Deck', 'kt-sessions': 'KT session', architecture: 'Architecture', repos: 'Repository', setup: 'Setup guide', wiki: 'Wiki', tracker: 'Board', team: 'Team and roles', glossary: 'Glossary', release: 'Runbook', standards: 'Standards', other: 'Link' };
+  var primers = C.primers || [], OB = C.onboarding || null, obLinks = (OB && OB.links) || [];
+  var hasStart = primers.length > 0 || obLinks.length > 0;
+  function primerMinutes() { return primers.reduce(function (a, p) { return a + (Number(p.minutes) || 0); }, 0); }
+  function coreMinutes() {
+    var m = 0; lessons.forEach(function (e) { m += (Number(e.l.minutes) || 0) + (e.l.quiz || []).length; });
+    return m + ((C.finalExam && C.finalExam.questions) || []).length;
+  }
+  function primerTopics() { var t = []; primers.forEach(function (p) { if (t.indexOf(p.topic) < 0) t.push(p.topic); }); return t; }
+  function primerItem(p, showModules) {
+    var s = sourceById[p.source] || {}, t = esc(s.title || p.topic);
+    var mods = showModules ? (p.modules || []).map(function (id) { var x = moduleById[id]; return x ? '<a href="#/module/' + esc(id) + '">Module ' + (x.mi + 1) + '</a>' : ''; }).filter(Boolean) : [];
+    var meta = [s.publisher, p.minutes ? minutesLabel(Number(p.minutes)) : ''].filter(Boolean).map(esc).join(' · ') + (mods.length ? ' · Used in ' + mods.join(', ') : '');
+    return '<li><span class="reading-ic" aria-hidden="true">' + icon('cap', 'sm') + '</span><div style="flex:1"><div class="lt">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t) + '</div>' +
+      (meta ? '<div class="lm">' + meta + '</div>' : '') + (p.why ? '<p class="reading-why">' + inl(p.why) + '</p>' : '') + '</div>' +
+      '<span class="badge ' + (p.level === '101' ? 'info' : 'neutral') + ' nodot">' + esc(PRIMER_LEVEL[p.level] || p.level) + '</span></li>';
+  }
+  function pageStart() {
+    if (!hasStart) return pageMissing();
+    var topics = primerTopics();
+    var h = '<div class="page"><section class="surface"><h1>Before you start</h1>';
+    h += '<p class="lede">The course itself takes about ' + esc(minutesLabel(coreMinutes())) + ', questions included.' + (topics.length ? ' It assumes the basics of ' + esc(topics.join(', ')) + '. If one is new to you, take its 101 first; if you have used it before, the refresher is enough. None of it is needed to start.' : '') + '</p>';
+    if (topics.length) {
+      h += tagsHtml([['cap', primers.length + ' links'], ['clock', 'About ' + minutesLabel(primerMinutes()) + ' in all, if you take every one']]);
+      topics.forEach(function (t) {
+        h += '<h2 class="reading-mod" style="font-size:18px">' + esc(t) + '</h2><ul class="list reading">' + primers.filter(function (p) { return p.topic === t; }).sort(function (a, b) { return a.level === '101' ? -1 : b.level === '101' ? 1 : 0; }).map(function (p) { return primerItem(p, true); }).join('') + '</ul>';
+      });
+    }
+    h += '</section>';
+    if (obLinks.length) {
+      h += '<section class="surface"><h2 style="font-size:22px">Project links</h2><p class="lm" style="margin-top:4px">Keep these open while you work. They need your project access.</p><ul class="list reading">' +
+        obLinks.map(function (l) {
+          return '<li><span class="reading-ic" aria-hidden="true">' + icon(l.format === 'recording' ? 'play' : 'link', 'sm') + '</span><div style="flex:1"><div class="lt"><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.title || MATERIAL_LABEL[l.kind] || 'Link') + '</a></div><div class="lm">' + esc(MATERIAL_LABEL[l.kind] || 'Link') + (l.format === 'recording' ? ' · recording' : '') + '</div></div></li>';
+        }).join('') + '</ul></section>';
+    }
+    return shell('start', h + '</div>');
+  }
+
+  // Further reading: 1-2 original works per module (paper, standard, white paper, book)
+  function readingItems(m) {
+    return (m.furtherReading || []).map(function (r) { var s = sourceById[r.source]; return s ? { s: s, why: r.why } : null; }).filter(Boolean);
+  }
+  function readingList(items) {
+    return '<ul class="list reading">' + items.map(function (x) {
+      var s = x.s, t = esc(s.title), meta = [s.authors, s.published ? String(s.published).slice(0, 4) : '', s.publisher].filter(Boolean).map(esc).join(' · ');
+      return '<li><span class="reading-ic" aria-hidden="true">' + icon('book', 'sm') + '</span><div style="flex:1"><div class="lt">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t) + '</div>' +
+        (meta ? '<div class="lm">' + meta + '</div>' : '') + (x.why ? '<p class="reading-why">' + inl(x.why) + '</p>' : '') + '</div><span class="badge info nodot">Original work</span></li>';
+    }).join('') + '</ul>';
+  }
+
   function pageModule(id) {
     var x = moduleById[id]; if (!x) return pageMissing();
     var m = x.m, ls = (m.lessons || []).map(function (l) { return lessonById[l.id]; });
     var h = '<div class="page"><section class="surface"><div class="eyebrow"><span>Module ' + (x.mi + 1) + '</span>' + (m.weight ? '<span class="badge info">' + esc(m.weight) + '% of exam</span>' : '') + '</div><h1>' + esc(m.title) + '</h1>';
     if (m.summary) h += '<p class="lede">' + inl(m.summary) + '</p>';
     h += tagsHtml([['book', ls.length + ' lessons'], ['clock', minutesLabel(totalMinutes(ls))]]);
+    var mp = primers.filter(function (p) { return (p.modules || []).indexOf(m.id) >= 0; });
+    if (mp.length) {
+      h += '<aside class="alert info" style="margin-top:20px">' + icon('cap') + '<div><div class="at">New to ' + esc(primerTopics().filter(function (t) { return mp.some(function (p) { return p.topic === t; }); }).join(' or ')) + '?</div><div class="content"><p>' +
+        mp.map(function (p) { var s = sourceById[p.source] || {}; return (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || p.topic) + '</a>' : esc(s.title || p.topic)) + ' (' + esc(PRIMER_LEVEL[p.level] || p.level) + (p.minutes ? ', ' + esc(minutesLabel(Number(p.minutes))) : '') + ')'; }).join(' · ') +
+        ' · <a href="#/start">All primers</a></p></div></div></aside>';
+    }
     h += '<ul class="list" style="margin-top:24px">';
     ls.forEach(function (e, i) {
       var d = !!S.done[e.l.id];
@@ -365,6 +435,8 @@
       h += '<section class="surface"><h2 style="font-size:22px">Exercise: ' + esc(m.exercise.title) + '</h2><div class="content" style="margin-top:12px">' + md(m.exercise.md) + '</div>' +
         (m.exercise.solutionMd ? '<details><summary style="cursor:pointer;font-weight:600;color:var(--uui-primary-50)">Show a model answer</summary><div class="content" style="margin-top:12px">' + md(m.exercise.solutionMd) + '</div></details>' : '') + '</section>';
     }
+    var rd = readingItems(m);
+    if (rd.length) h += '<section class="surface"><h2 style="font-size:22px">Further reading</h2><p class="lm" style="margin-top:4px">The original work' + (rd.length > 1 ? 's' : '') + ' this module builds on, for learners who want to go to the source.</p>' + readingList(rd) + '</section>';
     return shell('module', h + '</div>');
   }
 
@@ -385,7 +457,8 @@
     h += '<div class="tabs" role="tablist" aria-label="Lesson sections">';
     var tabs = [['lesson', 'Lesson', '']];
     if (quiz.length) tabs.push(['quiz', 'Check your understanding', sc.answered + '/' + sc.total]);
-    if (cites.length) tabs.push(['sources', 'Sources', String(cites.length)]);
+    var rd = readingItems(m);
+    if (cites.length || rd.length) tabs.push(['sources', 'Sources', String(cites.length + rd.length)]);
     tabs.forEach(function (t) {
       var sel = tab === t[0];
       h += '<button type="button" class="tab" role="tab" id="tab-' + t[0] + '" aria-controls="lesson-panel" aria-selected="' + sel + '" tabindex="' + (sel ? '0' : '-1') + '" data-tab="' + t[0] + '">' + t[1] + (t[2] ? '<span class="counter">' + t[2] + '</span>' : '') + '</button>';
@@ -411,6 +484,7 @@
         var t = esc(s.title);
         return '<li><span class="cite-n" aria-hidden="true">' + (i + 1) + '</span><div style="flex:1"><div class="lt">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t) + '</div><div class="lm">' + esc(s.publisher || '') + (s.publisher ? ' · ' : '') + esc(kindLabel(s.kind)) + '</div></div><span class="badge ' + (TRUST_BADGE[s.trust] || 'neutral') + '">' + esc(s.trust) + ' trust</span></li>';
       }).join('') + '</ul>';
+      if (rd.length) h += '<h2 class="reading-h">Further reading for this module</h2>' + readingList(rd);
     }
     h += '</div>';
     var prev = lessons[e.index - 1], next = lessons[e.index + 1];
@@ -464,14 +538,22 @@
   }
 
   function pageSources() {
-    var list = (C.sources || []).slice();
+    var list = (C.sources || []).filter(function (s) { return s.role !== 'further-reading' && s.role !== 'primer'; });
     var h = '<div class="page"><section class="surface"><h1>Sources</h1><p class="lede">Everything in this course comes from these sources. Trust shows how much weight each one carries.</p>';
     h += '<div class="table-wrap" style="margin-top:24px"><table class="dt"><thead><tr><th scope="col">Source</th><th scope="col">Publisher</th><th scope="col">Type</th><th scope="col">Trust</th></tr></thead><tbody>';
     h += list.map(function (s) {
       var t = esc(s.title);
       return '<tr><td>' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t) + (s.version ? '<div class="lm">Version ' + esc(s.version) + '</div>' : '') + '</td><td>' + esc(s.publisher || '—') + '</td><td>' + esc(kindLabel(s.kind)) + '</td><td><span class="badge ' + (TRUST_BADGE[s.trust] || 'neutral') + '">' + esc(s.trust) + '</span></td></tr>';
     }).join('');
-    return shell('sources', h + '</tbody></table></div></section></div>');
+    h += '</tbody></table></div></section>';
+    var mods = (C.modules || []).map(function (m, i) { return { m: m, i: i, rd: readingItems(m) }; }).filter(function (x) { return x.rd.length; });
+    if (mods.length) {
+      h += '<section class="surface"><h2 style="font-size:22px">Further reading</h2><p class="lm" style="margin-top:4px">Original papers, standards and books behind each module.</p>';
+      mods.forEach(function (x) { h += '<h3 class="reading-mod"><a href="#/module/' + esc(x.m.id) + '">Module ' + (x.i + 1) + ': ' + esc(x.m.title) + '</a></h3>' + readingList(x.rd); });
+      h += '</section>';
+    }
+    if (primers.length) h += '<section class="surface"><h2 style="font-size:22px">Primers</h2><p class="lm" style="margin-top:4px">101 and refresher material for the tech stack. <a href="#/start">Before you start</a> has them by topic.</p><ul class="list reading">' + primers.map(function (p) { return primerItem(p, true); }).join('') + '</ul></section>';
+    return shell('sources', h + '</div>');
   }
 
   function pageNew() {
@@ -513,6 +595,7 @@
       case 'cheatsheet': html = pageCheat(); break;
       case 'exam': html = pageExam(); break;
       case 'sources': html = pageSources(); break;
+      case 'start': html = pageStart(); break;
       case 'whats-new': html = pageNew(); break;
       case 'capstone': html = pageCapstone(); break;
       default: html = pageMissing();

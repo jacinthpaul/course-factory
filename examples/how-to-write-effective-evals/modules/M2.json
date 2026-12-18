@@ -267,5 +267,15 @@
         }
       ]
     }
+  ],
+  "furtherReading": [
+    {
+      "source": "A2.S1",
+      "why": "The large study behind LLM-as-a-judge; read it for how often judges agree with people and the position, verbosity and self-preference biases it measured."
+    },
+    {
+      "source": "A2.S2",
+      "why": "Shows how to build a rubric-based judge that works through evaluation steps before scoring, and how its scores were compared with human ratings."
+    }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "target": "M1",
-  "checkedAt": "2026-12-17",
-  "reviewedBy": "Sample review written by the plugin maintainer during v0.3 testing, not by an agent run. Claims were checked against the cited sources (Anthropic eval docs, Zheng et al. 2023 abstract and paper, sample team notes).",
+  "checkedAt": "2026-12-18",
+  "reviewedBy": "Sample review written by the plugin maintainer during v0.3 testing, not by an agent run. Claims were checked against the cited sources (Anthropic eval docs, Zheng et al. 2023 abstract and paper, sample team notes). Further reading checked on 2026-12-18: A1.S3 opened at aclanthology.org/2020.acl-main.442 (title, four authors, ACL July 2020 match the record).",
   "claims": {
-    "checked": 10,
-    "supported": 10,
+    "checked": 11,
+    "supported": 11,
     "partial": 0,
     "unsupported": 0,
     "contradicted": 0

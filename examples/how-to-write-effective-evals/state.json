@@ -1,7 +1,7 @@
 {
   "courseId": "how-to-write-effective-evals",
   "createdAt": "2026-12-17T05:02:14.484Z",
-  "stage": "published",
+  "stage": "gate1",
   "history": [
     {
       "at": "2026-12-17T05:02:14.486Z",
@@ -92,6 +92,26 @@
       "at": "2026-12-17T14:58:10.198Z",
       "event": "published",
       "note": "v1.2.0"
+    },
+    {
+      "at": "2026-12-18T04:24:47.077Z",
+      "event": "sources-merged",
+      "note": "5 sources"
+    },
+    {
+      "at": "2026-12-18T04:24:47.132Z",
+      "event": "blueprint-written",
+      "note": ""
+    },
+    {
+      "at": "2026-12-18T04:25:22.384Z",
+      "event": "checked",
+      "note": "M1"
+    },
+    {
+      "at": "2026-12-18T04:25:22.444Z",
+      "event": "checked",
+      "note": "M2"
     }
   ]
 }

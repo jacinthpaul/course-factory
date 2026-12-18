@@ -41,6 +41,10 @@ textarea{resize:vertical}
 .pill input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 .checks label{display:flex;gap:10px;align-items:center;min-height:32px;font-size:15px}
+.mat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#E1E3EB)}
+.mat label{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.mat .why{display:block;font-size:13px;color:var(--muted,#5B6070)}
+@media(max-width:640px){.mat{grid-template-columns:1fr}}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .src{border:1px solid var(--line);border-radius:10px}
 .srow{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -82,7 +86,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 <h2 id="h1s">1 · Course type</h2>
 <div class="g3" role="radiogroup" aria-label="Course type">
 <label class="choice"><input type="radio" name="courseType" value="certification"><span class="box"><span class="t">Certification prep</span><span class="d">Official exam guide sets the modules and their weighting. Exam-style questions.</span></span></label>
-<label class="choice"><input type="radio" name="courseType" value="project"><span class="box"><span class="t">Project onboarding</span><span class="d">Built from Confluence, Jira, repos and meetings. Paths by role.</span></span></label>
+<label class="choice"><input type="radio" name="courseType" value="project"><span class="box"><span class="t">Project onboarding</span><span class="d">Built from your kickoff, decks, KT sessions, docs and repos. A few hours, paths by role, plus 101 links for the stack.</span></span></label>
 <label class="choice"><input type="radio" name="courseType" value="general" checked><span class="box"><span class="t">General topic</span><span class="d">Web research plus your own files. Concept, example, practice.</span></span></label>
 </div>
 </section>
@@ -91,6 +95,7 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 <h2 id="h2s" style="margin:0">2 · Topic and audience</h2>
 <div><label class="l" for="topic">Topic</label><input type="text" id="topic" placeholder="e.g. How to Write Effective Evals" required><p class="err" id="topic-err" hidden>Enter a topic.</p></div>
 <div><label class="l" for="outcome">After this course, learners can…</label><textarea id="outcome" rows="3" placeholder="What should someone be able to do at the end?"></textarea><p class="hint">Becomes the learning objectives the blueprint is built against.</p></div>
+<div><label class="l" for="purpose">Why does this course exist?</label><textarea id="purpose" rows="2" placeholder="e.g. New joiners take three weeks to ship their first change"></textarea><p class="hint">Saved in the course memory, so later reviews know what problem the course solves.</p></div>
 <div class="g2">
 <div><label class="l" for="role">Audience</label><input type="text" id="role" list="roles" value="Engineers"><datalist id="roles"><option>Engineers</option><option>QA / test engineers</option><option>TPMs and delivery managers</option><option>Business analysts</option><option>New joiners</option><option>Mixed team</option></datalist></div>
 <div><label class="l" for="language">Language</label><input type="text" id="language" value="English"></div>
@@ -126,6 +131,7 @@ Glossary and cheat sheet</span></span></label>
 <label><input type="checkbox" id="exercises"> Hands-on exercises</label>
 <label><input type="checkbox" id="flashcards"> Flashcards</label>
 <label><input type="checkbox" id="cheatSheet" checked> Cheat sheet</label>
+<label title="1 or 2 original papers, standards or white papers at the end of each module"><input type="checkbox" id="furtherReading" checked> Further reading (original works)</label>
 </div>
 </section>
 
@@ -134,6 +140,17 @@ Glossary and cheat sheet</span></span></label>
 <p class="hint" style="margin:-6px 0 12px">Turn on what the factory may use. Order sets trust: when sources disagree, the higher one wins. Use the arrows to reorder.</p>
 <div class="src" id="sources"></div>
 <p class="err" id="src-err" hidden>Turn on at least one source.</p>
+</section>
+
+<section aria-labelledby="hobs" id="ob-sec" hidden>
+<h2 id="hobs">Project onboarding</h2>
+<p class="hint" style="margin:-6px 0 12px">Tick what the team already has and say where it is (a path, a link, a space or board key; separate several with <code>;</code>). The course is built from these. Anything left unticked is shown at Gate 1 as a gap.</p>
+<div class="g3" style="margin-bottom:12px">
+<div><label class="l" for="obHours">Time budget for the course</label><select id="obHours"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3" selected>3 hours (recommended)</option><option value="4">4 hours</option><option value="6">6 hours</option></select><p class="hint">Reading plus questions. The factory refuses a plan that runs over.</p></div>
+<div style="grid-column:span 2"><label class="l" for="obStack">Tech stack</label><input type="text" id="obStack" placeholder="e.g. React, TypeScript, GitHub Actions, AWS Lambda"><label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-top:8px"><input type="checkbox" id="obPrimers" checked> Add 101 and refresher links for each, for people who need the basics</label></div>
+</div>
+<div id="mats"></div>
+<p class="note">Recordings: add the link so learners can watch it. The factory cannot watch video, so add its transcript too (a .vtt from Teams, Zoom or Stream). Decks and documents are read as text.</p>
 </section>
 
 <section aria-labelledby="h6s">
@@ -151,6 +168,7 @@ Glossary and cheat sheet</span></span></label>
 <div><label class="l" for="g1">Gate 1 reviewer (blueprint)</label><input type="text" id="g1" placeholder="Name or email (leave blank for you)"></div>
 <div><label class="l" for="g2">Gate 2 reviewer (expert sign-off)</label><input type="text" id="g2" placeholder="Name or email (leave blank for you)"></div>
 <div><label class="l" for="hosting">Hosting</label><select id="hosting"><option value="internal">Internal only</option><option value="public">Public (no internal content)</option></select></div>
+<div><label class="l" for="sampleGate">Review a sample before the full build</label><select id="sampleGate"><option value="module" selected>One module (recommended)</option><option value="lesson">One lesson (quicker)</option><option value="off">No sample, build it all</option></select></div>
 <div><label class="l" for="reviewEvery">Review reminder</label><select id="reviewEvery"><option value="3m">Every 3 months</option><option value="6m" selected>Every 6 months</option><option value="12m">Every 12 months</option><option value="on-change">When sources change</option></select></div>
 </div>
 <label style="display:flex;gap:10px;align-items:flex-start;font-size:15px"><input type="checkbox" id="clientData" style="margin-top:3px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
@@ -233,6 +251,39 @@ Glossary and cheat sheet</span></span></label>
     var again = document.querySelector('[data-' + (b.hasAttribute('data-up') ? 'up' : 'down') + '="' + j + '"]'); if (again && !again.disabled) again.focus();
   });
 
+  // Keep in step with MATERIALS in scripts/lib/onboarding.mjs
+  var MATS = [
+    ['kickoff', 'Kickoff meeting: transcript, recording or notes', 'goals, scope, the client and what success looks like'],
+    ['decks', 'Decks: kickoff, client, solution or architecture', 'the big picture in the team\'s own words'],
+    ['kt-sessions', 'KT (knowledge transfer) sessions: recordings or transcripts', 'how things really work, from the people handing over'],
+    ['architecture', 'Architecture and design docs, ADRs', 'components, data flow, and why decisions were made'],
+    ['repos', 'Code repositories: README, CONTRIBUTING, setup scripts', 'how to build, run and change the code'],
+    ['setup', 'Environment and access setup guide', 'the first-day blockers: access, VPN, tools, accounts'],
+    ['wiki', 'Wiki or Confluence space', 'the team\'s living documentation'],
+    ['tracker', 'Jira or board: workflow, definition of done', 'how work moves from ticket to release'],
+    ['team', 'Team structure and roles (RACI)', 'who owns what, by role'],
+    ['glossary', 'Glossary of project and client terms', 'the acronyms everyone else already knows'],
+    ['release', 'Release, deployment and support runbooks', 'how changes reach production'],
+    ['standards', 'Coding standards, PR and review guidelines', 'what a good change looks like here'],
+    ['other', 'Anything else', '']
+  ];
+  $('mats').innerHTML = MATS.map(function (m) {
+    return '<div class="mat"><label><input type="checkbox" id="m-' + m[0] + '" data-mat="' + m[0] + '"><span>' + m[1] + (m[2] ? '<span class="why">' + m[2] + '</span>' : '') + '</span></label>' +
+      '<input type="text" id="ml-' + m[0] + '" aria-label="Where: ' + m[1] + '" placeholder="Path or link">' + '</div>';
+  }).join('');
+  $('mats').addEventListener('input', function (e) { var k = e.target.id.indexOf('ml-') === 0 && e.target.id.slice(3); if (k && e.target.value.trim()) $('m-' + k).checked = true; });
+  function onboardingBrief() {
+    var materials = [];
+    MATS.forEach(function (m) {
+      if (!$('m-' + m[0]).checked) return;
+      var locs = $('ml-' + m[0]).value.split(';').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!locs.length) locs = ['(ask the team)'];
+      locs.forEach(function (l) { materials.push({ kind: m[0], location: l }); });
+    });
+    return { timeBudgetHours: Number($('obHours').value), primers: $('obPrimers').checked,
+      techStack: $('obStack').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), materials: materials };
+  }
+
   function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function brief() {
     var client = $('clientData').checked;
@@ -241,19 +292,22 @@ Glossary and cheat sheet</span></span></label>
       courseType: val('courseType'),
       topic: $('topic').value.trim(),
       outcome: $('outcome').value.trim(),
+      purpose: $('purpose').value.trim(),
       audience: { role: $('role').value.trim() || 'Mixed team', level: val('level') },
       language: $('language').value.trim() || 'English',
       depth: val('depth'),
-      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet'].reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
+      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
       sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
       style: { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value },
-      governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value },
+      governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value, sampleGate: $('sampleGate').value },
+      onboarding: val('courseType') === 'project' ? onboardingBrief() : undefined,
       notes: $('notes').value.trim()
     };
   }
   function update() {
     var b = brief(), t = TIERS[b.depth];
-    $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label;
+    $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label + (b.onboarding ? ' · ' + b.onboarding.timeBudgetHours + ' h budget' : '');
+    $('ob-sec').hidden = b.courseType !== 'project';
     $('s-mod').textContent = t.mod; $('s-les').textContent = t.les; $('s-mcq').textContent = t.mcq; $('s-time').textContent = t.time;
     if (b.governance.clientData) { $('hosting').value = 'internal'; $('hosting').disabled = true; $('host-note').hidden = false; }
     else { $('hosting').disabled = false; $('host-note').hidden = true; }
@@ -294,14 +348,18 @@ Glossary and cheat sheet</span></span></label>
       var b; try { b = JSON.parse(txt); } catch (e) { $('form-err').textContent = 'That file is not valid JSON.'; $('form-err').hidden = false; return; }
       var set = function (name, v) { var el = document.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (el) el.checked = true; };
       set('courseType', b.courseType); set('depth', b.depth); set('level', (b.audience || {}).level);
-      $('topic').value = b.topic || ''; $('outcome').value = b.outcome || '';
+      $('topic').value = b.topic || ''; $('outcome').value = b.outcome || ''; $('purpose').value = b.purpose || '';
       $('role').value = (b.audience || {}).role || ''; $('language').value = b.language || 'English';
       Object.keys(b.assessments || {}).forEach(function (k) { if ($(k)) $(k).checked = !!b.assessments[k]; });
       if (Array.isArray(b.sources) && b.sources.length) srcState = SOURCES.map(function (m) { var s = b.sources.filter(function (x) { return x.kind === m.kind; })[0]; return s ? { kind: m.kind, enabled: !!s.enabled, details: s.details || '' } : { kind: m.kind, enabled: false, details: '' }; })
         .sort(function (a, c) { var ia = b.sources.findIndex(function (x) { return x.kind === a.kind; }), ic = b.sources.findIndex(function (x) { return x.kind === c.kind; }); return (ia < 0 ? 99 : ia) - (ic < 0 ? 99 : ic); });
       var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = st.theme;
-      var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('clientData').checked = !!g.clientData;
+      var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
       $('notes').value = b.notes || '';
+      var ob = b.onboarding || {};
+      if (ob.timeBudgetHours) $('obHours').value = String(ob.timeBudgetHours);
+      $('obStack').value = (ob.techStack || []).join(', '); $('obPrimers').checked = ob.primers !== false;
+      MATS.forEach(function (m) { var items = (ob.materials || []).filter(function (x) { return x.kind === m[0]; }); $('m-' + m[0]).checked = items.length > 0; $('ml-' + m[0]).value = items.map(function (x) { return x.location; }).filter(function (l) { return l !== '(ask the team)'; }).join('; '); });
       drawSources(); update(); $('form-err').hidden = true;
     });
   });

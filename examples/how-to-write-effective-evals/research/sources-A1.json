@@ -20,5 +20,20 @@
     "retrievedAt": "2026-12-17",
     "note": "How the team gates releases on evals",
     "trustReason": "The sample team's own working notes: internal practice, not independently reviewed"
+  },
+  {
+    "id": "A1.S3",
+    "title": "Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+    "kind": "web",
+    "location": "https://aclanthology.org/2020.acl-main.442/",
+    "publisher": "Association for Computational Linguistics (ACL 2020)",
+    "authors": "Marco Tulio Ribeiro, Tongshuang Wu, Carlos Guestrin, Sameer Singh",
+    "published": "2020-07",
+    "trust": "high",
+    "trustReason": "Peer-reviewed ACL 2020 paper that introduced capability-based behavioural testing of language models; the origin of test matrices for model behaviour",
+    "role": "further-reading",
+    "retrievedAt": "2026-12-18",
+    "note": "Further reading for M1: how to design test cases by capability",
+    "fingerprint": ""
   }
 ]
