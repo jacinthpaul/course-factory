@@ -23,7 +23,9 @@ input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;padding:
 textarea{resize:vertical}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
 .stack{display:flex;flex-direction:column;gap:14px}
 .choice{position:relative}
 .choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -109,7 +111,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 
 <section aria-labelledby="h3s">
 <h2 id="h3s">3 · Depth</h2>
-<div class="g3" role="radiogroup" aria-label="Depth">
+<div class="g4" role="radiogroup" aria-label="Depth">
+<label class="choice"><input type="radio" name="depth" value="demo"><span class="box"><span class="t">Demo</span><span class="big">5–10 min</span><span class="d">1 module, 1–2 lessons
+For showing or testing
+the factory end to end</span></span></label>
 <label class="choice"><input type="radio" name="depth" value="quick"><span class="box"><span class="t">Quick primer</span><span class="big">30–60 min</span><span class="d">2–3 modules
 One quiz per lesson
 One-page cheat sheet</span></span></label>
@@ -215,6 +220,7 @@ Glossary and cheat sheet</span></span></label>
     { kind: 'upload', name: 'Files you provide', desc: 'Exam guides, SOPs: give their paths', trust: 'high', ph: 'File paths, one per line', on: false }
   ];
   var TIERS = {
+    demo: { label: 'Demo', mod: '1', les: '1–2', mcq: '2–3', time: '5–10 min' },
     quick: { label: 'Quick primer', mod: '2–3', les: '4–9', mcq: '2–3', time: '30–60 min' },
     standard: { label: 'Standard', mod: '4–6', les: '12–30', mcq: '3–4', time: '2–4 h' },
     deep: { label: 'Deep dive', mod: '8–12', les: '30–60', mcq: '4–5', time: '8+ h' }
@@ -304,7 +310,18 @@ Glossary and cheat sheet</span></span></label>
       notes: $('notes').value.trim()
     };
   }
+  // A demo is one short module: no final exam or exercises, and the Sample gate would cover the whole course.
+  var lastDepth = null;
+  function demoDefaults(depth) {
+    if (depth === lastDepth) return;
+    if (depth === 'demo') {
+      ['finalExam', 'exercises'].forEach(function (id) { if ($(id)) { $(id).checked = false; } });
+      if ($('sampleGate') && $('sampleGate').value === 'module') $('sampleGate').value = 'off';
+    }
+    lastDepth = depth;
+  }
   function update() {
+    demoDefaults(val('depth'));
     var b = brief(), t = TIERS[b.depth];
     $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label + (b.onboarding ? ' · ' + b.onboarding.timeBudgetHours + ' h budget' : '');
     $('ob-sec').hidden = b.courseType !== 'project';

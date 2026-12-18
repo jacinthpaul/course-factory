@@ -2,7 +2,9 @@
 
 import { validateOnboarding } from './onboarding.mjs';
 
+// demo is for showing or testing the factory: its limits are hard (errors, not warnings) and it has a time cap.
 export const TIERS = {
+  demo: { label: 'Demo', modules: [1, 1], lessons: [1, 2], minutes: [3, 8], mcqs: [2, 3], finalExam: 0, options: [3, 4], maxMinutes: 10, strict: true },
   quick: { label: 'Quick primer', modules: [2, 3], lessons: [4, 9], minutes: [5, 8], mcqs: [2, 3], finalExam: 10, options: [3, 4] },
   standard: { label: 'Standard', modules: [4, 6], lessons: [12, 30], minutes: [6, 12], mcqs: [3, 4], finalExam: 20, options: [4, 4] },
   deep: { label: 'Deep dive', modules: [8, 12], lessons: [30, 60], minutes: [8, 15], mcqs: [4, 5], finalExam: 40, options: [4, 4] },
@@ -25,6 +27,10 @@ export function validateBrief(b) {
   if (!b.topic || !String(b.topic).trim()) errors.push('topic is required');
   if (!TIERS[b.depth]) errors.push(`depth must be one of ${Object.keys(TIERS).join(', ')}`);
   if (!b.audience || !b.audience.role) errors.push('audience.role is required');
+  if (b.depth === 'demo') {
+    if (b.assessments?.finalExam) warnings.push('a demo has no final exam: turned off');
+    if (b.assessments?.exercises) warnings.push('a demo has no exercises: turned off');
+  }
   if (b.audience && b.audience.level && !LEVELS.includes(b.audience.level)) errors.push(`audience.level must be one of ${LEVELS.join(', ')}`);
   if (!b.outcome || !String(b.outcome).trim()) warnings.push('outcome is empty: objectives will be drafted from the topic alone');
   const enabled = (b.sources || []).filter((s) => s && s.enabled);

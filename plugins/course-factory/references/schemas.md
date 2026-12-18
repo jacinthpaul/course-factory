@@ -66,7 +66,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 
 - `courseType`: `certification` | `project` | `general`
 - `audience.level`: `beginner` | `intermediate` | `advanced`
-- `depth`: `quick` | `standard` | `deep` (see `depth.md`)
+- `depth`: `demo` | `quick` | `standard` | `deep` (see `depth-and-types.md`). `demo` is one module of one or two lessons, at most 10 minutes, for showing or testing the factory.
 - `sources`: in priority order. The higher one wins when sources disagree. `kind`: `web`, `confluence`, `folder`, `file`, `jira`, `transcripts`, `upload`.
 - `governance.hosting`: `internal` | `public`. `clientData: true` forces `internal`.
 - `style.theme`: `electric` (follows light/dark) | `electric-light` | `electric-dark` — the UUI Electric course site (see `ui.md`)

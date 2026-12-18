@@ -1,6 +1,6 @@
 # Course Factory: a guided tour of the repository
 
-This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.6 of the plugin.
+This tutorial explains every file in the repository, what it does and how the files work together. It ends with hands-on exercises you can run on the sample course in about 30 minutes. Written for v0.7 of the plugin.
 
 **Who it is for:** anyone who will use, review or extend the factory. You do not need to read code: each file is described by its job, its inputs and its outputs.
 
@@ -158,7 +158,7 @@ Agents read these before they work, and the `cf` script enforces the parts that 
 | File | What it defines |
 |---|---|
 | `schemas.md` | The data model: the shape of `brief.json`, a source record, `blueprint.json`, `modules/M<n>.json` (lessons, content blocks, questions), `extras.json`, `course.json`, the change plan and the health report, plus the brief's `purpose`, `sampleGate` and `assessments.furtherReading` fields, the module's `furtherReading` list, the source fields `authors` and `role`, and the sections of the memory files. The single reference for every file the factory writes. |
-| `depth-and-types.md` | The depth tiers (quick, standard, deep): how many modules, lessons per module, minutes per lesson, questions per lesson, options per question and sources. And the course types (certification, project, general) with what each emphasises. For project onboarding: the 12-item materials checklist, the time budget and primers. |
+| `depth-and-types.md` | The depth tiers (demo, quick, standard, deep): how many modules, lessons per module, minutes per lesson, questions per lesson, options per question and sources. And the course types (certification, project, general) with what each emphasises. For project onboarding: the 12-item materials checklist, the time budget and primers. |
 | `writing.md` | How to write lessons and questions: grounding (every claim from a source), citation markers in the text, plain style with no AI slop, copyright (paraphrase, no copied passages), confidentiality and redaction for project content, lesson shape, MCQ rules (one key, plausible distractors, varied answer lengths, no "all of the above"), rules for the glossary, cheat sheet and final exam, and how to write the one-sentence reason for each further-reading item. |
 | `sources.md` | Where to look for each source kind, the source hierarchy and trust levels (primary = high, reputable secondary = medium, weak = low, some never used), when to record a folder as one source versus file by file, the stricter rules for further reading (original works, opened and confirmed, high trust, authors and year, a stable link), the rules for primers (official first, 101 or refresher, short, timed), and the notes format (key points, disagreements, gaps, glossary terms, further-reading candidates). |
 | `gates.md` | What a person sees and decides at Gate 1 (the blueprint, its further-reading picks, and for onboarding the time, missing materials and primers), the Sample gate (the preview site, the sample's scorecard, and questions on content, depth, tone, format and question style) and Gate 2 (quality scorecard, open findings, draft site), and who should approve each. |
@@ -175,7 +175,7 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 |---|---|
 | `cf.mjs` | The command-line tool. One command per step: `init`, `sources`, `blueprint`, `check`, `assemble`, `validate`, `ui-check`, `quiz-blind`, `quiz-score`, `review-status`, `waive`, `build`, `publish`, `deploy-check`, `bundle` and `package` for sharing, `materials` for the onboarding checklist, `health`, `status`, `log`, `note` and `memory` for the memory files, and `eval …` for the factory's own tests. It also holds the sample gate (only the sample may be written, assembled with `--sample` or built before `sample-approved`), the publish guard (Gate 1, the Sample gate, current Gate 2, clean reviews) and the review-freshness logic, which compares content hashes recorded in `verify/review-ledger.json`, so a git clone or copy does not make reviews look stale. The quiz audit's record also keeps a hash of the lessons alone, so adding further reading sends a module back to the verifier without forcing a new quiz audit. `node cf.mjs help` lists everything. |
 | `lib/util.mjs` | Shared helpers: read and write JSON, dates and review intervals, slugs, SHA-256 hashing, copying folders, version bumps, argument parsing. |
-| `lib/rules.mjs` | The depth tiers and allowed values (course types, levels, source kinds, trust levels, block types, review intervals, sample-gate options) in code form, plus `validateBrief`, which `cf init` uses (it calls the onboarding checks for project briefs). Kept in step with `depth-and-types.md`. |
+| `lib/rules.mjs` | The depth tiers (Demo's limits are marked strict, so they are errors rather than warnings, with a 10-minute cap) and allowed values (course types, levels, source kinds, trust levels, block types, review intervals, sample-gate options) in code form, plus `validateBrief`, which `cf init` uses (it calls the onboarding checks for project briefs). Kept in step with `depth-and-types.md`. |
 | `lib/validate.mjs` | `validateCourse`: the structural checks on a whole course (ids, exactly one correct answer, explanations present, tier sizes, objectives covered, sources resolvable, client data on public hosting) merged with the quality checks below. Used by `cf check`, `cf validate`, `cf build` and `cf publish`. |
 | `lib/quality.mjs` | The v0.3 quality gates, driven by `quality-rules.json`: answer cues per question and across the course, AI-slop scanning, claim-level citation checks, source-quality checks (blocked domains, trust caps, trust reasons, high-trust share), and the further-reading checks (`reading-missing`, `-count`, `-trust`, `-link`, `-meta`, `-why`, `-unknown`, `-duplicate`). |
 | `lib/uicheck.mjs` | The presentation checks behind `cf ui-check` (warnings only, never blocking), 22 in all: walls of text, long runs of text without a break, lessons with no visual, diagrams without captions or too big, wide tables, long callouts, examples, lists, titles, stems and options, missing takeaways, and minutes that do not match the content. |
@@ -199,14 +199,14 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 
 ### 4.8 Intake form (`plugins/course-factory/ui/intake.html`)
 
-A standalone page you open in any browser. It asks for the topic, course type, expected outcome, why the course exists, audience roles and level, language, depth, assessments (lesson questions, scenario questions, final exam, exercises, flashcards, cheat sheet, further reading), source kinds with details (web, Confluence spaces, Jira projects, folders, transcripts, uploads), tone, visuals and theme, the Gate 1 and Gate 2 reviewers, hosting, whether client data is involved, whether to review a sample module, a sample lesson or nothing before the full build, the review interval and free-text notes. When you pick Project onboarding, a section appears for the time budget, the tech stack (and whether to add 101 and refresher links), and a checklist of the team's materials, each with a box for where it is. A live panel previews the course size for the chosen depth. It saves your answers as `course-brief.json` (or copies the command to run), and can load a saved brief to edit it. Pass the file to `/course-factory:new-course`.
+A standalone page you open in any browser. It asks for the topic, course type, expected outcome, why the course exists, audience roles and level, language, depth (Demo, Quick primer, Standard or Deep dive; Demo also turns off the final exam and the Sample gate), assessments (lesson questions, scenario questions, final exam, exercises, flashcards, cheat sheet, further reading), source kinds with details (web, Confluence spaces, Jira projects, folders, transcripts, uploads), tone, visuals and theme, the Gate 1 and Gate 2 reviewers, hosting, whether client data is involved, whether to review a sample module, a sample lesson or nothing before the full build, the review interval and free-text notes. When you pick Project onboarding, a section appears for the time budget, the tech stack (and whether to add 101 and refresher links), and a checklist of the team's materials, each with a box for where it is. A live panel previews the course size for the chosen depth. It saves your answers as `course-brief.json` (or copies the command to run), and can load a saved brief to edit it. Pass the file to `/course-factory:new-course`.
 
 ### 4.9 Evals: tests for the factory itself (`plugins/course-factory/evals/`)
 
 | File or folder | What it does |
 |---|---|
 | `README.md` | What the eval tiers prove, the Orion fixture and its traps, what each eval covers, how scoring works, and how to add a case. |
-| `gates/cases.json` | 71 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
+| `gates/cases.json` | 76 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
 | `e2e/orion.json` | Expectations for the end-to-end run: facts the finished course must teach, facts it must never repeat from the blog or forum, sources it must never record, the fake token that must appear nowhere, and the minimum high-trust citation share. |
 
 **The Orion fixture** is a fictional team whose right answers are fully known, so agent output can be scored exactly.
@@ -447,7 +447,7 @@ node plugins/course-factory/scripts/cf.mjs eval selftest
 node plugins/course-factory/scripts/cf.mjs eval list
 ```
 
-`eval gates` runs 71 cases in about a minute and ends with `✔ gate evals: all 71 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
+`eval gates` runs 76 cases in about a minute and ends with `✔ gate evals: all 76 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
 
 **Exercise 11: build your own course (20–40 min, in Claude Code)**
 
@@ -457,7 +457,7 @@ node plugins/course-factory/scripts/cf.mjs eval list
 /course-factory:new-course
 ```
 
-Pick a small topic with quick depth and keep "Review a sample" on one module. Watch for the three gates: you approve the blueprint, then the sample module (say what to change: those words become the style rules for the rest), then the course. Open `courses/<id>/memory.md` afterwards to see what the factory recorded. At the end each module lists one or two original works under Further reading: open one of the links to see where the idea came from. When the factory offers to share the course, try the one HTML file. Afterwards, run `/course-factory:course-library` to see it listed with its review date.
+For a first run or a live demo, pick **Demo** depth: one module with one or two lessons, 5–10 minutes for the learner, small enough to build and review in one sitting. It has two gates (Gate 1 and Gate 2; the Sample gate is off because the module is the whole course). For the full experience, pick a small topic with quick depth and keep "Review a sample" on one module. Watch for the three gates: you approve the blueprint, then the sample module (say what to change: those words become the style rules for the rest), then the course. Open `courses/<id>/memory.md` afterwards to see what the factory recorded. At the end each module lists one or two original works under Further reading: open one of the links to see where the idea came from. When the factory offers to share the course, try the one HTML file. Afterwards, run `/course-factory:course-library` to see it listed with its review date.
 
 **Clean up:** delete the `scratch/` folder. Git ignores it.
 
@@ -473,6 +473,7 @@ Pick a small topic with quick depth and keep "Review a sample" on one module. Wa
 | Change module, lesson or question counts per depth | `references/depth-and-types.md` and `scripts/lib/rules.mjs` (`TIERS`), kept in step | `cf eval gates` |
 | Change the site's look | `site-template/styles.css`; rules for the UI pass in `references/ui.md` | `cf build` on a course, then open `site/index.html` |
 | Add a site feature | `site-template/app.js` | `cf build`, then check every page |
+| Change the Demo limits (modules, lessons, the 10-minute cap) | `TIERS.demo` in `scripts/lib/rules.mjs`, `TIERS` in `ui/intake.html` and the table in `references/depth-and-types.md` | `cf eval gates demo-stays-small demo-time-cap demo-publishes` |
 | Add a field to the intake form | `ui/intake.html`, `references/schemas.md` (brief), and `validateBrief` in `scripts/lib/rules.mjs` | `cf init` with a saved brief |
 | Change what a gate shows the person | `references/gates.md` and the gate step in `skills/new-course/SKILL.md` | A real run |
 | Change an agent's behaviour | `agents/<name>.md` | `/course-factory:run-evals agents` for that agent's cases |
@@ -498,7 +499,7 @@ Rule of thumb: a change to `references/` or `agents/` changes judgement, so chec
 |---|---|
 | **Brief** | Your answers from the intake form: topic, type, depth, audience, sources, style, governance. |
 | **Blueprint** | The plan approved at Gate 1: modules, lessons, objectives, minutes and question counts. |
-| **Depth tier** | Quick, standard or deep. Sets the size of the course and of each lesson. |
+| **Depth tier** | Demo, quick, standard or deep. Sets the size of the course and of each lesson. Demo (one module, at most 10 minutes) is for showing or testing the factory, and its limits are enforced. |
 | **Source record** | One entry in `sources.json`: title, kind, location, publisher, trust, trust reason, dates, fingerprint. |
 | **Trust** | High (primary: official docs, standards, papers, policies), medium (reputable secondary), low (forums, personal blogs, meeting notes). |
 | **Citation marker** | `[^A1.S2]` in lesson text: the claim comes from source A1.S2. Shown as a numbered link on the site. |

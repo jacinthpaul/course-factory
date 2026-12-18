@@ -21,6 +21,8 @@ References: ${CLAUDE_PLUGIN_ROOT}/references/
   memory.md           what goes into course and factory memory, who writes it, and what never goes in
 ```
 
+**Demo depth** (`depth: "demo"`) is for showing or testing the factory: the same steps and the same human gates, on one module with one or two lessons and at most 10 minutes for the learner. Use one research area with 2–4 sources, skip the Sample gate (the module is the whole course), and keep every review: they are what a demo shows. When someone asks to "try", "demo" or "test" the factory, suggest it.
+
 Read `schemas.md`, `depth-and-types.md`, `gates.md` and `memory.md` before Step 3. Give subagents the absolute reference paths; they cannot see this skill.
 
 **Non-negotiables**
@@ -54,7 +56,7 @@ Input: `$ARGUMENTS`
 
 ## Step 2 — Plan the research
 
-Pick the number of research areas from the depth tier (quick 2–3, standard 4–6, deep 6–10). Write `research/plan.md` with, per area: id (`A1`, `A2`…), title, the questions it must answer, and which source kinds to use.
+Pick the number of research areas from the depth tier (demo 1, quick 2–3, standard 4–6, deep 6–10). Write `research/plan.md` with, per area: id (`A1`, `A2`…), title, the questions it must answer, and which source kinds to use.
 
 - **Certification:** A1 is always "Official exam guide". Run A1 on its own first and wait for it: its domains and weights define the remaining areas (one per domain or domain group). If no official guide is found, stop and tell the person.
 - **Project onboarding:** split by subject (product and users, architecture, environments and tooling, ways of working, glossary of project terms) and point each area at the materials in `brief.onboarding.materials` that cover it (kickoff and decks for the big picture, KT transcripts and architecture docs for how it works, repos and the setup guide for environments, the board and standards for ways of working). Add one more area, **P — Primers**, when `brief.onboarding.primers` is on and there is a tech stack: its questions are "one 101 and at most one refresher for each of: <techStack>".
@@ -88,7 +90,7 @@ When all return, run `CF sources <courseDir>`. It rejects blocked domains, caps 
 
 Read the notes (not the raw sources). Write `<courseDir>/blueprint.json` exactly as in `schemas.md`:
 - 3–8 measurable objectives drawn from the brief's outcome.
-- Modules and lessons sized to the depth tier, each lesson mapped to objectives and to the source ids that support it. Prefer high-trust sources; a lesson resting only on low-trust sources goes in `gaps`.
+- Modules and lessons sized to the depth tier, each lesson mapped to objectives and to the source ids that support it. A demo is one module with one or two lessons, at most 10 minutes counting one minute per question, and no final exam; `cf blueprint` refuses anything bigger. Prefer high-trust sources; a lesson resting only on low-trust sources goes in `gaps`.
 - `extras` from the brief's assessments (final-exam size from the tier).
 - `openQuestions` for real choices the reviewer should make (at most 5), and `gaps`.
 - Certification: modules mirror exam domains, with `weight`. Project: set `roles` on lessons.

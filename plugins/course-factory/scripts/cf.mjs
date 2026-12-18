@@ -122,6 +122,12 @@ function cmdInit(pos, flags) {
   if (brief.governance.clientData) brief.governance.hosting = 'internal';
   brief.audience = { level: 'intermediate', ...brief.audience };
   brief.assessments = { furtherReading: true, ...(brief.assessments || {}) };
+  // Demo: one short module for showing the factory. No final exam or exercises, and no Sample gate on the whole course
+  // (Gate 2 reviews it); a lesson-level Sample gate still works on a two-lesson demo.
+  if (brief.depth === 'demo') {
+    brief.assessments = { ...brief.assessments, finalExam: false, exercises: false };
+    if (brief.governance.sampleGate === 'module') { brief.governance.sampleGate = 'off'; warnings.push('demo: the Sample gate is off, because the one module is the whole course; Gate 2 reviews it'); }
+  }
   brief.language = brief.language || 'English';
   if (brief.courseType === 'project') brief.onboarding = onb.onboardingDefaults(brief);
   const id = flags.id ? slugify(flags.id) : slugify(brief.topic);
@@ -240,8 +246,14 @@ function cmdBlueprint(pos) {
   for (const o of objIds) if (!covered.has(o)) warnings.push(`objective ${o} is not covered by any lesson`);
   const nMod = (bp.modules || []).length;
   if (tier) {
-    if (nMod < tier.modules[0] || nMod > tier.modules[1]) warnings.push(`${nMod} modules; ${tier.modules.join('–')} expected for ${tier.label}`);
-    if (lessons < tier.lessons[0] || lessons > tier.lessons[1]) warnings.push(`${lessons} lessons; ${tier.lessons.join('–')} expected for ${tier.label}`);
+    const sizeOut = tier.strict ? errors : warnings;
+    if (nMod < tier.modules[0] || nMod > tier.modules[1]) sizeOut.push(`${nMod} modules; ${tier.modules[0] === tier.modules[1] ? tier.modules[0] : tier.modules.join('–')} ${tier.strict ? 'allowed' : 'expected'} for ${tier.label}`);
+    if (lessons < tier.lessons[0] || lessons > tier.lessons[1]) sizeOut.push(`${lessons} lessons; ${tier.lessons.join('–')} ${tier.strict ? 'allowed' : 'expected'} for ${tier.label}`);
+    if (tier.maxMinutes) {
+      const total = onb.coreMinutesFromBlueprint(bp);
+      if (total > tier.maxMinutes) errors.push(`a ${tier.label.toLowerCase()} takes at most ${tier.maxMinutes} minutes (reading plus one minute per question); this plan takes ${total}. Shorten the lesson or drop a question`);
+    }
+    if (tier.finalExam === 0 && Number(bp.extras?.finalExam?.questions) > 0) errors.push(`a ${tier.label.toLowerCase()} has no final exam`);
   }
   if (weakLessons.length) warnings.push(`no high-trust source for: ${weakLessons.join(', ')}`);
   if (brief.assessments?.furtherReading) {

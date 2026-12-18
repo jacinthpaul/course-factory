@@ -132,7 +132,7 @@ export function mutate(dir, m) {
       break;
     }
     case 'set': { const d = readJson(file); setPath(d, m.path, m.value); writeJson(file, d); break; }
-    case 'delete': { const d = readJson(file); const keys = m.path.split('.'); const last = keys.pop(); delete keys.reduce((o, k) => o[k], d)[last]; writeJson(file, d); break; }
+    case 'delete': { const d = readJson(file); const keys = m.path.split('.'); const last = keys.pop(); const parent = keys.reduce((o, k) => o[k], d); if (Array.isArray(parent)) parent.splice(Number(last), 1); else delete parent[last]; writeJson(file, d); break; }
     case 'push': { const d = readJson(file); (m.path ? getPath(d, m.path) : d).push(m.value); writeJson(file, d); break; }
     case 'append': { const d = readJson(file); setPath(d, m.path, getPath(d, m.path) + m.value); writeJson(file, d); break; }
     case 'transform': writeJson(file, transform(readJson(file), m.name)); break;

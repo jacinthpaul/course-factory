@@ -2,21 +2,23 @@
 
 ## Depth tiers
 
-Depth sets how wide research goes and how big the course is. `cf validate` warns when a course falls outside its tier.
+Depth sets how wide research goes and how big the course is. `cf validate` warns when a course falls outside its tier (for Demo it refuses).
 
-| | Quick primer | Standard | Deep dive |
-|---|---|---|---|
-| Learner time | 30–60 min | 2–4 hours | 8+ hours |
-| Research areas (researcher agents) | 2–3 | 4–6 | 6–10 |
-| Sources to aim for | 5–12 | 12–30 | 25–60 |
-| Modules | 2–3 | 4–6 | 8–12 |
-| Lessons in total | 4–9 | 12–30 | 30–60 |
-| Minutes per lesson | 5–8 | 6–12 | 8–15 |
-| MCQs per lesson | 2–3 | 3–4 | 4–5 |
-| Final exam | optional, 10 questions | 20 questions | 40 questions |
-| Exercises | none | capstone scenario | one exercise per module + capstone |
-| Glossary | up to 15 terms | 15–40 terms | 40+ terms |
-| Cheat sheet | one page | one page | one page per module group |
+| | Demo | Quick primer | Standard | Deep dive |
+|---|---|---|---|---|
+| Learner time | 5–10 min | 30–60 min | 2–4 hours | 8+ hours |
+| Research areas (researcher agents) | 1 | 2–3 | 4–6 | 6–10 |
+| Sources to aim for | 2–4 | 5–12 | 12–30 | 25–60 |
+| Modules | 1 | 2–3 | 4–6 | 8–12 |
+| Lessons in total | 1–2 | 4–9 | 12–30 | 30–60 |
+| Minutes per lesson | 3–8 | 5–8 | 6–12 | 8–15 |
+| MCQs per lesson | 2–3 | 2–3 | 3–4 | 4–5 |
+| Final exam | none | optional, 10 questions | 20 questions | 40 questions |
+| Exercises | none | none | capstone scenario | one exercise per module + capstone |
+| Glossary | up to 5 terms | up to 15 terms | 15–40 terms | 40+ terms |
+| Cheat sheet | optional, a few lines | one page | one page | one page per module group |
+
+**Demo** is for showing or testing the factory end to end in a few minutes: the same research, gates, reviews and site, on one module. Unlike the other tiers its limits are hard: `cf blueprint` and `cf validate` refuse more than one module, more than two lessons, more than 10 minutes (reading plus one minute per question) or a final exam. `cf init` turns off the final exam, exercises and the module-level Sample gate (the module is the whole course; Gate 2 reviews it). Further reading still applies (one item is enough).
 
 Change depth only through the brief (new course) or the change plan (Review & update). A depth change is a major version bump.
 

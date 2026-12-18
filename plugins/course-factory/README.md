@@ -1,8 +1,13 @@
-# Course Factory (v0.6)
+# Course Factory (v0.7)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
-**New in v0.6: onboarding courses built from what the team already has**
+**New in v0.7: a Demo depth for showing the factory**
+- Pick **Demo** in the intake form (or say "demo" in the interview): one module with one or two lessons, 5–10 minutes for the learner. The whole pipeline still runs: research, Gate 1, writing, independent reviews, Gate 2, publish and the site, so you can show the factory end to end in one sitting.
+- Its limits are hard, not advice: `cf blueprint` and `cf validate` refuse a second module, a third lesson, more than 10 minutes (reading plus one minute per question) or a final exam. `cf init` turns off the final exam, exercises and the module Sample gate, since the module is the whole course.
+- **Evals:** 5 new gate cases (76 in all), including a one-lesson demo taken all the way to publish with a clean trail.
+
+**From v0.6: onboarding courses built from what the team already has**
 - **It asks for the material first.** For a project onboarding course, the intake (form or interview) walks through a checklist: kickoff transcript or recording, decks, KT session recordings or transcripts, architecture docs, repos, the setup guide, wiki, board, roles, glossary, runbooks and standards. `cf materials` shows what was given, what to ask for, and which recordings still need a transcript (the factory cannot watch video, so it links recordings and reads their `.vtt`). Gate 1 lists whatever is missing.
 - **A few hours, not a curriculum.** The brief carries a time budget (default 3 hours). `cf blueprint` and `cf validate` refuse a plan or course whose lessons plus questions run over it. Lessons teach what is specific to the project and link to the KT recordings, wiki and runbooks instead of retelling them.
 - **101 and refresher links for the tech stack.** For each technology the team names (React, GitHub Actions, AWS…), the researcher finds one 101 and at most one refresher: official getting-started pages and the vendor's own courses first, opened and confirmed, each with its time and one sentence on why it matters here. They sit on a new "Before you start" page and on the modules that rely on them, and do not count against the budget.
@@ -84,7 +89,7 @@ Run these from the project folder where your courses should live. Each course ge
 
 ## The pipeline
 
-1. **Intake** (for onboarding, the materials checklist, tech stack and time budget too): starts from your standing preferences in factory memory, then asks course type, topic, why the course exists, audience and level, depth (Quick primer 30–60 min, Standard 2–4 h, Deep dive 8 h+), assessments, sources in trust order, style, reviewers, hosting, review reminder, and whether to review a sample module, a sample lesson or nothing before the full build. `cf init` creates the course memory.
+1. **Intake** (for onboarding, the materials checklist, tech stack and time budget too): starts from your standing preferences in factory memory, then asks course type, topic, why the course exists, audience and level, depth (Demo 5–10 min, Quick primer 30–60 min, Standard 2–4 h, Deep dive 8 h+), assessments, sources in trust order, style, reviewers, hosting, review reminder, and whether to review a sample module, a sample lesson or nothing before the full build. `cf init` creates the course memory.
 2. **Research:** parallel `researcher` agents, one per area. Every source is recorded with its trust level, and every note line cites a source. For onboarding, the areas follow the team's materials, plus one area that finds 101 and refresher links for the tech stack.
 3. **Blueprint:** objectives, modules, lessons, source map, further reading for each module, open questions. For onboarding, the plan must fit the time budget, and it lists the primers and any missing materials.
 4. **Gate 1:** you approve the blueprint.

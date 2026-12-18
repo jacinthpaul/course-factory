@@ -49,7 +49,7 @@
   var hasExam = !!(C.finalExam && (C.finalExam.questions || []).length);
 
   var TYPE_LABEL = { certification: 'Certification prep', project: 'Project onboarding', general: 'Course' };
-  var DEPTH_LABEL = { quick: 'Quick primer', standard: 'Standard', deep: 'Deep dive' };
+  var DEPTH_LABEL = { demo: 'Demo', quick: 'Quick primer', standard: 'Standard', deep: 'Deep dive' };
   var TRUST_BADGE = { high: 'success', medium: 'info', low: 'warning' };
 
   // ---------- icons (outline, inline SVG) ----------

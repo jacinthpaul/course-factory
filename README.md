@@ -32,6 +32,8 @@ Run these from the folder where your courses should live. Each course gets its o
 | `/course-factory:course-library` | Lists your courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Checks the factory itself: gates, agents, end to end, or a process audit of a real course |
 
+**Showing it to someone?** Choose the **Demo** depth (5–10 minutes, one module with one or two lessons). The whole pipeline runs, including both human gates and the independent reviews, and the result is a real course site, small enough to build and review live.
+
 ## How it keeps quality up
 
 - **Three human gates.** Nothing is written before you approve the blueprint. Only one sample module (or lesson) is written before you approve its content and format. Nothing is published before you approve the course.
@@ -42,7 +44,7 @@ Run these from the folder where your courses should live. Each course gets its o
 - **Safe to share.** Publishing builds a static site; `deploy-course` checks it before it goes anywhere and keeps internal courses off public hosting unless you confirm access control. When there is no host, the whole course becomes one HTML file.
 - **No giveaway answers, no AI slop.** The checks fail a course where the correct option is usually the longest (or the shortest), and they flag stock phrases, vague attributions and emoji.
 - **Independent reviews.** A verifier checks each claim against its source; a quiz-auditor answers every question without the lesson to catch guessable ones, then checks the key. Publishing is refused while any review is missing, out of date or has open errors.
-- **Evals for the factory.** 71 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
+- **Evals for the factory.** 76 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
 ## What's in this repository
 

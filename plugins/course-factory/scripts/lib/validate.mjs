@@ -161,8 +161,14 @@ export function validateCourse(course) {
   }
 
   if (tier) {
-    if (modules.length < tier.modules[0] || modules.length > tier.modules[1]) warnings.push({ code: 'depth-modules', where: 'course', msg: `${modules.length} modules; ${tier.modules[0]}–${tier.modules[1]} expected for ${tier.label}` });
-    if (lessonCount < tier.lessons[0] || lessonCount > tier.lessons[1]) warnings.push({ code: 'depth-lessons', where: 'course', msg: `${lessonCount} lessons; ${tier.lessons[0]}–${tier.lessons[1]} expected for ${tier.label}` });
+    const sizeOut = tier.strict ? errors : warnings;
+    if (tier.maxMinutes) {
+      const total = coreMinutesFromCourse(course);
+      if (total > tier.maxMinutes) errors.push({ code: 'demo-too-long', where: 'course', msg: `a ${tier.label.toLowerCase()} takes at most ${tier.maxMinutes} minutes (reading plus one minute per question); this course takes ${total}` });
+    }
+    if (tier.finalExam === 0 && (course.finalExam?.questions || []).length) errors.push({ code: 'demo-final-exam', where: 'final exam', msg: `a ${tier.label.toLowerCase()} has no final exam` });
+    if (modules.length < tier.modules[0] || modules.length > tier.modules[1]) sizeOut.push({ code: 'depth-modules', where: 'course', msg: `${modules.length} modules; ${tier.modules[0]}–${tier.modules[1]} expected for ${tier.label}` });
+    if (lessonCount < tier.lessons[0] || lessonCount > tier.lessons[1]) sizeOut.push({ code: 'depth-lessons', where: 'course', msg: `${lessonCount} lessons; ${tier.lessons[0]}–${tier.lessons[1]} expected for ${tier.label}` });
   }
   for (const id of objectives.keys()) {
     if (!objLessons.has(id)) warnings.push({ code: 'objective-uncovered', where: id, msg: 'no lesson teaches this objective' });
@@ -171,9 +177,9 @@ export function validateCourse(course) {
   const fx = course.finalExam;
   if (fx && Array.isArray(fx.questions)) {
     fx.questions.forEach((q) => checkMcq(q, 'final exam', ctx, out));
-    if (tier && course.depth !== 'quick' && fx.questions.length < tier.finalExam * 0.75) warnings.push({ code: 'final-exam-size', where: 'final exam', msg: `${fx.questions.length} questions; about ${tier.finalExam} expected for ${tier.label}` });
+    if (tier && tier.finalExam && course.depth !== 'quick' && fx.questions.length < tier.finalExam * 0.75) warnings.push({ code: 'final-exam-size', where: 'final exam', msg: `${fx.questions.length} questions; about ${tier.finalExam} expected for ${tier.label}` });
     if (fx.passMark !== undefined && (fx.passMark < 1 || fx.passMark > 100)) errors.push({ code: 'pass-mark', where: 'final exam', msg: 'passMark must be 1–100' });
-  } else if (course.assessments?.finalExam && course.depth !== 'quick') {
+  } else if (course.assessments?.finalExam && course.depth !== 'quick' && tier?.finalExam !== 0) {
     warnings.push({ code: 'final-exam-missing', where: 'course', msg: 'brief asks for a final exam but there is none' });
   }
   for (const id of objectives.keys()) {

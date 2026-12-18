@@ -3583,6 +3583,352 @@
           "exit": 0
         }
       ]
+    },
+    {
+      "id": "demo-init-defaults",
+      "what": "A demo brief gets no final exam or exercises, and no Sample gate on its single module",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.finalExam",
+          "value": true
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.exercises",
+          "value": true
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"sampleGate\": \"off\"",
+            "a demo has no final exam",
+            "a demo has no exercises",
+            "the Sample gate is off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demo-publishes",
+      "what": "A one-lesson demo passes every check, publishes and keeps a clean trail",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.2"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.1"
+        },
+        {
+          "op": "rm",
+          "file": "modules/M2.json"
+        },
+        {
+          "op": "delete",
+          "file": "modules/M1.json",
+          "path": "lessons.1"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "setup",
+          "step": [
+            "clean-reviews"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "gate2-approved",
+            "eval"
+          ]
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"modules\": 1",
+            "\"lessons\": 1"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "demo-stays-small",
+      "what": "A demo with more than one module or two lessons is refused, not just warned about",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "2 modules; 1 allowed for Demo",
+            "4 lessons; 1–2 allowed for Demo"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "depth-modules",
+            "depth-lessons"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demo-time-cap",
+      "what": "A demo longer than 10 minutes (reading plus questions) is refused at the blueprint and on the course",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.2"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.1"
+        },
+        {
+          "op": "rm",
+          "file": "modules/M2.json"
+        },
+        {
+          "op": "delete",
+          "file": "modules/M1.json",
+          "path": "lessons.1"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.minutes",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.minutes",
+          "value": 9
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "a demo takes at most 10 minutes"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "demo-too-long"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demo-no-final-exam",
+      "what": "A demo plan with a final exam is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "depth",
+          "value": "demo"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.1"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.2"
+        },
+        {
+          "op": "delete",
+          "file": "blueprint.json",
+          "path": "objectives.1"
+        },
+        {
+          "op": "rm",
+          "file": "modules/M2.json"
+        },
+        {
+          "op": "delete",
+          "file": "modules/M1.json",
+          "path": "lessons.1"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "extras.finalExam",
+          "value": {
+            "questions": 5
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "a demo has no final exam"
+          ]
+        }
+      ]
     }
   ]
 }
