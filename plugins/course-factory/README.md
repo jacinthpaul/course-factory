@@ -1,6 +1,11 @@
-# Course Factory (v1.1)
+# Course Factory (v1.2)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.2: the brief form opens by default**
+- `/course-factory:new-course` without a brief now **opens the brief form in your browser straight away**, instead of asking which route you want: it shows every option with an explanation, which suits people who are not technical. It is prefilled with the topic (and the course type and depth when already known). Save it, tell Claude it is saved, and the factory picks the file up from your Downloads folder. A short interview in the chat, or an existing brief, are still offered in one line.
+- **`cf intake`** writes the prefilled form to `courses/_briefs/intake.html` and opens it with the default browser (Windows, macOS, Linux); **`cf intake --find`** finds the newest saved `course-brief-*.json`.
+- **Evals:** 2 new gate cases (83 in all) for the prefilled form and finding the saved brief.
 
 **New in v1.1: EPAM OneHub Play, and readable diagrams**
 - **`cf package --target onehub`** prepares a course for EPAM OneHub Play: the whole course as one checked HTML file (Play's "Update via Copilot" works on HTML projects), plus the upload and access steps. Play always needs the EPAM sign-in; each project is "Only me and invited" or "Everyone at EPAM", and for a course with client data the check recommends "Only me and invited". Add `--embed-mermaid` when the course has diagrams. `/course-factory:deploy-course` offers it for internal courses and, with your go-ahead, uploads it in your browser, publishes it and sets the access you chose.
@@ -95,14 +100,14 @@ Run these from the project folder where your courses should live. Each course ge
 
 | Command | What it does |
 |---|---|
-| `/course-factory:new-course` | Opens the intake form or runs a short interview, then runs the full pipeline |
+| `/course-factory:new-course` | Opens the brief form in your browser (or, if you prefer, runs a short interview), then runs the full pipeline |
 | `/course-factory:new-course path/to/course-brief.json` | Starts from a brief you saved with the form |
 | `/course-factory:review-course courses/<id>` | Review & update: health check, change plan, rebuild, new version |
 | `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: EPAM OneHub Play, GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
 | `/course-factory:course-library` | Lists courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Runs the factory's own evals: `gates` (seconds, no model calls), `agents`, `e2e`, or `trail courses/<id>` |
 
-**The intake form** is `ui/intake.html` in this plugin. Open it in any browser and fill it in. It saves `course-brief-<topic>.json` and sends nothing anywhere.
+**The brief form** is `ui/intake.html` in this plugin. `/course-factory:new-course` opens it for you (via `cf intake`, prefilled); you can also open it in any browser yourself. It saves `course-brief-<topic>.json` and sends nothing anywhere.
 
 ## The pipeline
 
@@ -159,7 +164,7 @@ course-factory/
                    quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
                    log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs and onboarding.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
-  ui/intake.html   the intake form
+  ui/intake.html   the brief form (cf intake opens a prefilled copy)
   evals/           gate cases, agent cases, the Orion fixture and its inbox of traps (see evals/README.md)
 ```
 

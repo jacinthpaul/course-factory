@@ -279,6 +279,7 @@ Glossary and cheat sheet</span></span></label>
 <p class="k">Next, in Claude Code</p>
 <pre><code id="cmd">/course-factory:new-course path/to/course-brief.json</code></pre>
 <p class="hint" id="copied" hidden>Copied.</p>
+<p class="hint">If Claude Code opened this form for you, just tell it the brief is saved: it finds the file in your Downloads.</p>
 </div>
 <details class="preview"><summary>Preview the brief</summary><pre><code id="preview"></code></pre></details>
 </aside>
@@ -462,6 +463,10 @@ Glossary and cheat sheet</span></span></label>
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem('course-factory:theme', next); } catch (e) { /* storage off: lasts until reload */ }
   });
+  // Prefill from Course Factory (cf intake writes window.CF_PREFILL into its copy of this form)
+  var pre = window.CF_PREFILL || {};
+  if (pre.topic) $('topic').value = pre.topic;
+  ['courseType', 'depth'].forEach(function (k) { var el = pre[k] && document.querySelector('input[name="' + k + '"][value="' + pre[k] + '"]'); if (el) el.checked = true; });
   drawSources(); update();
 })();
 </script>

@@ -2301,6 +2301,68 @@
       ]
     },
     {
+      "id": "intake-form-prefilled",
+      "what": "cf intake writes the brief form beside the briefs, prefilled with the topic, type and depth",
+      "mutate": [],
+      "run": [
+        {
+          "args": [
+            "intake",
+            "--no-open",
+            "--topic",
+            "Kafka for analysts",
+            "--type",
+            "project",
+            "--depth",
+            "quick",
+            "--out",
+            "{{DIR}}/briefs"
+          ],
+          "exit": 0,
+          "stdout": [
+            "course brief form",
+            "briefs[\\\\/]intake\\.html",
+            "prefilled: topic, courseType, depth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intake-finds-saved-brief",
+      "what": "cf intake --find picks the newest saved course-brief-*.json",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "dl/course-brief-old.json",
+          "value": {}
+        },
+        {
+          "op": "touch",
+          "file": "dl/course-brief-old.json",
+          "seconds": -60
+        },
+        {
+          "op": "write",
+          "file": "dl/course-brief-kafka-for-analysts.json",
+          "value": {}
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "intake",
+            "--find",
+            "--in",
+            "{{DIR}}/dl"
+          ],
+          "exit": 0,
+          "stdout": [
+            "newest brief: .*course-brief-kafka-for-analysts\\.json"
+          ]
+        }
+      ]
+    },
+    {
       "id": "onboarding-materials-checklist",
       "what": "The checklist shows what the team gave, what to ask for, and which recordings need transcripts",
       "mutate": [

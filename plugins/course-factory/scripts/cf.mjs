@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import {
   readJson, writeJson, writeText, today, nowIso, addMonths, daysBetween, reviewMonths,
   slugify, copyDir, semverBump, parseArgs, fail, sha256,
@@ -46,6 +48,9 @@ const HELP = `Course Factory CLI
                                                              (gates: gate1-approved, sample-approved, gate2-approved, plan-approved)
 
 Project onboarding
+  intake [--topic T] [--type general|certification|project] [--depth demo|quick|standard|deep] [--no-open] [--out dir]
+                                                             open the course brief form (the default way to start), prefilled
+  intake --find [--in dir]                                   the newest saved course-brief-*.json (Downloads by default)
   materials <brief.json|courseDir>                           the materials checklist: what was given, what to ask for,
                                                              recordings that need transcripts, the tech stack for primers
 
@@ -149,6 +154,45 @@ function cmdInit(pos, flags) {
 }
 
 // ---------- onboarding materials checklist ----------
+// ---------- intake: the brief form is the default way to start a course ----------
+const INTAKE_FORM = path.join(SCRIPT_DIR, '..', 'ui', 'intake.html');
+// Opens a local file with the system's default app, without a shell (paths may hold spaces or &)
+function openFile(file) {
+  const [cmd, args] = process.platform === 'win32' ? ['explorer.exe', [file]] : process.platform === 'darwin' ? ['open', [file]] : ['xdg-open', [file]];
+  const r = spawnSync(cmd, args, { stdio: 'ignore', timeout: 8000, windowsHide: true });
+  return !r.error; // explorer.exe exits 1 even when it opened the file
+}
+function cmdIntake(pos, flags) {
+  if (flags.find) {
+    const dirs = flags.in ? [path.resolve(String(flags.in))] : [path.join(os.homedir(), 'Downloads'), process.cwd(), path.resolve('courses', '_briefs')];
+    const found = [];
+    for (const d of dirs) {
+      if (!fs.existsSync(d)) continue;
+      for (const f of fs.readdirSync(d)) if (/^course-brief-.*\.json$/i.test(f)) { const p = path.join(d, f); found.push({ p, t: fs.statSync(p).mtimeMs }); }
+    }
+    if (!found.length) { console.log(`No saved brief (course-brief-*.json) in ${dirs.join(', ')}. Ask the person where they saved it.`); return; }
+    found.sort((a, b) => b.t - a.t);
+    console.log(`✔ newest brief: ${found[0].p} (saved ${new Date(found[0].t).toISOString().replace('T', ' ').slice(0, 16)} UTC)`);
+    if (found.length > 1) console.log(`  older: ${found.slice(1, 4).map((x) => path.basename(x.p)).join(', ')}`);
+    return;
+  }
+  if (!fs.existsSync(INTAKE_FORM)) fail(`intake form not found at ${INTAKE_FORM}`);
+  const pre = {};
+  if (flags.topic) pre.topic = String(flags.topic);
+  if (flags.type) { if (!['general', 'certification', 'project'].includes(flags.type)) fail('--type is general, certification or project'); pre.courseType = flags.type; }
+  if (flags.depth) { if (!TIERS[flags.depth]) fail(`--depth is ${Object.keys(TIERS).join(', ')}`); pre.depth = flags.depth; }
+  // A prefilled copy beside the briefs: Windows drops ?query and #hash when it opens a local file
+  const outDir = path.resolve(String(flags.out || path.join('courses', '_briefs')));
+  fs.mkdirSync(outDir, { recursive: true });
+  const target = path.join(outDir, 'intake.html');
+  const html = fs.readFileSync(INTAKE_FORM, 'utf8').replace('</head>', `<script>window.CF_PREFILL = ${JSON.stringify(pre).replace(/</g, '\\u003c')};</script>\n</head>`);
+  fs.writeFileSync(target, html);
+  const opened = !flags['no-open'] && openFile(target);
+  console.log(opened ? `✔ opened the course brief form in the browser: ${target}` : `Open the course brief form in a browser: ${target}`);
+  if (Object.keys(pre).length) console.log(`  prefilled: ${Object.keys(pre).join(', ')}`);
+  console.log('  When the person has saved it, run: cf intake --find  (looks for the newest course-brief-*.json in Downloads)');
+}
+
 function cmdMaterials(pos) {
   const p = pos[0] ? path.resolve(pos[0]) : fail('give a course folder or a brief.json');
   const brief = readJson(fs.statSync(p).isDirectory() ? path.join(p, 'brief.json') : p);
@@ -1015,6 +1059,7 @@ const run = {
   note: () => cmdNote(pos, flags),
   'deploy-check': () => cmdDeployCheck(pos, flags),
   bundle: () => cmdBundle(pos, flags),
+  intake: () => cmdIntake(pos, flags),
   materials: () => cmdMaterials(pos),
   package: () => cmdPackage(pos, flags),
   memory: () => cmdMemory(pos, flags),
