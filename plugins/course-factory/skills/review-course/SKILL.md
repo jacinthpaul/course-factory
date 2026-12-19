@@ -85,13 +85,13 @@ Launch `course-factory:verifier` and `course-factory:quiz-auditor` only for the 
 
 ## Step 8 — Gate 2 on the changes
 
-Run `CF validate` and `CF build`, then `CF open <courseDir> --lesson <first changed lesson id>` to open the draft for the person (Chrome if installed, else the default browser; give the path if it cannot open one). Present only the changed lessons, their findings and the draft site path (per `gates.md`). On approval: `CF log <courseDir> gate2-approved "<notes>"`. Record learner or reviewer feedback that drove this update with `CF note <courseDir> feedback "…"`, and anything left for next time with `CF note <courseDir> roadmap "…"`.
+Run `CF validate`, then `CF build <courseDir> --open --lesson <first changed lesson id>`: it builds the draft and opens it for the person on that lesson, and a tab already showing the draft reloads by itself after later rebuilds (Chrome if installed, else the default browser; give the path if it cannot open one). Present only the changed lessons, their findings and the draft site path (per `gates.md`). On approval: `CF log <courseDir> gate2-approved "<notes>"`. Record learner or reviewer feedback that drove this update with `CF note <courseDir> feedback "…"`, and anything left for next time with `CF note <courseDir> roadmap "…"`.
 
 ## Step 9 — Publish the new version
 
 ```
 CF publish <courseDir> --plan <courseDir>/review/<date>/change-plan.json --bump minor
 ```
-(`--bump major` for a depth change.) The changelog entry feeds the site's "What's new" page; the old version is archived under `archive/`.
+(`--bump major` for a depth change.) It opens the new version in the person's browser when it is done. The changelog entry feeds the site's "What's new" page; the old version is archived under `archive/`.
 
 Finish with: the new version, what changed in two or three lines, the site path, and the next review date. If `cf status` shows the course live somewhere (the `live` column), say that the hosted copy still shows the old version and offer `/course-factory:deploy-course` to update it to the same target.

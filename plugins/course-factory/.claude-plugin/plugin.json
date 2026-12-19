@@ -1,7 +1,7 @@
 {
   "name": "course-factory",
   "description": "Course Factory: research a topic from the web, Confluence, folders and meeting transcripts, get your approval on a blueprint and on a sample module, then build a clean static course site (light and dark) with modules, lessons and MCQs, a celebration when the last lesson is done, and a certificate of completion for Deep dive courses. A 5-10 minute Demo depth shows the whole pipeline on one lesson. Onboarding courses are built from the team's kickoff, decks, KT sessions, docs and repos, kept to a few hours, with 101 and refresher links for the tech stack. Each module ends with 1-2 verified original works as further reading. Remembers your preferences and decisions in plain Markdown memory files. Shares published courses on EPAM OneHub Play, GitHub Pages, Vercel, Netlify, Cloudflare, GitLab Pages, an intranet or as one HTML file, with access checks for internal courses. Review & update mode refreshes courses when sources change.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": {
     "name": "Jacinth Paul"
   },

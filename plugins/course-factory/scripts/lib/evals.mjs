@@ -27,7 +27,7 @@ const MARKER = /\[\^([A-Za-z0-9._-]+)\]/g;
 
 // ---------- helpers ----------
 export function cf(args, cwd) {
-  const r = spawnSync(process.execPath, [CF, ...args], { encoding: 'utf8', cwd: cwd || process.cwd() });
+  const r = spawnSync(process.execPath, [CF, ...args], { encoding: 'utf8', cwd: cwd || process.cwd(), env: { ...process.env, CF_NO_OPEN: '1' } }); // never launch a browser
   const out = `${r.stdout || ''}${r.stderr || ''}`;
   const errorCodes = new Set([...out.matchAll(/✘ \[([a-z0-9-]+)\]/g)].map((m) => m[1]));
   const warnCodes = new Set([...out.matchAll(/! \[([a-z0-9-]+)\]/g)].map((m) => m[1]));

@@ -38,10 +38,13 @@ const HELP = `Course Factory CLI
   quiz-score <courseDir> <M1|extras>                         score the blind answers against the key
   review-status <courseDir>                                  are verifier and quiz-auditor reviews present, current and clean?
   waive <courseDir> <target:where> "<reason>"                record a person's decision to accept one finding
-  build <courseDir> [--out dir] [--force]                    build the static site into <courseDir>/site
+  build <courseDir> [--out dir] [--force] [--open [--lesson ID]]
+                                                             build the static site into <courseDir>/site; --open opens it
+                                                             (an open draft tab reloads by itself on every rebuild)
   publish <courseDir> [--bump minor|major|patch] [--version x.y.z]
-          [--summary "..."] [--plan change-plan.json] [--offline] [--base dir]
-                                                             fingerprint sources, set version, build, archive
+          [--summary "..."] [--plan change-plan.json] [--offline] [--base dir] [--no-open]
+                                                             fingerprint sources, set version, build, archive,
+                                                             then open the published site in the browser
   health <courseDir> [--offline] [--base dir]                check sources for changes (Review & update)
   status [root]                                              list courses and when each is due for review
   log <courseDir> <event> [note]                             record a stage or gate decision in state.json
@@ -183,6 +186,7 @@ function findChrome() {
   return '';
 }
 function openPage(file, { hash = '', browser } = {}) {
+  if (process.env.CF_NO_OPEN) return { opened: false, skipped: true }; // tests and scheduled checks never launch a browser
   const want = String(browser || process.env.COURSE_FACTORY_BROWSER || 'chrome').toLowerCase();
   const chrome = want === 'default' ? '' : findChrome();
   if (chrome) {
@@ -209,9 +213,13 @@ function cmdOpen(pos, flags) {
     file = path.join(p, 'site', 'index.html');
     if (!fs.existsSync(file)) fail(`no site yet in ${p}: run cf build ${pos[0]} first`);
   } else if (!fs.existsSync(p)) fail(`not found: ${p}`);
+  openSite(file, flags);
+}
+// Opens a built site (or page) on a lesson or route: shared by cf open, cf build --open and cf publish
+function openSite(file, flags) {
   const hash = flags.lesson ? `/lesson/${flags.lesson}` : flags.page ? `/${String(flags.page).replace(/^#?\/?/, '')}` : '';
-  if (flags['no-open']) { console.log(`Open in a browser: ${pathToFileURL(file).href}${hash ? `#${hash}` : ''}`); return; }
-  const r = openPage(file, { hash, browser: flags.browser });
+  const r = flags['no-open'] ? { skipped: true } : openPage(file, { hash, browser: flags.browser });
+  if (r.skipped) { console.log(`Open in a browser: ${pathToFileURL(file).href}${hash ? `#${hash}` : ''}`); return; }
   if (!r.opened) { console.log(`Could not open a browser. Open this file: ${file}${hash ? ` (then go to ${hash.slice(1)})` : ''}`); return; }
   console.log(`✔ opened in ${r.via}: ${file}`);
   if (hash && !r.withPage) console.log(`  it opens on the home page: go to ${flags.lesson ? `lesson ${flags.lesson}` : hash.slice(1)} from there`);
@@ -757,6 +765,9 @@ function buildSite(dir, course, { out, draft }) {
   const json = JSON.stringify(siteData(course, draft))
     .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029').replace(/<\/script/gi, '<\\/script');
   writeText(path.join(target, 'course-data.js'), `window.COURSE = ${json};\n`);
+  // Drafts and samples reload themselves in an open tab when they are rebuilt (app.js watches this stamp).
+  // Published sites carry no stamp, so an open draft tab also switches to the published site.
+  if (draft) writeText(path.join(target, 'build-stamp.js'), `window.CF_BUILD_STAMP = ${JSON.stringify(`${new Date().toISOString()}-${Math.random().toString(36).slice(2, 8)}`)};\n`);
   let html = fs.readFileSync(path.join(target, 'index.html'), 'utf8');
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   html = html.replace('<title>Course</title>', `<title>${esc(course.title)}</title>`)
@@ -781,6 +792,8 @@ function cmdBuild(pos, flags) {
   console.log(`✔ site built: ${path.join(target, 'index.html')}${draft === 'sample' ? ' (sample preview for the sample gate)' : draft ? ' (draft banner on)' : ''}`);
   if (hasCertificate(course)) console.log('  certificate of completion: on (unlocks when every lesson is done)');
   else if (course.depth === 'deep') console.log('  certificate of completion: off (the brief turns it off)');
+  if (draft) console.log('  a tab already showing this draft reloads by itself, on the same page');
+  if (flags.open) openSite(path.join(target, 'index.html'), flags);
 }
 
 // ---------- publish ----------
@@ -850,6 +863,7 @@ async function cmdPublish(pos, flags) {
   console.log(`  next review: ${course.nextReviewAt || 'when sources change'}`);
   if (offline) console.log('  ! offline: web sources were not fingerprinted, so the next health check cannot spot their changes');
   notes.forEach((n) => console.log(`  ! ${n}`));
+  openSite(path.join(target, 'index.html'), flags); // the finished course opens by itself (--no-open skips it)
 }
 
 // ---------- health ----------

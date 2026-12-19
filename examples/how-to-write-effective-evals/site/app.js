@@ -875,4 +875,35 @@
   }
   window.addEventListener('hashchange', render);
   render();
+
+  // ---------- drafts reload themselves when the factory rebuilds them ----------
+  // cf build writes build-stamp.js next to a draft or sample site. An open tab checks it every 2 seconds
+  // and reloads on the same page and scroll position when it changes, or when it is gone because the course
+  // was published. Published sites have no stamp and never check.
+  var RELOAD_KEY = 'course-factory:reload-scroll:' + C.id;
+  try {
+    var y = sessionStorage.getItem(RELOAD_KEY);
+    if (y !== null) { sessionStorage.removeItem(RELOAD_KEY); setTimeout(function () { window.scrollTo(0, +y || 0); }, 0); }
+  } catch (e) { /* storage off */ }
+  if (C.draft && location.protocol === 'file:') {
+    var stamp, misses = 0, timer;
+    var reload = function () {
+      try { sessionStorage.setItem(RELOAD_KEY, String(window.scrollY || 0)); } catch (e) { /* storage off */ }
+      location.reload();
+    };
+    var check = function () {
+      var s = document.createElement('script');
+      s.src = 'build-stamp.js?t=' + Date.now();
+      s.onload = function () {
+        s.remove(); misses = 0;
+        if (stamp === undefined) stamp = window.CF_BUILD_STAMP; else if (window.CF_BUILD_STAMP !== stamp) reload();
+      };
+      // A rebuild briefly removes the folder, so reload only after the stamp has been missing for a few checks
+      // (a page that had no stamp to begin with, such as a single-file copy, stops checking).
+      s.onerror = function () { s.remove(); if (stamp === undefined) clearInterval(timer); else if (++misses >= 3) reload(); };
+      document.head.appendChild(s);
+    };
+    timer = setInterval(check, 2000);
+    check();
+  }
 })();

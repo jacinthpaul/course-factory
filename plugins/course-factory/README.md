@@ -1,6 +1,12 @@
-# Course Factory (v1.3)
+# Course Factory (v1.4)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.4: the course opens by itself, and drafts refresh themselves**
+- **At the end of a build, the course opens in your browser.** `cf build <courseDir> --open` builds the site and opens it, and the Sample gate, Gate 2 and Review & update use it, so the draft is on screen before Claude asks for your review. `cf publish` opens the published course when it finishes (`--no-open` skips it).
+- **No more refreshing.** A tab showing a draft or sample reloads by itself, on the same lesson and scroll position, within a couple of seconds of every rebuild, and switches to the published course once it is published. Published sites never do this.
+- Tests and scheduled checks never launch a browser (`CF_NO_OPEN=1`).
+- **Evals:** 1 new gate case (86 in all).
 
 **New in v1.3: previews open in Chrome, or any browser**
 - **`cf open <courseDir>`** opens a course site for review: in **Chrome when it is installed**, otherwise in the **default browser**, the same way on Windows, macOS and Linux. `--lesson <id>` opens straight on a lesson (in Chrome; other browsers start on the home page). The Sample gate, Gate 2, Review & update and the course library all use it, so the preview opens by itself when it is time to review. The brief form opens the same way.

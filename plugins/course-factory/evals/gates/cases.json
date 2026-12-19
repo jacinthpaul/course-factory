@@ -58,6 +58,45 @@
       ]
     },
     {
+      "id": "preview-opens-and-reloads",
+      "what": "A draft build watches for rebuilds, build --open and publish open the site, and tests never launch a browser",
+      "run": [
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "draft banner on",
+            "reloads by itself"
+          ]
+        },
+        {
+          "args": [
+            "build",
+            "--open",
+            "--lesson",
+            "M1L1"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Open in a browser: file:.*site/index\\.html#/lesson/M1L1"
+          ]
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 0,
+          "stdout": [
+            "published v1\\.0\\.0",
+            "Open in a browser: file:.*site/index\\.html"
+          ]
+        }
+      ]
+    },
+    {
       "id": "cue-correct-longest",
       "what": "Correct answer is the longest option everywhere (the original complaint)",
       "mutate": [

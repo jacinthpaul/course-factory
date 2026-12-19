@@ -31,7 +31,7 @@ Runs when the brief's `governance.sampleGate` is `module` or `lesson`. Its purpo
 
 Show the person, in a short message:
 
-1. The preview: `site/index.html` (built with `cf assemble --sample` and `cf build`; it carries a "Sample for review" banner). Open it for them with `cf open <courseDir> --lesson <id>` (Chrome if installed, else the default browser) and name the lessons to look at.
+1. The preview: `site/index.html` (built with `cf assemble --sample` and `cf build --open --lesson <id>`, which opens it for them on that lesson in Chrome if installed, else the default browser; it carries a "Sample for review" banner and reloads by itself after each rebuild), and name the lessons to look at.
 2. The sample's review scorecard: claims checked and supported, open findings, blind-test score, how often the correct option is the longest.
 3. What the rest of the course will look like if they approve: module and lesson count, learner time.
 
@@ -54,7 +54,7 @@ Show only what needs a human eye:
 1. Quality scorecard from `cf validate` stats and `cf review-status`: validation errors (must be zero), claims checked and supported (from the verifier reports), citations and the share pointing to high-trust sources, blind-test score and guessable questions (from the quiz-auditor reports), how often the correct option is the longest (e.g. 4/17), and any waivers.
 2. Verifier and quiz-auditor findings still open, grouped by severity. Errors must be fixed or explicitly waived by the person: `cf waive <courseDir> <target:where> "<their reason>"`. Never waive on your own judgement.
 3. Lessons that rest only on medium- or low-trust sources.
-4. The draft site path (`site/index.html`) so they can click through it, opened for them with `cf open <courseDir>`.
+4. The draft site path (`site/index.html`) so they can click through it, opened for them by `cf build <courseDir> --open` before you present the gate.
 
 Write the same into `verify/gate2.md`. Ask with AskUserQuestion: **Approve and publish**, **Fix the flagged items first**, **Hold**. On approval:
 
