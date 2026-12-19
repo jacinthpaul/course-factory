@@ -2363,6 +2363,50 @@
       ]
     },
     {
+      "id": "open-preview-lesson",
+      "what": "cf open points at the built site and the lesson to review",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "build"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "open",
+            "--no-open",
+            "--lesson",
+            "M1L1"
+          ],
+          "exit": 0,
+          "stdout": [
+            "site/index\\.html#/lesson/M1L1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open-needs-built-site",
+      "what": "cf open on a course with no site says to build it first",
+      "mutate": [],
+      "run": [
+        {
+          "args": [
+            "open",
+            "--no-open"
+          ],
+          "exit": 1,
+          "stdout": [
+            "run cf build"
+          ]
+        }
+      ]
+    },
+    {
       "id": "onboarding-materials-checklist",
       "what": "The checklist shows what the team gave, what to ask for, and which recordings need transcripts",
       "mutate": [

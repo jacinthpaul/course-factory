@@ -1,6 +1,11 @@
-# Course Factory (v1.2)
+# Course Factory (v1.3)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.3: previews open in Chrome, or any browser**
+- **`cf open <courseDir>`** opens a course site for review: in **Chrome when it is installed**, otherwise in the **default browser**, the same way on Windows, macOS and Linux. `--lesson <id>` opens straight on a lesson (in Chrome; other browsers start on the home page). The Sample gate, Gate 2, Review & update and the course library all use it, so the preview opens by itself when it is time to review. The brief form opens the same way.
+- Prefer your own default browser? `--browser default`, or set `COURSE_FACTORY_BROWSER=default`.
+- **Evals:** 2 new gate cases (85 in all).
 
 **New in v1.2: the brief form opens by default**
 - `/course-factory:new-course` without a brief now **opens the brief form in your browser straight away**, instead of asking which route you want: it shows every option with an explanation, which suits people who are not technical. It is prefilled with the topic (and the course type and depth when already known). Save it, tell Claude it is saved, and the factory picks the file up from your Downloads folder. A short interview in the chat, or an existing brief, are still offered in one line.

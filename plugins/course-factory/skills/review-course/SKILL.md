@@ -85,7 +85,7 @@ Launch `course-factory:verifier` and `course-factory:quiz-auditor` only for the 
 
 ## Step 8 — Gate 2 on the changes
 
-Run `CF validate` and `CF build`. Present only the changed lessons, their findings and the draft site path (per `gates.md`). On approval: `CF log <courseDir> gate2-approved "<notes>"`. Record learner or reviewer feedback that drove this update with `CF note <courseDir> feedback "…"`, and anything left for next time with `CF note <courseDir> roadmap "…"`.
+Run `CF validate` and `CF build`, then `CF open <courseDir> --lesson <first changed lesson id>` to open the draft for the person (Chrome if installed, else the default browser; give the path if it cannot open one). Present only the changed lessons, their findings and the draft site path (per `gates.md`). On approval: `CF log <courseDir> gate2-approved "<notes>"`. Record learner or reviewer feedback that drove this update with `CF note <courseDir> feedback "…"`, and anything left for next time with `CF note <courseDir> roadmap "…"`.
 
 ## Step 9 — Publish the new version
 

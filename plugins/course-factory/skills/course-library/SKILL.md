@@ -16,10 +16,10 @@ CF = node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs"
 4. Offer the next step that fits:
    - Review & update a course → `/course-factory:review-course <courseDir>`
    - Start a new one → `/course-factory:new-course`
-   - Open a site → open `<courseDir>/site/index.html` in their browser (`open` / `xdg-open` / `start ""`).
+   - Open a site → `CF open <courseDir>` (Chrome if installed, else the default browser).
    - Share a course with learners, or update a live copy marked "update it" in the `live` column → `/course-factory:deploy-course <courseDir>`.
    - Rebuild a site after a template change → `CF build <courseDir>`.
-   - Fill a brief in the form → open `${CLAUDE_PLUGIN_ROOT}/ui/intake.html`.
+   - Fill a brief in the form → `CF intake` (opens the brief form, prefilled with `--topic` if given).
    - Plan a course for later → `CF note factory roadmap "<title>: <why, target date>" --root <courses folder>`.
    - Save a preference for every future course → `CF note factory preferences "…" --root <courses folder>`.
 

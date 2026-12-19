@@ -44,7 +44,7 @@ Run these from the folder where your courses should live. Each course gets its o
 - **Safe to share.** Publishing builds a static site; `deploy-course` checks it before it goes anywhere and keeps internal courses off public hosting unless you confirm access control. When there is no host, the whole course becomes one HTML file.
 - **No giveaway answers, no AI slop.** The checks fail a course where the correct option is usually the longest (or the shortest), and they flag stock phrases, vague attributions and emoji.
 - **Independent reviews.** A verifier checks each claim against its source; a quiz-auditor answers every question without the lesson to catch guessable ones, then checks the key. Publishing is refused while any review is missing, out of date or has open errors.
-- **Evals for the factory.** 83 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
+- **Evals for the factory.** 85 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
 ## What's in this repository
 

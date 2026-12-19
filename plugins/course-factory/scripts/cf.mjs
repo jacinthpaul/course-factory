@@ -4,9 +4,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import os from 'node:os';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
   readJson, writeJson, writeText, today, nowIso, addMonths, daysBetween, reviewMonths,
   slugify, copyDir, semverBump, parseArgs, fail, sha256,
@@ -48,9 +48,12 @@ const HELP = `Course Factory CLI
                                                              (gates: gate1-approved, sample-approved, gate2-approved, plan-approved)
 
 Project onboarding
-  intake [--topic T] [--type general|certification|project] [--depth demo|quick|standard|deep] [--no-open] [--out dir]
+  intake [--topic T] [--type general|certification|project] [--depth demo|quick|standard|deep] [--browser chrome|default] [--no-open] [--out dir]
                                                              open the course brief form (the default way to start), prefilled
   intake --find [--in dir]                                   the newest saved course-brief-*.json (Downloads by default)
+  open <courseDir|file.html> [--lesson ID | --page route] [--browser chrome|default] [--no-open]
+                                                             open a course preview for review: Chrome if installed, else the
+                                                             default browser (COURSE_FACTORY_BROWSER=default skips Chrome)
   materials <brief.json|courseDir>                           the materials checklist: what was given, what to ask for,
                                                              recordings that need transcripts, the tech stack for primers
 
@@ -162,6 +165,58 @@ function openFile(file) {
   const r = spawnSync(cmd, args, { stdio: 'ignore', timeout: 8000, windowsHide: true });
   return !r.error; // explorer.exe exits 1 even when it opened the file
 }
+// Pages the person looks at (the brief form, previews for review) open in Chrome when it is installed,
+// otherwise in the default browser. --browser default (or COURSE_FACTORY_BROWSER=default) skips Chrome.
+function findChrome() {
+  const env = process.env;
+  if (process.platform === 'win32') {
+    return [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean)
+      .map((d) => path.join(d, 'Google', 'Chrome', 'Application', 'chrome.exe')).find((p) => fs.existsSync(p)) || '';
+  }
+  if (process.platform === 'darwin') {
+    return ['/Applications/Google Chrome.app', path.join(os.homedir(), 'Applications', 'Google Chrome.app')].find((p) => fs.existsSync(p)) || '';
+  }
+  for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
+    const r = spawnSync('which', [name], { encoding: 'utf8' });
+    if (!r.error && r.status === 0 && r.stdout.trim()) return r.stdout.trim();
+  }
+  return '';
+}
+function openPage(file, { hash = '', browser } = {}) {
+  const want = String(browser || process.env.COURSE_FACTORY_BROWSER || 'chrome').toLowerCase();
+  const chrome = want === 'default' ? '' : findChrome();
+  if (chrome) {
+    const url = pathToFileURL(file).href + (hash ? `#${hash}` : ''); // Chrome keeps the #page; the system opener may drop it
+    if (process.platform === 'darwin') {
+      const r = spawnSync('open', ['-a', chrome, url], { stdio: 'ignore', timeout: 8000 });
+      if (!r.error && r.status === 0) return { opened: true, via: 'Chrome', withPage: !!hash };
+    } else {
+      try {
+        const child = spawn(chrome, [url], { detached: true, stdio: 'ignore', windowsHide: false });
+        child.on('error', () => {}); child.unref();
+        return { opened: true, via: 'Chrome', withPage: !!hash };
+      } catch { /* fall back to the default browser */ }
+    }
+  }
+  return { opened: openFile(file), via: want === 'default' ? 'the default browser' : 'the default browser (Chrome not found)', withPage: false };
+}
+
+// cf open <courseDir|file> [--lesson ID | --page route]: open a built course site (or any page) for review
+function cmdOpen(pos, flags) {
+  const p = pos[0] ? path.resolve(pos[0]) : fail('give a course folder (opens its site) or an .html file');
+  let file = p;
+  if (fs.existsSync(p) && fs.statSync(p).isDirectory()) {
+    file = path.join(p, 'site', 'index.html');
+    if (!fs.existsSync(file)) fail(`no site yet in ${p}: run cf build ${pos[0]} first`);
+  } else if (!fs.existsSync(p)) fail(`not found: ${p}`);
+  const hash = flags.lesson ? `/lesson/${flags.lesson}` : flags.page ? `/${String(flags.page).replace(/^#?\/?/, '')}` : '';
+  if (flags['no-open']) { console.log(`Open in a browser: ${pathToFileURL(file).href}${hash ? `#${hash}` : ''}`); return; }
+  const r = openPage(file, { hash, browser: flags.browser });
+  if (!r.opened) { console.log(`Could not open a browser. Open this file: ${file}${hash ? ` (then go to ${hash.slice(1)})` : ''}`); return; }
+  console.log(`✔ opened in ${r.via}: ${file}`);
+  if (hash && !r.withPage) console.log(`  it opens on the home page: go to ${flags.lesson ? `lesson ${flags.lesson}` : hash.slice(1)} from there`);
+}
+
 function cmdIntake(pos, flags) {
   if (flags.find) {
     const dirs = flags.in ? [path.resolve(String(flags.in))] : [path.join(os.homedir(), 'Downloads'), process.cwd(), path.resolve('courses', '_briefs')];
@@ -187,8 +242,8 @@ function cmdIntake(pos, flags) {
   const target = path.join(outDir, 'intake.html');
   const html = fs.readFileSync(INTAKE_FORM, 'utf8').replace('</head>', `<script>window.CF_PREFILL = ${JSON.stringify(pre).replace(/</g, '\\u003c')};</script>\n</head>`);
   fs.writeFileSync(target, html);
-  const opened = !flags['no-open'] && openFile(target);
-  console.log(opened ? `✔ opened the course brief form in the browser: ${target}` : `Open the course brief form in a browser: ${target}`);
+  const r = flags['no-open'] ? { opened: false } : openPage(target, { browser: flags.browser });
+  console.log(r.opened ? `✔ opened the course brief form in ${r.via}: ${target}` : `Open the course brief form in a browser: ${target}`);
   if (Object.keys(pre).length) console.log(`  prefilled: ${Object.keys(pre).join(', ')}`);
   console.log('  When the person has saved it, run: cf intake --find  (looks for the newest course-brief-*.json in Downloads)');
 }
@@ -1060,6 +1115,7 @@ const run = {
   'deploy-check': () => cmdDeployCheck(pos, flags),
   bundle: () => cmdBundle(pos, flags),
   intake: () => cmdIntake(pos, flags),
+  open: () => cmdOpen(pos, flags),
   materials: () => cmdMaterials(pos),
   package: () => cmdPackage(pos, flags),
   memory: () => cmdMemory(pos, flags),
