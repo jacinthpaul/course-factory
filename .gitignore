@@ -1,5 +1,15 @@
 # Course Factory working folders (created in the project where you run the plugin)
-courses/
+# Plugin working folders live in courses/<slug>/ and stay out of git.
+# Published course sites (courses/<slug>/index.html etc.) are kept: they are served by GitHub Pages.
+/courses/**
+!/courses/
+!/courses/index.html
+!/courses/.nojekyll
+!/courses/*/
+!/courses/*/index.html
+!/courses/*/app.js
+!/courses/*/styles.css
+!/courses/*/course-data.js
 evals-runs/
 scratch/
 
