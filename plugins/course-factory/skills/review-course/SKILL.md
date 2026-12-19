@@ -34,6 +34,7 @@ Run `CF health <courseDir>` and read the `health.md` it writes under `review/<da
 - Project onboarding: primers are sources too, so a moved or retired tutorial shows up here. Replace it with the vendor's current getting-started page (researcher → Primers). Also run `CF materials <courseDir>`: if the team now has a material that was missing at Gate 1 (a setup guide, a KT transcript), add it to `brief.onboarding.materials` and to the change plan.
 - `missing`: the page or file is gone. Find its replacement if one exists.
 - Folders with `added` files (for example new transcripts or docs): read the new files.
+- **Learner feedback.** Learners send feedback files from the site's **Give feedback** page (a rating, comments, "Was this lesson helpful?" per lesson, and their first answer to each quiz question). Ask the person whether they have any, and run `CF feedback <courseDir> <files or folder>` on them (`CF feedback <courseDir>` alone refreshes the summary). Read `feedback/summary.md`: its **Needs attention** list names lessons most learners did not find helpful and questions most got wrong first time (an unclear question, a wrong key, or a gap in the lesson). Pass it to the change-analyst. Feedback alone can justify a change, even when no source changed.
 - `validation` errors in `health.json`: the course no longer passes the current quality gates, typically one built before v0.3 (no citation markers, no `trustReason`, answer-length cues). Run `CF validate <courseDir>` and pass the error list to the change-analyst, so the plan updates every module with errors and the sources that need a `trustReason`. Such a review is never "no changes".
 
 ## Step 3 — Look for what is new
@@ -59,6 +60,7 @@ Your checks from Step 2: <short list of what changed, what was cosmetic, what is
 New research: <courseDir>/research/notes-<A7…>.md
 Course: <courseDir>/course.json   Blueprint: <courseDir>/blueprint.json   Brief: <courseDir>/brief.json
 Memory: <courseDir>/memory.md (decisions to respect, roadmap items planned for this review)
+Learner feedback: <courseDir>/feedback/summary.md (if it exists: treat its Needs attention items as candidate changes, and quote learners' words in the reason)
 Format: ${CLAUDE_PLUGIN_ROOT}/references/schemas.md (change-plan.json)
 Write: <courseDir>/review/<date>/change-plan.json
 ```

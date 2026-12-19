@@ -43,6 +43,7 @@ export function validateBrief(b) {
   if (g.hosting && !['internal', 'public'].includes(g.hosting)) errors.push('governance.hosting must be internal or public');
   if (g.clientData && g.hosting === 'public') errors.push('clientData is true, so hosting must be internal');
   if (g.reviewEvery && !REVIEW_EVERY.includes(g.reviewEvery)) errors.push(`governance.reviewEvery must be one of ${REVIEW_EVERY.join(', ')}`);
+  if (b.feedback?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.feedback.email).trim())) errors.push('feedback.email is not an email address');
   if (g.sampleGate && !SAMPLE_GATE.includes(g.sampleGate)) errors.push(`governance.sampleGate must be one of ${SAMPLE_GATE.join(', ')}`);
   if (b.courseType === 'project' && g.hosting === 'public') warnings.push('project onboarding course set to public hosting: confirm no internal content is included');
   validateOnboarding(b, errors, warnings);

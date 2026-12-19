@@ -1,6 +1,12 @@
-# Course Factory (v1.4)
+# Course Factory (v1.5)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.5: learner feedback, and a process audit before every publish**
+- **Give feedback page on every course site.** Learners rate the course (1 to 5), say what worked and what should change, and answer "Was this lesson helpful?" at the end of each lesson. The site also keeps each learner's first answer to every quiz question. It all stays in the learner's browser until they click **Download feedback file** (or **Copy it instead**) and send it to the course owner, at the email in the brief (`feedback.email`, a new optional field in the brief form) if there is one. No name is included, and the site needs no server, so it works on any host.
+- **`cf feedback <courseDir> <files or folder>`** collects those files (other courses' files are skipped, a learner's newer file replaces their older one) and writes `feedback/summary.md`: the average rating, learners' comments, and a **Needs attention** list of lessons most learners did not find helpful and questions most got wrong first time. **Review & update** asks for feedback files and passes the summary to the change-analyst.
+- **`cf publish` runs the process trail audit first** (the checks of `cf eval trail`: research before the blueprint, Gate 1 before writing, nothing beyond the sample before the Sample gate, clean reviews, no edits after the last assemble) and refuses while it finds an error.
+- **Evals:** 2 new gate cases (88 in all).
 
 **New in v1.4: the course opens by itself, and drafts refresh themselves**
 - **At the end of a build, the course opens in your browser.** `cf build <courseDir> --open` builds the site and opens it, and the Sample gate, Gate 2 and Review & update use it, so the draft is on screen before Claude asks for your review. `cf publish` opens the published course when it finishes (`--no-open` skips it).

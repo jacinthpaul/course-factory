@@ -46,6 +46,8 @@ const HELP = `Course Factory CLI
                                                              fingerprint sources, set version, build, archive,
                                                              then open the published site in the browser
   health <courseDir> [--offline] [--base dir]                check sources for changes (Review & update)
+  feedback <courseDir> [file.json|folder …]                  add learners' feedback files (from the site's "Give feedback"
+                                                             page) and write feedback/summary.md for Review & update
   status [root]                                              list courses and when each is due for review
   log <courseDir> <event> [note]                             record a stage or gate decision in state.json
                                                              (gates: gate1-approved, sample-approved, gate2-approved, plan-approved)
@@ -521,6 +523,8 @@ function cmdAssemble(pos, flags = {}) {
     hosting: g.clientData ? 'internal' : (g.hosting || 'internal'),
     clientData: !!g.clientData,
     reviewEvery: g.reviewEvery || '6m',
+    // Where learners send the feedback file from the site's "Give feedback" page (optional)
+    ...(brief.feedback?.email ? { feedback: { email: String(brief.feedback.email).trim() } } : {}),
     modules,
     glossary: extras.glossary || [],
     cheatSheet: extras.cheatSheet || null,
@@ -817,6 +821,14 @@ async function cmdPublish(pos, flags) {
     const bad = rs.rows.filter((r) => r.status !== 'ok');
     if (bad.length) fail(`reviews not clean: ${bad.map((r) => `${r.target} ${r.kind} ${r.status}`).join('; ')}. Run cf review-status for detail.`);
   }
+  // The process trail audit (cf eval trail) runs before every publish: research → blueprint → gates → clean reviews
+  if (!flags.force) {
+    const audit = evals.trail(dir);
+    const bad = audit.filter((t) => !t.ok && t.level === 'error');
+    audit.filter((t) => !t.ok && t.level === 'warn').forEach((t) => console.log(`  ! trail: ${t.name}${t.detail ? ` (${t.detail})` : ''}`));
+    if (bad.length) { bad.forEach((t) => console.log(`  ✘ trail: ${t.name}${t.detail ? ` (${t.detail})` : ''}`)); fail('the process trail is not clean: not publishing. Fix the steps above (cf eval trail <courseDir> shows the full audit).'); }
+    console.log(`✔ process trail: ${audit.filter((t) => t.ok).length} of ${audit.length} checks pass${bad.length ? '' : ', no errors'}`);
+  }
   const base = path.resolve(flags.base || process.cwd());
   const offline = !!flags.offline;
   const notes = [];
@@ -864,6 +876,107 @@ async function cmdPublish(pos, flags) {
   if (offline) console.log('  ! offline: web sources were not fingerprinted, so the next health check cannot spot their changes');
   notes.forEach((n) => console.log(`  ! ${n}`));
   openSite(path.join(target, 'index.html'), flags); // the finished course opens by itself (--no-open skips it)
+}
+
+// ---------- feedback: learners' feedback files from the site's "Give feedback" page ----------
+// cf feedback <courseDir> [file.json|folder …]: copy new files into feedback/responses/, then summarise them all
+function cmdFeedback(pos, flags) {
+  const dir = courseDirArg(pos);
+  const course = readJson(path.join(dir, 'course.json'));
+  const respDir = path.join(dir, 'feedback', 'responses');
+  fs.mkdirSync(respDir, { recursive: true });
+  const inputs = pos.slice(1).map((p) => path.resolve(p));
+  const files = [];
+  for (const p of inputs) {
+    if (!fs.existsSync(p)) { console.log(`  ! not found: ${p}`); continue; }
+    if (fs.statSync(p).isDirectory()) fs.readdirSync(p).filter((f) => /\.json$/i.test(f)).forEach((f) => files.push(path.join(p, f)));
+    else files.push(p);
+  }
+  let added = 0, updated = 0;
+  const skipped = [];
+  for (const f of files) {
+    let r;
+    try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { skipped.push(`${path.basename(f)}: not JSON`); continue; }
+    if (r?.kind !== 'course-factory-feedback') { skipped.push(`${path.basename(f)}: not a course feedback file`); continue; }
+    if (r.course !== course.id) { skipped.push(`${path.basename(f)}: for another course (${r.course})`); continue; }
+    const rid = String(r.respondent || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || sha256(JSON.stringify(r)).slice(0, 12);
+    const target = path.join(respDir, `${rid}.json`);
+    const old = readJson(target, null);
+    if (old && String(old.date || '') > String(r.date || '')) continue; // keep the newer file from the same learner
+    if (old) updated++; else added++;
+    writeJson(target, r);
+  }
+  skipped.forEach((x) => console.log(`  ! skipped ${x}`));
+  const all = fs.readdirSync(respDir).filter((f) => f.endsWith('.json')).map((f) => readJson(path.join(respDir, f)));
+  const sum = feedbackSummary(course, all);
+  writeJson(path.join(dir, 'feedback', 'summary.json'), sum);
+  writeText(path.join(dir, 'feedback', 'summary.md'), feedbackMarkdown(course, sum));
+  if (added || updated) log(dir, 'feedback', `${all.length} responses (${added} new${updated ? `, ${updated} updated` : ''})`);
+  console.log(`✔ feedback: ${all.length} response(s)${inputs.length ? ` (${added} new, ${updated} updated)` : ''}. Summary: ${path.join(dir, 'feedback', 'summary.md')}`);
+  if (sum.rating.n) console.log(`  overall rating ${sum.rating.avg} / 5 from ${sum.rating.n}`);
+  sum.flags.forEach((x) => console.log(`  ! ${x.where}: ${x.issue}`));
+}
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+function feedbackSummary(course, all) {
+  const qIndex = {}, lIndex = {};
+  for (const m of course.modules || []) for (const l of m.lessons || []) {
+    lIndex[l.id] = { module: m.id, title: l.title };
+    for (const q of l.quiz || []) qIndex[q.id] = { lesson: l.id, stem: q.stem || q.question || '', correct: (q.options || []).filter((o) => o.correct).map((o) => o.id) };
+  }
+  const ratings = all.map((r) => Number(r.rating)).filter((n) => n >= 1 && n <= 5);
+  const lessons = {}, quiz = {};
+  for (const r of all) {
+    for (const [lid, f] of Object.entries(r.lessons || {})) {
+      const L = (lessons[lid] = lessons[lid] || { title: lIndex[lid]?.title || '(no longer in the course)', done: 0, yes: 0, no: 0, comments: [] });
+      if (f.done) L.done++;
+      if (f.helpful === true) L.yes++; else if (f.helpful === false) L.no++;
+      if (f.comment) L.comments.push({ helpful: f.helpful, text: String(f.comment).slice(0, 1000) });
+    }
+    for (const [qid, a] of Object.entries(r.quiz || {})) {
+      const known = qIndex[qid];
+      const Q = (quiz[qid] = quiz[qid] || { lesson: known?.lesson || a.lesson || '', stem: known?.stem || '', n: 0, right: 0, picks: {} });
+      Q.n++;
+      const right = known ? known.correct.includes(a.first) : !!a.correct; // score against today's answer key when the question still exists
+      if (right) Q.right++;
+      Q.picks[a.first] = (Q.picks[a.first] || 0) + 1;
+    }
+  }
+  const flags = [];
+  for (const [lid, L] of Object.entries(lessons)) {
+    const n = L.yes + L.no;
+    if (n >= 3 && L.yes / n < 0.6) flags.push({ where: lid, kind: 'lesson', issue: `only ${pct(L.yes, n)}% found it helpful (${L.yes} of ${n})` });
+  }
+  for (const [qid, Q] of Object.entries(quiz)) {
+    Q.firstTryPct = pct(Q.right, Q.n);
+    if (Q.n >= 3 && Q.right / Q.n < 0.4) {
+      const top = Object.entries(Q.picks).sort((a, b) => b[1] - a[1])[0];
+      const wrongTop = top && !(qIndex[qid]?.correct || []).includes(top[0]);
+      flags.push({ where: qid, kind: 'question', issue: `only ${Q.firstTryPct}% right first time (${Q.right} of ${Q.n})${wrongTop ? `; most picked ${top[0]}: check the lesson covers it and the key is right` : ': unclear, or not covered in the lesson'}` });
+    } else if (Q.n >= 5 && Q.right === Q.n) flags.push({ where: qid, kind: 'question', issue: `everyone got it right first time (${Q.n}): may be too easy to guess` });
+  }
+  const exams = all.map((r) => r.exam?.first).filter((n) => typeof n === 'number');
+  const versions = [...new Set(all.map((r) => r.version).filter(Boolean))];
+  return {
+    course: course.id, updated: today(), responses: all.length, versions,
+    completed: all.filter((r) => r.progress && r.progress.total && r.progress.done >= r.progress.total).length,
+    rating: { n: ratings.length, avg: ratings.length ? Math.round((10 * ratings.reduce((a, b) => a + b, 0)) / ratings.length) / 10 : null },
+    exam: { n: exams.length, avgFirst: exams.length ? Math.round(exams.reduce((a, b) => a + b, 0) / exams.length) : null },
+    worked: all.map((r) => r.worked).filter(Boolean).map((t) => String(t).slice(0, 2000)),
+    change: all.map((r) => r.change).filter(Boolean).map((t) => String(t).slice(0, 2000)),
+    lessons, quiz, flags,
+  };
+}
+function feedbackMarkdown(course, s) {
+  let md = `# Learner feedback: ${course.title}\n\nUpdated ${s.updated}. ${s.responses} response(s)${s.versions.length ? ` on version ${s.versions.join(', ')}` : ''}; ${s.completed} finished every lesson.\n`;
+  md += `Overall rating: ${s.rating.n ? `${s.rating.avg} / 5 from ${s.rating.n}` : 'none given'}.${s.exam.n ? ` Final exam, first attempt: ${s.exam.avgFirst}% on average (${s.exam.n}).` : ''}\n\n`;
+  md += `## Needs attention\n\n${s.flags.length ? s.flags.map((f) => `- **${f.where}** (${f.kind}): ${f.issue}`).join('\n') : '- Nothing flagged yet. Flags need at least 3 answers or ratings on the same item.'}\n\n`;
+  md += '## What should change (learners\' words)\n\n' + (s.change.length ? s.change.map((t) => `- ${t.replace(/\s+/g, ' ')}`).join('\n') : '- (none)') + '\n\n';
+  md += '## What worked\n\n' + (s.worked.length ? s.worked.map((t) => `- ${t.replace(/\s+/g, ' ')}`).join('\n') : '- (none)') + '\n\n';
+  md += '## Lessons\n\n| Lesson | Done | Helpful | Comments |\n|---|---|---|---|\n';
+  for (const [lid, L] of Object.entries(s.lessons)) md += `| ${lid} ${L.title.replace(/\|/g, '/')} | ${L.done} | ${L.yes + L.no ? `${L.yes} of ${L.yes + L.no}` : '–'} | ${L.comments.map((c) => c.text.replace(/\s+/g, ' ').replace(/\|/g, '/')).join(' / ') || ''} |\n`;
+  md += '\n## Quiz questions, first attempt\n\n| Question | Lesson | Right first time | Answers |\n|---|---|---|---|\n';
+  for (const [qid, Q] of Object.entries(s.quiz).sort((a, b) => a[1].firstTryPct - b[1].firstTryPct)) md += `| ${qid} | ${Q.lesson} | ${Q.firstTryPct}% | ${Q.n} |\n`;
+  return md;
 }
 
 // ---------- health ----------
@@ -1130,6 +1243,7 @@ const run = {
   bundle: () => cmdBundle(pos, flags),
   intake: () => cmdIntake(pos, flags),
   open: () => cmdOpen(pos, flags),
+  feedback: () => cmdFeedback(pos, flags),
   materials: () => cmdMaterials(pos),
   package: () => cmdPackage(pos, flags),
   memory: () => cmdMemory(pos, flags),

@@ -21,6 +21,7 @@ courses/<course-id>/
     gate2.md              what the SME reviews at Gate 2
   review/<date>/          health.json, health.md, change-plan.json (Review & update)
   site/                   the built static site (written by `cf build`)
+  feedback/               learners' feedback files (responses/) and summary.md / summary.json (written by `cf feedback`)
   archive/v<version>/     previous course.json and site, kept on every publish
 ```
 
@@ -60,6 +61,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
     "gate1Reviewer": "", "gate2Reviewer": "",
     "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
   },
+  "feedback": { "email": "" },
   "notes": ""
 }
 ```
@@ -73,6 +75,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `assessments.certificate` (Deep dive only): a certificate of completion that unlocks when every lesson is done; the learner adds their name. On by default for `deep`; `false` turns it off. Shorter tiers never have one (see `ui.md`).
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
+- `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
 - `onboarding` (project courses only; `cf init` adds the defaults):
 

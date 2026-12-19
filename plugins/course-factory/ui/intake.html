@@ -250,6 +250,7 @@ Glossary and cheat sheet</span></span></label>
 <div><label class="l" for="g2">Gate 2 reviewer (expert sign-off)</label><input type="text" id="g2" placeholder="Name or email (leave blank for you)"></div>
 <div><label class="l" for="hosting">Hosting</label><select id="hosting"><option value="internal">Internal only</option><option value="public">Public (no internal content)</option></select></div>
 <div><label class="l" for="sampleGate">Review a sample before the full build</label><select id="sampleGate"><option value="module" selected>One module (recommended)</option><option value="lesson">One lesson (quicker)</option><option value="off">No sample, build it all</option></select></div>
+<div><label class="l" for="fbEmail">Learner feedback goes to (optional)</label><input type="email" id="fbEmail" placeholder="Email shown on the course's feedback page"></div>
 <div><label class="l" for="reviewEvery">Review reminder</label><select id="reviewEvery"><option value="3m">Every 3 months</option><option value="6m" selected>Every 6 months</option><option value="12m">Every 12 months</option><option value="on-change">When sources change</option></select></div>
 </div>
 <label style="display:flex;gap:11px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="clientData" style="margin-top:4px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
@@ -382,6 +383,7 @@ Glossary and cheat sheet</span></span></label>
       assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].concat(val('depth') === 'deep' ? ['certificate'] : []).reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
       sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
       style: { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value },
+      feedback: $('fbEmail').value.trim() ? { email: $('fbEmail').value.trim() } : undefined,
       governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value, sampleGate: $('sampleGate').value },
       onboarding: val('courseType') === 'project' ? onboardingBrief() : undefined,
       notes: $('notes').value.trim()
@@ -449,7 +451,7 @@ Glossary and cheat sheet</span></span></label>
       if (Array.isArray(b.sources) && b.sources.length) srcState = SOURCES.map(function (m) { var s = b.sources.filter(function (x) { return x.kind === m.kind; })[0]; return s ? { kind: m.kind, enabled: !!s.enabled, details: s.details || '' } : { kind: m.kind, enabled: false, details: '' }; })
         .sort(function (a, c) { var ia = b.sources.findIndex(function (x) { return x.kind === a.kind; }), ic = b.sources.findIndex(function (x) { return x.kind === c.kind; }); return (ia < 0 ? 99 : ia) - (ic < 0 ? 99 : ic); });
       var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = /light$/.test(st.theme) ? 'light' : /dark$/.test(st.theme) ? 'dark' : 'auto';
-      var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
+      $('fbEmail').value = (b.feedback && b.feedback.email) || ''; var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
       $('notes').value = b.notes || '';
       var ob = b.onboarding || {};
       if (ob.timeBudgetHours) $('obHours').value = String(ob.timeBudgetHours);

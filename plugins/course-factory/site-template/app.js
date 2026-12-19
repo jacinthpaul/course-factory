@@ -25,6 +25,8 @@
   var S = load();
   S.done = S.done || {}; S.answers = S.answers || {}; S.exam = S.exam || { answers: {}, submitted: false };
   S.role = S.role || ''; S.name = S.name || '';
+  S.first = S.first || {}; // the first answer to each lesson question, kept for feedback even after "Try again"
+  S.fb = S.fb || { lessons: {} }; S.fb.lessons = S.fb.lessons || {};
   var ui = { sideQuery: '', glossQuery: '', flashIndex: 0, flashBack: false, flashMode: false, examError: '', menuOpen: false, editName: false, celebrateNow: false };
 
   // ---------- indexes ----------
@@ -342,6 +344,7 @@
     if (hasCert) nav.push(['certificate', 'Certificate']);
     nav.push(['sources', 'Sources']);
     if ((C.changelog || []).length) nav.push(['whats-new', "What's new"]);
+    nav.push(['feedback', 'Give feedback']);
     return nav;
   }
   function shell(active, main, side, sideTitle) {
@@ -557,6 +560,7 @@
       }
       h += '</section>';
     }
+    h += lessonFeedback(l.id);
     var rd = readingItems(m), cited = citeCtx.order.map(function (sid) { return sourceById[sid]; });
     if (cited.some(Boolean) || rd.length) {
       sections.push({ id: 'sources', title: 'Sources' });
@@ -719,11 +723,61 @@
     wrap.innerHTML = '<div class="confetti" aria-hidden="true">' + bits + '</div><div class="cel-card"><div class="ribbon"><span>Course complete</span></div>' + sealSvg('seal-cel') +
       '<h2 id="cel-t">You finished the course!</h2><p>All ' + v.length + ' lessons of <strong>' + esc(C.title) + '</strong> are done.</p>' +
       '<div class="row" style="justify-content:center">' + (hasCert ? '<a class="btn primary" href="#/certificate" data-cel-close>' + icon('award', 'sm') + 'Get your certificate</a><button type="button" class="btn" data-cel-close>Keep browsing</button>' :
-        '<button type="button" class="btn primary" data-cel-close>Done</button>') + '</div></div>';
+        '<button type="button" class="btn primary" data-cel-close>Done</button>') + '</div>' +
+      '<p class="cel-fb"><a href="#/feedback" data-cel-close>Tell us how the course went</a> (2 minutes)</p></div>';
     document.body.appendChild(wrap);
     var first = wrap.querySelector('a, button'); if (first) first.focus();
   }
   function closeCelebration() { var w = document.querySelector('.celebrate'); if (w) w.remove(); }
+
+  // ---------- feedback: kept in this browser, shared as a file the learner sends to the course owner ----------
+  function lessonFeedback(lid) {
+    var f = S.fb.lessons[lid] || {};
+    var h = '<section class="card lfb" aria-labelledby="lfb-' + esc(lid) + '"><h2 class="lfb-h" id="lfb-' + esc(lid) + '">Was this lesson helpful?</h2><div class="row">' +
+      '<button type="button" class="btn' + (f.helpful === true ? ' primary' : '') + '" data-lfb="' + esc(lid) + '" data-v="yes" aria-pressed="' + (f.helpful === true) + '">Yes</button>' +
+      '<button type="button" class="btn' + (f.helpful === false ? ' primary' : '') + '" data-lfb="' + esc(lid) + '" data-v="no" aria-pressed="' + (f.helpful === false) + '">Not really</button></div>';
+    if (f.helpful !== undefined) {
+      h += '<label class="eyebrow" for="lfc-' + esc(lid) + '" style="display:block;margin-top:14px">' + (f.helpful ? 'Anything to add? (optional)' : 'What was unclear or missing? (optional)') + '</label>' +
+        '<textarea class="filter fbtext" id="lfc-' + esc(lid) + '" data-lfc="' + esc(lid) + '" rows="2" maxlength="1000">' + esc(f.comment || '') + '</textarea>' +
+        '<p class="muted small" style="margin:8px 0 0">Saved in this browser. <a href="#/feedback">Send your feedback</a> to the course owner when you are ready.</p>';
+    }
+    return h + '</section>';
+  }
+  function respondentId() { if (!S.rid) { S.rid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); save(); } return S.rid; }
+  function feedbackData() {
+    var v = visibleLessons(), quiz = {}, p = progress();
+    Object.keys(S.first).forEach(function (qid) {
+      var lid = quizOwner[qid]; if (!lid) return;
+      var q = (lessonById[lid].l.quiz || []).filter(function (x) { return x.id === qid; })[0]; if (!q) return;
+      quiz[qid] = { lesson: lid, first: S.first[qid], correct: (q.options || []).some(function (o) { return o.id === S.first[qid] && o.correct; }) };
+    });
+    var lessons = {};
+    v.forEach(function (e) { var f = S.fb.lessons[e.l.id]; if (f || S.done[e.l.id]) lessons[e.l.id] = { done: !!S.done[e.l.id], helpful: f ? f.helpful : null, comment: f && f.comment ? f.comment : '' }; });
+    return { kind: 'course-factory-feedback', format: 1, course: C.id, title: C.title, version: version || '', respondent: respondentId(), date: today(),
+      role: S.role || '', progress: { done: p.done, total: p.total }, rating: S.fb.rating || null, worked: S.fb.worked || '', change: S.fb.change || '',
+      lessons: lessons, quiz: quiz, exam: hasExam ? { first: S.exam.first == null ? null : S.exam.first, best: S.exam.best == null ? null : S.exam.best } : null };
+  }
+  function feedbackFileName() { return 'course-feedback-' + C.id + '-' + today() + '.json'; }
+  function pageFeedback() {
+    var d = feedbackData(), FB = C.feedback || {}, rated = Object.keys(d.lessons).filter(function (k) { return d.lessons[k].helpful !== null; }).length;
+    var h = '<article>' + metaLine(['Feedback', 'about 2 minutes']) + '<h1 class="title">Help improve this course</h1>' +
+      '<p class="lede">Tell the course owner what worked and what to change. Your answers stay in this browser until you send them, and they never include your name.</p>';
+    h += '<form class="card stackf" data-fb-form><fieldset class="fbrate"><legend class="eyebrow">Overall, how useful was the course?</legend><div class="row">' +
+      [1, 2, 3, 4, 5].map(function (n) { return '<label class="rate"><input type="radio" name="rating" value="' + n + '"' + (S.fb.rating === n ? ' checked' : '') + '><span>' + n + '</span></label>'; }).join('') +
+      '<span class="muted small">1 = not useful, 5 = very useful</span></div></fieldset>' +
+      '<label class="eyebrow" for="fb-worked">What worked well?</label><textarea class="filter fbtext" id="fb-worked" name="worked" rows="3" maxlength="2000">' + esc(S.fb.worked || '') + '</textarea>' +
+      '<label class="eyebrow" for="fb-change">What should change, or what was missing?</label><textarea class="filter fbtext" id="fb-change" name="change" rows="3" maxlength="2000">' + esc(S.fb.change || '') + '</textarea></form>';
+    h += '<div class="card"><div class="eyebrow">What the feedback file holds</div><ul class="fbsum">' +
+      '<li>Your rating and comments above</li><li>' + rated + ' lesson rating' + (rated === 1 ? '' : 's') + ' ("Was this lesson helpful?" at the end of each lesson)</li>' +
+      '<li>Your first answer to ' + Object.keys(d.quiz).length + ' quiz question' + (Object.keys(d.quiz).length === 1 ? '' : 's') + ', so the owner can see which questions are hard or unclear</li>' +
+      '<li>Progress: ' + d.progress.done + ' of ' + d.progress.total + ' lessons done' + (S.role ? ', role: ' + esc(S.role) : '') + '</li><li>Not your name, and nothing else from this computer</li></ul>' +
+      '<div class="cta" style="margin-top:14px"><button type="button" class="btn primary" data-fb-download>Download feedback file</button>' +
+      '<button type="button" class="btn" data-fb-copy>Copy it instead</button>' +
+      (FB.email ? '<a class="btn ghost" href="mailto:' + esc(FB.email) + '?subject=' + encodeURIComponent('Course feedback: ' + C.title) + '&body=' + encodeURIComponent('Hi,\n\nMy feedback file for "' + C.title + '" is attached (' + feedbackFileName() + ').\n') + '">Email the course owner</a>' : '') +
+      '</div><p class="muted small" id="fb-status" role="status" style="margin:10px 0 0">' + (FB.email ? 'Download the file, then attach it to an email to ' + esc(FB.email) + '.' : 'Download the file and send it to whoever shared this course with you.') + '</p></div>';
+    return shell('feedback', h + '</article>');
+  }
+  function fbStatus(msg) { var el = document.getElementById('fb-status'); if (el) el.textContent = msg; }
 
   function pageMissing() { return shell('missing', '<article><h1 class="title">Page not found</h1><p class="lede"><a href="#/">Back to the course</a></p></article>'); }
 
@@ -770,6 +824,7 @@
       case 'whats-new': html = pageNew(); break;
       case 'capstone': html = pageCapstone(); break;
       case 'certificate': html = hasCert ? pageCertificate() : pageMissing(); break;
+      case 'feedback': html = pageFeedback(); break;
       default: html = pageMissing();
     }
     var keepScroll = routeKey === lastRoute ? window.scrollY : 0;
@@ -817,6 +872,7 @@
       var picked = app.querySelector('input[data-mode="lesson"][data-q="' + (window.CSS && CSS.escape ? CSS.escape(qid) : qid) + '"]:checked');
       if (!picked) { var err = document.getElementById('err-' + qid); if (err) err.hidden = false; return; }
       S.answers[qid] = picked.value;
+      if (!(qid in S.first)) S.first[qid] = picked.value;
       var lid = quizOwner[qid];
       if (lid && (lessonById[lid].l.quiz || []).every(function (q) { return S.answers[q.id]; })) markDone(lid); else save();
       render();
@@ -831,9 +887,10 @@
       ui.examError = '';
       var right = qs.filter(function (q) { return q.options.some(function (o) { return o.id === S.exam.answers[q.id] && o.correct; }); }).length;
       S.exam.score = Math.round((100 * right) / qs.length); S.exam.submitted = true;
+      if (S.exam.first == null) S.exam.first = S.exam.score;
       S.exam.best = Math.max(S.exam.best || 0, S.exam.score); save(); render(); window.scrollTo(0, 0);
     } else if (t.hasAttribute('data-retake')) {
-      S.exam = { answers: {}, submitted: false, best: S.exam.best }; save(); render(); window.scrollTo(0, 0);
+      S.exam = { answers: {}, submitted: false, best: S.exam.best, first: S.exam.first }; save(); render(); window.scrollTo(0, 0);
     } else if (t.hasAttribute('data-edit-name')) { ui.editName = true; render(); var inp = document.getElementById('cert-name'); if (inp) inp.focus(); }
     else if (t.hasAttribute('data-cancel-name')) { ui.editName = false; render(); }
     else if (t.hasAttribute('data-celebrate')) { celebrate(); }
@@ -841,6 +898,23 @@
     else if (t.hasAttribute('data-flip')) { ui.flashBack = !ui.flashBack; render(); var fc = app.querySelector('[data-flip]'); if (fc) fc.focus(); }
     else if (t.hasAttribute('data-fnav')) { ui.flashIndex += Number(t.getAttribute('data-fnav')); ui.flashBack = false; render(); }
     else if (t.hasAttribute('data-print')) { window.print(); }
+    else if (t.hasAttribute('data-lfb')) {
+      var flid = t.getAttribute('data-lfb'), fprev = S.fb.lessons[flid] || {};
+      S.fb.lessons[flid] = { helpful: t.getAttribute('data-v') === 'yes', comment: fprev.comment || '' }; save(); render();
+      var ta = document.getElementById('lfc-' + flid); if (ta) ta.focus();
+    } else if (t.hasAttribute('data-fb-download')) {
+      try {
+        var blob = new Blob([JSON.stringify(feedbackData(), null, 2) + '\n'], { type: 'application/json' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = feedbackFileName(); document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        fbStatus('Saved as ' + feedbackFileName() + ' (usually in your Downloads folder). ' + ((C.feedback || {}).email ? 'Attach it to an email to ' + C.feedback.email + '.' : 'Send it to whoever shared this course with you.'));
+      } catch (e) { fbStatus('This page cannot save files here. Use "Copy it instead" and paste it into an email.'); }
+    } else if (t.hasAttribute('data-fb-copy')) {
+      var txt = JSON.stringify(feedbackData(), null, 2);
+      var done = function () { fbStatus('Copied. Paste it into an email or a message to the course owner.'); };
+      var fallback = function () { var ta2 = document.createElement('textarea'); ta2.value = txt; document.body.appendChild(ta2); ta2.select(); try { document.execCommand('copy'); done(); } catch (e) { fbStatus('Copy did not work in this browser.'); } ta2.remove(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+    }
   });
   app.addEventListener('submit', function (ev) {
     var f = ev.target.closest('[data-name-form]'); if (!f) return;
@@ -861,6 +935,11 @@
   });
   app.addEventListener('input', function (ev) {
     var t = ev.target;
+    if (t.matches('textarea[data-lfc]')) { var fl = S.fb.lessons[t.getAttribute('data-lfc')]; if (fl) { fl.comment = t.value.slice(0, 1000); save(); } return; }
+    if (t.closest('[data-fb-form]') && t.name) {
+      if (t.name === 'rating') S.fb.rating = Number(t.value); else S.fb[t.name] = t.value.slice(0, 2000);
+      save(); return;
+    }
     if (t.matches('input[data-gloss]')) {
       ui.glossQuery = t.value;
       document.getElementById('gloss-list').innerHTML = glossList((C.glossary || []).slice().sort(function (a, b) { return a.term.localeCompare(b.term); }));

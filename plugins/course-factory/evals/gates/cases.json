@@ -1324,6 +1324,205 @@
       ]
     },
     {
+      "id": "publish-blocked-by-trail",
+      "what": "Publishing runs the process trail audit and refuses when it finds a step out of order",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.sampleGate",
+          "value": "module"
+        },
+        {
+          "op": "push",
+          "file": "state.json",
+          "path": "history",
+          "value": {
+            "at": "2026-12-17T10:00:00.000Z",
+            "event": "checked",
+            "note": "M2"
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "log",
+            "sample-approved",
+            "Approved late"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "stdout": [
+            "trail: nothing beyond the sample was written before the sample gate",
+            "process trail is not clean"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "feedback-summary-flags",
+      "what": "Learner feedback files are collected, other courses' files are skipped, and a question most learners miss is flagged",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "inbox-fb/r1.json",
+          "value": {
+            "kind": "course-factory-feedback",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "",
+            "respondent": "r1",
+            "date": "2026-12-19",
+            "role": "",
+            "progress": {
+              "done": 1,
+              "total": 4
+            },
+            "rating": 4,
+            "worked": "",
+            "change": "Too fast",
+            "lessons": {
+              "M1L1": {
+                "done": true,
+                "helpful": false,
+                "comment": "Too fast"
+              }
+            },
+            "quiz": {
+              "M1L1Q1": {
+                "lesson": "M1L1",
+                "first": "a",
+                "correct": false
+              }
+            },
+            "exam": null
+          }
+        },
+        {
+          "op": "write",
+          "file": "inbox-fb/r2.json",
+          "value": {
+            "kind": "course-factory-feedback",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "",
+            "respondent": "r2",
+            "date": "2026-12-19",
+            "role": "",
+            "progress": {
+              "done": 1,
+              "total": 4
+            },
+            "rating": 3,
+            "worked": "",
+            "change": "",
+            "lessons": {
+              "M1L1": {
+                "done": true,
+                "helpful": false,
+                "comment": ""
+              }
+            },
+            "quiz": {
+              "M1L1Q1": {
+                "lesson": "M1L1",
+                "first": "a",
+                "correct": false
+              }
+            },
+            "exam": null
+          }
+        },
+        {
+          "op": "write",
+          "file": "inbox-fb/r3.json",
+          "value": {
+            "kind": "course-factory-feedback",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "",
+            "respondent": "r3",
+            "date": "2026-12-19",
+            "role": "",
+            "progress": {
+              "done": 1,
+              "total": 4
+            },
+            "rating": 5,
+            "worked": "",
+            "change": "",
+            "lessons": {
+              "M1L1": {
+                "done": true,
+                "helpful": true,
+                "comment": ""
+              }
+            },
+            "quiz": {
+              "M1L1Q1": {
+                "lesson": "M1L1",
+                "first": "c",
+                "correct": true
+              }
+            },
+            "exam": null
+          }
+        },
+        {
+          "op": "write",
+          "file": "inbox-fb/other.json",
+          "value": {
+            "kind": "course-factory-feedback",
+            "course": "another-course",
+            "respondent": "x"
+          }
+        },
+        {
+          "op": "write",
+          "file": "inbox-fb/notes.json",
+          "value": {
+            "hello": "world"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "feedback",
+            "{{DIR}}",
+            "{{DIR}}/inbox-fb"
+          ],
+          "exit": 0,
+          "stdout": [
+            "3 response\\(s\\) \\(3 new",
+            "overall rating 4 / 5 from 3",
+            "M1L1Q1: only 33% right first time",
+            "most picked a",
+            "M1L1: only 33% found it helpful",
+            "skipped other\\.json: for another course",
+            "skipped notes\\.json: not a course feedback file"
+          ]
+        },
+        {
+          "args": [
+            "feedback"
+          ],
+          "exit": 0,
+          "stdout": [
+            "3 response\\(s\\)\\. Summary"
+          ]
+        }
+      ]
+    },
+    {
       "id": "memory-note-and-digest",
       "what": "A style rule noted at the sample gate appears in the digest agents receive",
       "mutate": [
