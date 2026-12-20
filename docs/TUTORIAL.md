@@ -43,7 +43,11 @@ Everything passes through **files**. Each course gets a folder, `courses/<course
 ```
 course-factory/                                  ← the repository root is a Claude Code plugin marketplace
 ├── .claude-plugin/marketplace.json              ← tells Claude Code which plugins this marketplace offers
+├── .github/workflows/pages.yml                  ← publishes the website below to GitHub Pages
 ├── .gitignore
+├── LICENSE                                      ← Apache License 2.0
+├── landing/       (11 files)                    ← the project website's home page (index.html, styles, screenshots)
+├── courses/                                     ← published course sites served by the website
 ├── README.md                                    ← front page: install, use, quality approach
 ├── docs/
 │   ├── TUTORIAL.md                              ← this file
@@ -113,7 +117,10 @@ This is what happens when you run `/course-factory:new-course`, and which files 
 | File | What it does |
 |---|---|
 | `.claude-plugin/marketplace.json` | Declares this repository as a plugin marketplace named `course-factory-marketplace`, owned by Jacinth Paul, offering one plugin whose source is `./plugins/course-factory`. This is what `/plugin marketplace add jacinthpaul/course-factory` reads. |
-| `.gitignore` | Keeps working folders (`courses/`, `evals-runs/`, `scratch/`) and OS files out of git. |
+| `.gitignore` | Keeps working folders (`courses/`, `evals-runs/`, `scratch/`) and OS files out of git, except the published course sites the website serves. |
+| `.github/workflows/pages.yml` | Builds and publishes the project website to GitHub Pages on every push to `main` that touches it: the landing page at the root, each published course in `courses/` beside it (for example `/rattle-for-tech-leaders/`), and the sample course at `/examples/how-to-write-effective-evals/`. |
+| `landing/` | The project website's home page: what the factory is, the course types and sizes, how it works, plugin details, install steps for Windows and macOS, and an FAQ. Plain HTML, CSS and a little JavaScript in the course site's look, light and dark. Screenshots live in `landing/assets/`. Open `landing/index.html` to preview it; the links to live courses work only once published. |
+| `LICENSE` | The Apache License 2.0: anyone may use, change and share the factory, including commercially, keeping the licence and copyright notices. |
 | `README.md` | The GitHub front page: what the factory does, install commands, the slash commands, how it keeps quality up, and where things are. |
 | `docs/architecture.png` | The one-view architecture picture: inputs, the three lanes (person, agents, cf checks), the review loop, the evals and the shared foundations. |
 | `docs/TUTORIAL.md` | This tutorial. |

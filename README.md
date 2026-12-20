@@ -1,6 +1,8 @@
 # Course Factory
 
-A Claude Code plugin that turns a topic into a verified, static course website: modules, lessons with cited sources, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It works for certification prep, project onboarding and general topics, and it can revisit a course months later and update only what changed.
+**Website: [jacinthpaul.github.io/course-factory](https://jacinthpaul.github.io/course-factory/)**, with live courses, install steps and an FAQ.
+
+A free, open-source Claude Code plugin that turns a topic into a verified, static course website: modules, lessons with cited sources, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It works for certification prep, project onboarding and general topics, and it can revisit a course months later and update only what changed.
 
 You give it a topic and your preferences. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on a blueprint, shows you one sample module before writing the rest, has every module checked independently, and publishes only after you approve the result. Each module ends with the original papers or standards its ideas come from, and when the course is ready it helps you share it: on GitHub Pages, Vercel, Netlify, an intranet, or as a single HTML file. It remembers your preferences and decisions, so the rest of the course, and the next course, follow them.
 
@@ -54,8 +56,16 @@ plugins/course-factory/              the plugin: skills, agents, references, scr
 examples/how-to-write-effective-evals/   a sample course built with the factory; open site/index.html
 docs/architecture.png                the picture above
 docs/TUTORIAL.md                     guided tour: every file explained, plus hands-on exercises
+LICENSE                              Apache License 2.0
+landing/                             the project website's home page
+courses/                             published courses, served beside the home page
+.github/workflows/pages.yml          publishes the website to GitHub Pages
 ```
 
 New here? Start with the [tutorial](docs/TUTORIAL.md): what every file does, how a course moves through the factory, and eleven short exercises. Full plugin documentation: [plugins/course-factory/README.md](plugins/course-factory/README.md).
 
 The course site is a clean, reading-first design in light and dark, in the accent colour, font and text size you choose in the brief, with an "In this lesson" sidebar that ticks off sections as the learner reads, a celebration when the last lesson is done, and, for Deep dive (8+ hour) courses, a certificate of completion with the learner's name.
+
+## Licence
+
+Course Factory is free and open source under the [Apache License 2.0](LICENSE). The vendored UUI theme files in the sample course's archived releases keep their own MIT licence notices.
