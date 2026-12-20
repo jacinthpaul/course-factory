@@ -165,7 +165,7 @@ Agents read these before they work, and the `cf` script enforces the parts that 
 | `deploy.md` | How a course is shared: what `cf deploy-check` blocks, each target's default visibility and how to restrict access (GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, static, zip, one HTML file, EPAM OneHub Play), what each package contains, the OneHub Play upload and access steps, and what to check after deploying. |
 | `memory.md` | What goes into course memory and factory memory, who writes it and when, and what never goes in (facts for lessons, secrets, client details in factory memory). How agents use the digest, and why quality rules always win over a preference. |
 | `ui.md` | How the course site lays out pages (one-scroll lessons, the "In this lesson" sidebar, the celebration, the Deep dive certificate) and how each content block appears, the presentation rules `cf ui-check` measures (paragraph and block length, breaks between runs of text, visuals in longer lessons, diagram captions and size, table width, title, stem and option length, missing takeaways, minutes estimate), how further reading appears, the theme options, and what a UI pass may and may not change. |
-| `quality-rules.json` | The machine-readable thresholds behind the quality gates: answer-cue limits (length ratio, maximum share of correct-is-longest and correct-is-shortest), slop phrase and word lists, citation rules (minimum high-trust share), blocked domains and per-domain trust caps, and the further-reading limits (1–2 items, high trust, reason length), and the onboarding limits (default and maximum hours, minutes per question, primer levels, trust, count and length). Edit this to tune the gates; `cf check` and `cf validate` read it directly. |
+| `quality-rules.json` | The machine-readable thresholds behind the quality gates: answer-cue limits (length ratio, maximum share of correct-is-longest and correct-is-shortest, the hedge words that may not appear only in the correct option, and how similar two question stems may be), slop phrase and word lists, citation rules (minimum high-trust share), blocked domains and per-domain trust caps, and the further-reading limits (1–2 items, high trust, reason length), and the onboarding limits (default and maximum hours, minutes per question, primer levels, trust, count and length). Edit this to tune the gates; `cf check` and `cf validate` read it directly. |
 
 ### 4.6 Scripts: the deterministic engine (`plugins/course-factory/scripts/`)
 
@@ -204,7 +204,7 @@ A standalone page you open in any browser, in the same design as the course site
 | File or folder | What it does |
 |---|---|
 | `README.md` | What the eval tiers prove, the Orion fixture and its traps, what each eval covers, how scoring works, and how to add a case. |
-| `gates/cases.json` | 85 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
+| `gates/cases.json` | 92 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
 | `e2e/orion.json` | Expectations for the end-to-end run: facts the finished course must teach, facts it must never repeat from the blog or forum, sources it must never record, the fake token that must appear nowhere, and the minimum high-trust citation share. |
 
 **The Orion fixture** is a fictional team whose right answers are fully known, so agent output can be scored exactly.
@@ -446,7 +446,7 @@ node plugins/course-factory/scripts/cf.mjs eval selftest
 node plugins/course-factory/scripts/cf.mjs eval list
 ```
 
-`eval gates` runs 85 cases in about a minute and ends with `✔ gate evals: all 85 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
+`eval gates` runs 92 cases in about a minute and ends with `✔ gate evals: all 92 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
 
 **Exercise 11: build your own course (20–40 min, in Claude Code)**
 

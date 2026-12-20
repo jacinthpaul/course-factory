@@ -1,6 +1,12 @@
-# Course Factory (v1.5)
+# Course Factory (v1.6)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.6: three more answer giveaways blocked in code**
+- **The only hedged option.** `cf check` blocks a question whose correct option is the only one with a qualifier such as "usually", "often", "may" or "in most cases". Test-wise learners pick the qualified option, because careful writers hedge the true statement. A hedge shared with a distractor is fine. The words live in `references/quality-rules.json` (`answerCues.hedgeWords`).
+- **"a" or "an" at the end of the stem.** A stem like "The policy calls for an" that fits the correct option and not every distractor is blocked; put the article inside each option instead.
+- **Repeated questions.** `cf validate` blocks a question whose stem shares 80% or more of its words with another question in the course, such as a final-exam question copied from a lesson quiz. A learner who remembers the earlier question can answer it without understanding the idea.
+- **Evals:** 4 new gate cases (92 in all), including one that confirms a hedge shared with a distractor still passes.
 
 **New in v1.5: learner feedback, and a process audit before every publish**
 - **Give feedback page on every course site.** Learners rate the course (1 to 5), say what worked and what should change, and answer "Was this lesson helpful?" at the end of each lesson. The site also keeps each learner's first answer to every quiz question. It all stays in the learner's browser until they click **Download feedback file** (or **Copy it instead**) and send it to the course owner, at the email in the brief (`feedback.email`, a new optional field in the brief form) if there is one. No name is included, and the site needs no server, so it works on any host.
@@ -161,7 +167,7 @@ Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source sho
 ## Guardrails built in
 
 - Nothing is written before Gate 1, nothing beyond the sample is written before the Sample gate, and nothing is published before Gate 2. `cf publish` refuses if Gate 2 approval is older than the content, or if any review is missing, stale or has open errors.
-- `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
+- `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", a correct option that is the only hedged one, a stem ending in "a" or "an" that fits only some options, questions that repeat another question, duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
 - Writing rules cover grounding, paraphrasing (no copied passages), plain style, redaction for project and client content, and original questions only for certifications.
 - Local file paths are stripped from the published site. Memory files are never part of the site.
 - `cf deploy-check` refuses to share a draft, a stale site, a site with something that looks like a credential or a local path, or an internal course on a public-by-default host without confirmed access control. Deploy steps are written next to the package, never inside it.

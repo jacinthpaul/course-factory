@@ -246,6 +246,117 @@
       ]
     },
     {
+      "id": "cue-hedged-correct",
+      "what": "The correct option is the only hedged one (\"usually\")",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.2.text",
+          "value": "No, it usually needs a second reviewer"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-qualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cue-hedge-shared-ok",
+      "what": "A hedge in the correct option and in a distractor is not a cue",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.2.text",
+          "value": "No, it usually needs a second reviewer"
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.0.text",
+          "value": "Yes, on-call approval is often enough"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        }
+      ]
+    },
+    {
+      "id": "cue-article-stem",
+      "what": "A stem ending in \"an\" fits the correct option and not every distractor",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.1.stem",
+          "value": "It is Friday at 15:00. Your release is approved and its rollback is tested. The policy calls for an"
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.1.options.3.text",
+          "value": "Emergency-only release until Monday"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-article"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-repeat",
+      "what": "A question that copies another question's stem is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.1.quiz.1.stem",
+          "value": "It is Friday at 15:00. Your release is approved and its rollback is tested. What does the policy allow now?"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "question-repeat"
+          ]
+        }
+      ]
+    },
+    {
       "id": "uncited-passage",
       "what": "A factual passage with no citation",
       "mutate": [

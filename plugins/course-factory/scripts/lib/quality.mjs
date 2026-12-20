@@ -18,6 +18,10 @@ const WARN_WORDS = RULES.slop.warnWords.map((p) => [p, new RegExp(`\\b${esc(p)}\
 const VAGUE = RULES.slop.vagueAttributions.map((p) => [p, phraseRe(p)]);
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u;
 const ABSOLUTE = new RegExp(`\\b(${RULES.answerCues.absoluteWords.join('|')})\\b`, 'i');
+const HEDGE = new RegExp(`(^|[^a-z])(${(RULES.answerCues.hedgeWords || []).map(esc).join('|')})($|[^a-z])`, 'i');
+// a sentence-completion stem that ends in "a" or "an" (optionally followed by a blank or an ellipsis)
+const STEM_ARTICLE = /(?:^|\s)(a|an)\s*(?:_+|\.\.\.|…)?\s*[:.]?\s*$/i;
+const startsWithVowel = (s) => /^[aeiou]/i.test(String(s || '').replace(MARKER, '').replace(/^[^a-z0-9]+/i, ''));
 const STOP = new Set('about above after again against because before being below between both could does doing during each from further having here into itself just more most other over same should some such than that their them then there these they this those through under until very what when where which while with would your their team model answer option which following'.split(' '));
 
 export function citationIds(text) {
@@ -78,7 +82,39 @@ function answerCues(q, where, out, tally) {
   const stemW = contentWords(q.stem);
   const ov = opts.map((o) => [...contentWords(o.text)].filter((w) => stemW.has(w)).length);
   if (ov[ci] >= 2 && ov.every((n, i) => i === ci || ov[ci] - n >= 2)) out.warnings.push({ code: 'cue-overlap', where, msg: 'the correct option repeats the stem\'s wording much more than the distractors', fix: 'Reword so the answer cannot be matched to the stem by words alone.' });
+  if (HEDGE.test(opts[ci].text || '') && opts.every((o, i) => i === ci || !HEDGE.test(o.text || ''))) {
+    out.errors.push({ code: 'cue-qualifier', where, msg: 'the correct option is the only hedged one (usually, often, may…); test-wise learners pick the qualified option', fix: 'Hedge a distractor too, or state the correct option without the qualifier if the source allows it.' });
+  }
+  const art = String(q.stem || '').replace(MARKER, '').match(STEM_ARTICLE);
+  if (art) {
+    const wantVowel = art[1].toLowerCase() === 'an';
+    const fits = opts.map((o) => startsWithVowel(o.text) === wantVowel);
+    if (fits[ci] && fits.some((f, i) => i !== ci && !f)) out.errors.push({ code: 'cue-article', where, msg: `the stem ends in "${art[1]}", which only fits some options, including the correct one`, fix: 'End the stem before the article and put "a" or "an" at the start of each option.' });
+  }
   for (const o of opts) if (/\boption [a-e]\b|\(([a-e])\)|\banswer [a-e]\b/i.test(o.why || '')) { out.warnings.push({ code: 'why-letter', where, msg: 'an explanation refers to an option by letter, but options are shuffled on screen', fix: 'Refer to the option by its words.' }); break; }
+}
+
+function stemWords(s) {
+  return new Set(String(s || '').replace(MARKER, ' ').toLowerCase().match(/[a-z0-9][a-z0-9'-]*/g) || []);
+}
+function repeatScan(questions, out) {
+  const R = RULES.answerCues;
+  const sim = R.repeatSimilarity ?? 0.8;
+  const minW = R.repeatMinWords ?? 5;
+  const ws = questions.map((q) => stemWords(q.stem));
+  for (let i = 0; i < questions.length; i++) {
+    if (ws[i].size < minW) continue;
+    for (let j = 0; j < i; j++) {
+      if (ws[j].size < minW) continue;
+      let both = 0;
+      for (const w of ws[i]) if (ws[j].has(w)) both++;
+      const jac = both / (ws[i].size + ws[j].size - both);
+      if (jac >= sim) {
+        out.errors.push({ code: 'question-repeat', where: questions[i].id, msg: `repeats ${questions[j].id} (${Math.round(100 * jac)}% of the stem's words are the same)`, fix: 'Ask about the idea in a new scenario, so the learner has to apply it rather than recall the earlier question.' });
+        break;
+      }
+    }
+  }
 }
 
 function slopScan(text, where, out, acc) {
@@ -171,6 +207,11 @@ export function qualityChecks(course) {
       }
     }
   }
+  // repeated questions: a question (often a final-exam one) that copies another is answered from memory, not understanding
+  const allQs = [];
+  for (const m of course.modules || []) for (const l of m.lessons || []) for (const q of l.quiz || []) allQs.push(q);
+  for (const q of course.finalExam?.questions || []) allQs.push(q);
+  repeatScan(allQs, out);
   for (const q of course.finalExam?.questions || []) {
     answerCues(q, q.id, out, tally);
     slopScan(q.stem, q.id, out, acc);

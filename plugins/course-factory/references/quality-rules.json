@@ -19,7 +19,26 @@
       "cannot",
       "impossible"
     ],
-    "minQuestionsForShareChecks": 8
+    "minQuestionsForShareChecks": 8,
+    "hedgeWords": [
+      "usually",
+      "often",
+      "generally",
+      "typically",
+      "sometimes",
+      "mostly",
+      "may",
+      "might",
+      "likely",
+      "in most cases",
+      "in many cases",
+      "it depends",
+      "depending on",
+      "tends to",
+      "tend to"
+    ],
+    "repeatSimilarity": 0.8,
+    "repeatMinWords": 5
   },
   "slop": {
     "errorPhrases": [
