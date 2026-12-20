@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Course Factory: turn any topic into a verified course website</title>
+<meta name="description" content="Course Factory is a free Claude Code plugin that researches a topic, cites every claim and builds a static course website with lessons, quizzes, glossary and exam. No coding needed.">
+<meta property="og:title" content="Course Factory">
+<meta property="og:description" content="A free Claude Code plugin that turns any topic into a verified, cited course website. No coding needed.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/course-light.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232f63f0'/%3E%3Cpath d='M6 8h12M6 12h9M6 16h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Apply the saved theme before first paint, so the page never flashes the wrong one.
+  (function () { try { var t = localStorage.getItem('cf-landing-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="Course Factory home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>
+      Course <em>Factory</em>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#courses">What you can build</a>
+      <a href="#how">How it works</a>
+      <a href="#plugin">Plugin</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-actions">
+      <a class="pill" href="https://github.com/jacinthpaul/course-factory">
+        <svg viewBox="0 0 16 16" aria-hidden="true" class="gh"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="pill icon" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" class="fill"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow">Free Claude Code plugin · v1.6</p>
+      <h1>Turn any topic into a <span class="grad">verified course website</span>.</h1>
+      <p class="lede">Course Factory researches your topic, cites every claim, writes lessons and quizzes, has each module checked independently, and builds a clean course site you can share anywhere. You fill in a simple form and approve the plan. Claude does the rest.</p>
+      <div class="cta">
+        <a class="btn primary" href="#install">Install it free</a>
+        <a class="btn" href="rattle-for-tech-leaders/">See a live course</a>
+      </div>
+      <ul class="chips" aria-label="At a glance">
+        <li><b>Free</b> to use</li>
+        <li><b>No coding</b> needed</li>
+        <li>Every claim <b>cited</b></li>
+        <li><b>You approve</b> before it publishes</li>
+      </ul>
+    </div>
+    <figure class="hero-shot frame">
+      <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>rattle-for-tech-leaders</span></div>
+      <img class="only-light" src="assets/course-light.jpg" width="1280" height="800" alt="The home page of a course built with Course Factory: course outline on the left, title, and a 'By the end you can' list of learning goals">
+      <img class="only-dark" src="assets/course-dark.jpg" width="1280" height="800" alt="" aria-hidden="true">
+    </figure>
+  </div>
+</section>
+
+<!-- ============ FOR EVERYONE ============ -->
+<section class="band" aria-labelledby="everyone-h">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Free, and for everyone</p>
+        <h2 id="everyone-h">You don't need to be technical.</h2>
+        <p class="sub">If you can fill in a form and read a draft, you can build a course. Trainers, team leads, teachers, consultants and subject experts use it the same way developers do.</p>
+      </div>
+      <div class="grid-3 tight">
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></div>
+          <h3>Free to use</h3>
+          <p>The plugin costs nothing and its full source is on GitHub. You only need Claude Code, which runs on your own Claude plan or API account.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+          <h3>A form, not code</h3>
+          <p>A friendly brief form opens in your browser. Pick the course type, length, audience, sources and look, with an explanation for every option.</p>
+        </div>
+        <div class="card">
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3>You stay in charge</h3>
+          <p>Claude stops and asks you three times: to approve the plan, a sample module, and the finished course. Nothing goes live without your yes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COURSE TYPES ============ -->
+<section id="courses" aria-labelledby="courses-h">
+  <div class="wrap">
+    <p class="eyebrow">What you can build</p>
+    <h2 id="courses-h">Three kinds of course, four sizes.</h2>
+    <p class="sub">Pick what the course is for and how deep it should go. The factory shapes the research, structure and questions to match.</p>
+
+    <div class="grid-3">
+      <article class="card type">
+        <span class="tag">Certification prep</span>
+        <h3>Pass the exam, understand the material</h3>
+        <p>The official exam guide sets the modules and their weighting. Exam-style scenario questions, a mock final exam and a domain-by-domain cheat sheet. Original questions only, never copied from exam dumps.</p>
+        <p class="eg">For example: a cloud practitioner exam, a project management certificate, a security foundations exam.</p>
+      </article>
+      <article class="card type">
+        <span class="tag">Project onboarding</span>
+        <h3>Get new joiners productive in hours</h3>
+        <p>Built from what your team already has: the kickoff transcript, decks, knowledge-transfer sessions, docs and repos. Kept to a few hours (3 by default), with short 101 links for each tool in the tech stack.</p>
+        <p class="eg">For example: a new team member's first week, a handover to a support team, a new product's internals.</p>
+      </article>
+      <article class="card type">
+        <span class="tag">General topic</span>
+        <h3>Teach anything, from the best sources</h3>
+        <p>Web research plus your own files and meeting notes, taught as concept, example and practice. Each module ends with the original paper or standard its ideas come from.</p>
+        <p class="eg">For example: how to write effective evals, a new programming language for leaders, a company policy explained.</p>
+      </article>
+    </div>
+
+    <div class="table-card card">
+      <table>
+        <caption class="vh">Course sizes</caption>
+        <thead>
+          <tr><th scope="col">Size</th><th scope="col">Learner time</th><th scope="col">Modules</th><th scope="col">Lessons</th><th scope="col">Final exam</th><th scope="col">Good for</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Demo</th><td>5–10 min</td><td>1</td><td>1–2</td><td>none</td><td>Seeing the whole factory work, live, in one sitting</td></tr>
+          <tr><th scope="row">Quick primer</th><td>30–60 min</td><td>2–3</td><td>4–9</td><td>optional, 10 questions</td><td>A fast, solid introduction</td></tr>
+          <tr><th scope="row">Standard</th><td>2–4 hours</td><td>4–6</td><td>12–30</td><td>20 questions</td><td>Most courses; adds a capstone scenario</td></tr>
+          <tr><th scope="row">Deep dive</th><td>8+ hours</td><td>8–12</td><td>30–60</td><td>40 questions</td><td>Full programmes, with a certificate of completion</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT'S IN A COURSE ============ -->
+<section class="band" aria-labelledby="inside-h">
+  <div class="wrap">
+    <p class="eyebrow">Inside every course</p>
+    <h2 id="inside-h">A real course site, not a wall of text.</h2>
+    <p class="sub">Every course is a fast static website that works on a phone, in light and dark, with no server or login needed.</p>
+    <ul class="features">
+      <li><b>Modules and lessons</b> written for your audience and level, each a single easy scroll.</li>
+      <li><b>Citations on every claim</b>, linking to a sources list rated for trust.</li>
+      <li><b>Quizzes with explanations</b> for each lesson, checked so the answer can't be guessed.</li>
+      <li><b>Glossary, flashcards and a cheat sheet</b>, with terms highlighted in the lessons.</li>
+      <li><b>Final exam and capstone</b> for longer courses.</li>
+      <li><b>Further reading</b>: the original papers and standards behind each module.</li>
+      <li><b>Progress tracking</b>: an "In this lesson" sidebar ticks sections off as you read.</li>
+      <li><b>A celebration</b> when the last lesson is done, and a <b>certificate</b> for Deep dive courses.</li>
+      <li><b>Learner feedback</b>: ratings and "Was this helpful?" without any server.</li>
+      <li><b>Your look</b>: accent colour, font, text size and calm motion, chosen in the brief.</li>
+    </ul>
+
+    <div class="gallery">
+      <figure class="frame">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>lesson</span></div>
+        <img class="only-light" loading="lazy" src="assets/lesson-light.jpg" width="1280" height="800" alt="A lesson page with an 'In this lesson' sidebar, learning goal box, highlighted glossary terms and numbered citation markers">
+        <img class="only-dark" loading="lazy" src="assets/lesson-dark.jpg" width="1280" height="800" alt="" aria-hidden="true">
+        <figcaption>Lessons carry numbered citations and highlighted glossary terms.</figcaption>
+      </figure>
+      <figure class="frame">
+        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>quiz</span></div>
+        <img class="only-light" loading="lazy" src="assets/quiz-light.jpg" width="1280" height="800" alt="A quiz at the end of a lesson: a scenario question with four options of similar length and a Check answer button">
+        <img class="only-dark" loading="lazy" src="assets/quiz-dark.jpg" width="1280" height="800" alt="" aria-hidden="true">
+        <figcaption>Quizzes at the end of each lesson, with no giveaway answers.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-h">From a brief to a published course, with you at every gate.</h2>
+    <p class="sub">Specialist Claude agents research, write, design and review. Code checks block anything that breaks the quality rules. You approve at three gates.</p>
+
+    <ol class="pipeline">
+      <li><span class="n">1</span><div><h3>Brief</h3><p>Fill in the form: topic, audience, type, size, sources and look.</p></div></li>
+      <li><span class="n">2</span><div><h3>Research</h3><p>Researchers read the web, your folders, meeting transcripts, Confluence and Jira, and rate every source.</p></div></li>
+      <li class="gate"><span class="n">3</span><div><h3>Gate 1: the blueprint</h3><p>You approve the modules, lessons and sources before anything is written.</p></div></li>
+      <li class="gate"><span class="n">4</span><div><h3>Sample gate</h3><p>One module is written and shown as a preview. You set the tone and format for the rest.</p></div></li>
+      <li><span class="n">5</span><div><h3>Writing</h3><p>Lesson writers follow your style rules and cite every claim.</p></div></li>
+      <li><span class="n">6</span><div><h3>Design pass</h3><p>A designer agent adds diagrams, tips and examples so lessons are easy to read.</p></div></li>
+      <li><span class="n">7</span><div><h3>Independent review</h3><p>A verifier checks each claim against its source. A quiz auditor answers every question without the lesson to catch guessable ones.</p></div></li>
+      <li class="gate"><span class="n">8</span><div><h3>Gate 2: final approval</h3><p>You review the finished course in your browser.</p></div></li>
+      <li><span class="n">9</span><div><h3>Publish and share</h3><p>A static site for GitHub Pages, Vercel, Netlify, Cloudflare, GitLab, an intranet or LMS, or one HTML file to email.</p></div></li>
+    </ol>
+
+    <div class="callout card">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.6M20 5v6h-6"/></svg></div>
+      <div>
+        <h3>Months later: Review &amp; update</h3>
+        <p>Sources change. Run one command and the factory re-checks every source, plans the smallest change, and rebuilds only the lessons affected. Learner feedback files feed straight into the review.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUALITY ============ -->
+<section class="band" aria-labelledby="quality-h">
+  <div class="wrap">
+    <p class="eyebrow">Quality built in</p>
+    <h2 id="quality-h">Checked by people, by agents and by code.</h2>
+    <div class="grid-3">
+      <div class="card"><h3>Every claim cited</h3><p>Uncited passages fail the checks. Most citations must point to primary sources, and exam-dump sites are rejected outright.</p></div>
+      <div class="card"><h3>No giveaway answers</h3><p>The checks block quizzes where the right answer is the longest, the shortest, the only hedged one, or a repeat of another question.</p></div>
+      <div class="card"><h3>No AI filler</h3><p>Stock phrases, vague attributions like "experts say" and emoji are flagged before you ever see a draft.</p></div>
+      <div class="card"><h3>Independent reviewers</h3><p>Publishing is refused while any review is missing, out of date or has open errors.</p></div>
+      <div class="card"><h3>Memory you can read</h3><p>Your decisions and style rules are kept in plain Markdown files, so the next lesson and the next course follow them.</p></div>
+      <div class="card"><h3>Tested itself</h3><p>The factory ships with 95 automated gate cases, agent cases with known answers, and an end-to-end run full of traps.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIVE COURSES ============ -->
+<section aria-labelledby="live-h">
+  <div class="wrap">
+    <p class="eyebrow">See it for yourself</p>
+    <h2 id="live-h">Courses built with Course Factory.</h2>
+    <div class="grid-2">
+      <a class="card course" href="rattle-for-tech-leaders/">
+        <span class="tag">General topic · Standard</span>
+        <h3>Rattle for Tech Leaders</h3>
+        <p>What Anthropic's verified language proves, what it still trusts, and what to do about it.</p>
+        <span class="meta">Tech leaders · beginner · 17 lessons · about 2 hours</span>
+        <span class="go">Open the course →</span>
+      </a>
+      <a class="card course" href="examples/how-to-write-effective-evals/">
+        <span class="tag">General topic · Quick primer</span>
+        <h3>How to Write Effective Evals</h3>
+        <p>The sample course in the repository, shown after four releases of Review &amp; update.</p>
+        <span class="meta">Sample course · its whole workspace is in the repository</span>
+        <span class="go">Open the course →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLUGIN DETAILS ============ -->
+<section id="plugin" class="band" aria-labelledby="plugin-h">
+  <div class="wrap">
+    <p class="eyebrow">Plugin details</p>
+    <h2 id="plugin-h">What's in the plugin.</h2>
+    <p class="sub">Course Factory is a <a href="https://code.claude.com/docs/en/plugins">Claude Code plugin</a>: a bundle of commands, specialist agents, rules and a small checking engine that Claude uses to build courses.</p>
+
+    <div class="split align-top">
+      <div class="card">
+        <h3>Commands</h3>
+        <dl class="cmds">
+          <dt><code>/course-factory:new-course</code></dt><dd>Opens the brief form, then runs the whole pipeline.</dd>
+          <dt><code>/course-factory:review-course</code></dt><dd>Review &amp; update: re-checks sources and rebuilds only what changed.</dd>
+          <dt><code>/course-factory:deploy-course</code></dt><dd>Checks a published course and shares it on the host you pick, or as one HTML file.</dd>
+          <dt><code>/course-factory:course-library</code></dt><dd>Lists your courses, versions, review dates and where each is live.</dd>
+          <dt><code>/course-factory:run-evals</code></dt><dd>Tests the factory itself.</dd>
+        </dl>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>Seven specialist agents</h3>
+          <ul class="agents">
+            <li><b>Researcher</b> finds and rates sources</li>
+            <li><b>Lesson writer</b> writes cited lessons and quizzes</li>
+            <li><b>UI designer</b> lays lessons out for reading</li>
+            <li><b>Verifier</b> checks claims against sources</li>
+            <li><b>Quiz auditor</b> hunts for guessable questions</li>
+            <li><b>Change analyst</b> plans updates when sources change</li>
+            <li><b>Eval grader</b> scores the factory's own tests</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Reads from</h3>
+          <p>The web, local folders, meeting transcripts (<code>.vtt</code>), Confluence and Jira (through an Atlassian connector in Claude Code). If a source can't be read, it carries on and tells you.</p>
+        </div>
+        <div class="card">
+          <h3>Shares to</h3>
+          <p>GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, or a single offline HTML file. Internal courses are kept off public hosts unless you confirm access control.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section id="install" aria-labelledby="install-h">
+  <div class="wrap">
+    <p class="eyebrow">Install</p>
+    <h2 id="install-h">Up and running in about ten minutes.</h2>
+    <p class="sub">You need <a href="https://code.claude.com/docs/en/setup">Claude Code</a> and <a href="https://nodejs.org/">Node.js</a> 18 or later. Pick your computer for the first two steps.</p>
+
+    <div class="os" role="group" aria-label="Your computer">
+      <button type="button" data-pick="win" aria-pressed="true">Windows</button>
+      <button type="button" data-pick="mac" aria-pressed="false">macOS or Linux</button>
+    </div>
+
+    <ol class="steps">
+      <li>
+        <h3>Install Node.js</h3>
+        <div class="pane" data-os="win">
+          <p>Open <b>PowerShell</b> (search for it in the Start menu) and run:</p>
+          <pre><code>winget install OpenJS.NodeJS.LTS</code><button class="copy" type="button">Copy</button></pre>
+        </div>
+        <div class="pane" data-os="mac" hidden>
+          <p>Download the LTS installer from <a href="https://nodejs.org/">nodejs.org</a>, or on a Mac with Homebrew:</p>
+          <pre><code>brew install node</code><button class="copy" type="button">Copy</button></pre>
+        </div>
+      </li>
+      <li>
+        <h3>Install Claude Code</h3>
+        <div class="pane" data-os="win">
+          <p>In PowerShell:</p>
+          <pre><code>irm https://claude.ai/install.ps1 | iex</code><button class="copy" type="button">Copy</button></pre>
+          <p class="note">Close and reopen PowerShell afterwards. <a href="https://git-scm.com/downloads/win">Git for Windows</a> is optional but recommended.</p>
+        </div>
+        <div class="pane" data-os="mac" hidden>
+          <p>In Terminal:</p>
+          <pre><code>curl -fsSL https://claude.ai/install.sh | bash</code><button class="copy" type="button">Copy</button></pre>
+        </div>
+      </li>
+      <li>
+        <h3>Start Claude Code in a folder for your courses</h3>
+        <div class="pane" data-os="win">
+          <pre><code>mkdir $HOME\Courses; cd $HOME\Courses; claude</code><button class="copy" type="button">Copy</button></pre>
+        </div>
+        <div class="pane" data-os="mac" hidden>
+          <pre><code>mkdir -p ~/Courses && cd ~/Courses && claude</code><button class="copy" type="button">Copy</button></pre>
+        </div>
+        <p class="note">The first time, Claude Code asks you to sign in with your Claude account.</p>
+      </li>
+      <li>
+        <h3>Add Course Factory</h3>
+        <p>Type these into Claude Code, one at a time:</p>
+        <pre><code>/plugin marketplace add jacinthpaul/course-factory
+/plugin install course-factory@course-factory-marketplace</code><button class="copy" type="button">Copy</button></pre>
+        <p class="note">Restart Claude Code after installing. To update later: <code>/plugin marketplace update course-factory-marketplace</code>.</p>
+      </li>
+      <li>
+        <h3>Build your first course</h3>
+        <pre><code>/course-factory:new-course</code><button class="copy" type="button">Copy</button></pre>
+        <p class="note">The brief form opens in your browser. New to it? Choose the <b>Demo</b> size: the whole pipeline runs on one short lesson.</p>
+      </li>
+    </ol>
+    <p class="more">Want the full tour? Read the <a href="https://github.com/jacinthpaul/course-factory/blob/main/docs/TUTORIAL.md">tutorial</a>, with every file explained and eleven hands-on exercises.</p>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" class="band" aria-labelledby="faq-h">
+  <div class="wrap narrow">
+    <p class="eyebrow">Questions</p>
+    <h2 id="faq-h">Good to know.</h2>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. The plugin is free and its source is public on GitHub. Building a course uses Claude Code, which runs on your own Claude subscription or API account, so that is the only cost. The course sites it makes can be hosted for free on GitHub Pages, Netlify, Vercel or Cloudflare, or shared as a single HTML file.</p>
+    </details>
+    <details>
+      <summary>I'm not technical. Can I use it?</summary>
+      <p>Yes. After the one-time install above, everything happens in a browser form and in plain-English conversation with Claude. You never edit code. Claude opens previews in your browser at each step and asks for your approval in plain words.</p>
+    </details>
+    <details>
+      <summary>How long does a course take to build?</summary>
+      <p>A Demo course takes a single sitting. Larger courses take longer because of the research and independent reviews. Claude estimates the time at Gate 1, after research, before any writing starts.</p>
+    </details>
+    <details>
+      <summary>Can it use my company's internal documents?</summary>
+      <p>Yes. Point it at local folders, meeting transcripts, or Confluence and Jira through an Atlassian connector. Internal courses are marked as such, and the factory refuses to put them on a public host until you confirm access control.</p>
+    </details>
+    <details>
+      <summary>How do I know the content is accurate?</summary>
+      <p>Every claim carries a citation to a rated source. A separate verifier agent re-opens each source and checks the claim against it, and you approve the plan, a sample and the final course. Publishing is refused while any review has open errors.</p>
+    </details>
+    <details>
+      <summary>Can I keep a course up to date?</summary>
+      <p>Yes. Run <code>/course-factory:review-course</code> on it. The factory checks every source for changes and rebuilds only the lessons affected, with a new version number and a "What's new" page.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ CLOSING CTA ============ -->
+<section class="closing" aria-labelledby="close-h">
+  <div class="wrap">
+    <h2 id="close-h">Your next course is one form away.</h2>
+    <p class="sub">Free to use. No coding. You approve every step.</p>
+    <div class="cta center">
+      <a class="btn primary" href="#install">Install Course Factory</a>
+      <a class="btn" href="https://github.com/jacinthpaul/course-factory">View on GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span class="brand small"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>Course <em>Factory</em></span>
+    <span>A plugin for <a href="https://code.claude.com/docs/en/overview">Claude Code</a> by Jacinth Paul.</span>
+    <a href="https://github.com/jacinthpaul/course-factory">Source on GitHub</a>
+  </div>
+</footer>
+
+<script src="landing.js"></script>
+</body>
+</html>

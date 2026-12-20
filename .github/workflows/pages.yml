@@ -1,10 +1,16 @@
-name: Publish courses to GitHub Pages
+name: Publish site to GitHub Pages
 
-# Serves only the courses/ folder; the plugin source is not published.
+# The site is the landing page (landing/) at the root, every published course in
+# courses/ beside it (so course links stay the same), and the sample course from
+# examples/. The plugin source is not published.
 on:
   push:
     branches: [main]
-    paths: ['courses/**', '.github/workflows/pages.yml']
+    paths:
+      - 'landing/**'
+      - 'courses/**'
+      - 'examples/*/site/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,9 +30,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/examples
+          cp -R courses/. _site/
+          rm -rf _site/_briefs
+          for d in examples/*/site; do
+            name=$(basename "$(dirname "$d")")
+            cp -R "$d" "_site/examples/$name"
+          done
+          # The landing page replaces the plain course list at the root.
+          cp -R landing/. _site/
+          touch _site/.nojekyll
+          ls -R _site | head -50
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: courses
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
