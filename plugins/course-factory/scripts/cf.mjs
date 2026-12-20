@@ -12,6 +12,7 @@ import {
   slugify, copyDir, semverBump, parseArgs, fail, sha256,
 } from './lib/util.mjs';
 import { TIERS, validateBrief } from './lib/rules.mjs';
+import * as design from './lib/design.mjs';
 import { validateCourse } from './lib/validate.mjs';
 import { fingerprintSource } from './lib/fingerprint.mjs';
 import { uiCheck } from './lib/uicheck.mjs';
@@ -38,6 +39,10 @@ const HELP = `Course Factory CLI
   quiz-score <courseDir> <M1|extras>                         score the blind answers against the key
   review-status <courseDir>                                  are verifier and quiz-auditor reviews present, current and clean?
   waive <courseDir> <target:where> "<reason>"                record a person's decision to accept one finding
+  design <courseDir> [--accent blue|violet|teal|green|amber|rose|slate|#hex] [--font sans|serif|system]
+         [--text-size standard|large] [--motion full|reduced] [--site-name "Team name"] [--notes "layout wishes"]
+                                                             show or change the site's look (checked for contrast);
+                                                             notes go to the course memory's style rules
   build <courseDir> [--out dir] [--force] [--open [--lesson ID]]
                                                              build the static site into <courseDir>/site; --open opens it
                                                              (an open draft tab reloads by itself on every rebuild)
@@ -156,8 +161,10 @@ function cmdInit(pos, flags) {
   const madeCourseMem = mem.ensureMemory(mem.courseMemoryPath(dir), mem.courseMemoryTemplate(brief, id));
   const factoryMem = mem.factoryMemoryPath(root);
   const madeFactoryMem = mem.ensureMemory(factoryMem, mem.factoryMemoryTemplate());
+  // UI and layout wishes from the brief form become style rules that the ui-designer and writers follow
+  if (madeCourseMem && String(brief.style?.uiNotes || '').trim()) mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `From the brief (look and layout): ${brief.style.uiNotes}`, mem.courseMemoryTemplate(brief, id));
   const ob = brief.onboarding ? { timeBudgetHours: brief.onboarding.timeBudgetHours, techStack: brief.onboarding.techStack, primers: brief.onboarding.primers !== false, materials: onb.materialsReport(brief) } : undefined;
-  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, onboarding: ob,
+  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, design: design.designSummary(brief.style || {}), onboarding: ob,
     memory: { course: mem.courseMemoryPath(dir), factory: factoryMem, created: [madeCourseMem && 'course', madeFactoryMem && 'factory'].filter(Boolean) }, warnings }, null, 2));
 }
 
@@ -518,7 +525,8 @@ function cmdAssemble(pos, flags = {}) {
     language: bp.language || brief.language || 'English',
     objectives: bp.objectives,
     assessments: brief.assessments || {},
-    style: { theme: 'auto', ...(brief.style || {}) },
+    // uiNotes are layout wishes for the writers (copied to memory), not something the site shows
+    style: Object.fromEntries(Object.entries({ theme: 'auto', ...(brief.style || {}) }).filter(([k]) => k !== 'uiNotes')),
     flashcards: !!(bp.extras?.flashcards || brief.assessments?.flashcards),
     hosting: g.clientData ? 'internal' : (g.hosting || 'internal'),
     clientData: !!g.clientData,
@@ -756,6 +764,7 @@ function siteData(course, draft) {
     };
   });
   clean.certificate = hasCertificate(course);
+  clean.design = design.siteDesign(course.style || {});
   delete clean.assessments;
   if (clean.onboarding && course.hosting === 'public') clean.onboarding.links = [];
   return clean;
@@ -794,6 +803,7 @@ function cmdBuild(pos, flags) {
   const draft = course.status === 'sample' ? 'sample' : course.status !== 'published';
   const target = buildSite(dir, course, { out: flags.out, draft });
   console.log(`✔ site built: ${path.join(target, 'index.html')}${draft === 'sample' ? ' (sample preview for the sample gate)' : draft ? ' (draft banner on)' : ''}`);
+  console.log(`  design: ${design.designSummary(course.style || {})}`);
   if (hasCertificate(course)) console.log('  certificate of completion: on (unlocks when every lesson is done)');
   else if (course.depth === 'deep') console.log('  certificate of completion: off (the brief turns it off)');
   if (draft) console.log('  a tab already showing this draft reloads by itself, on the same page');
@@ -1092,6 +1102,32 @@ function memTarget(pos, flags) {
   const brief = readJson(path.join(dir, 'brief.json'), {});
   return { file: mem.courseMemoryPath(dir), sections: mem.COURSE_SECTIONS, template: mem.courseMemoryTemplate(brief, path.basename(dir)), rest: pos.slice(1), dir };
 }
+// ---------- design: change the look of a course after the brief (accent, font, text size, motion, site name) ----------
+const DESIGN_FLAGS = { accent: 'accent', font: 'font', 'text-size': 'textSize', motion: 'motion', 'site-name': 'siteName', notes: 'uiNotes' };
+function cmdDesign(pos, flags) {
+  const dir = courseDirArg(pos);
+  const briefFile = path.join(dir, 'brief.json');
+  const brief = readJson(briefFile);
+  const next = { ...(brief.style || {}) };
+  let changed = 0;
+  for (const [flag, key] of Object.entries(DESIGN_FLAGS)) if (flags[flag] !== undefined && flags[flag] !== true) { next[key] = String(flags[flag]); changed++; }
+  if (changed) {
+    const bad = design.designFindings(next);
+    if (bad.length) { printIssues({ errors: bad, warnings: [] }); fail('design not changed'); }
+    if (next.uiNotes && mem.looksSecret(next.uiNotes)) fail('those notes look like they contain a credential; memory never stores secrets');
+    brief.style = next;
+    writeJson(briefFile, brief);
+    if (flags.notes && flags.notes !== true) mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `Look and layout: ${flags.notes}`, mem.courseMemoryTemplate(brief, path.basename(dir)));
+    log(dir, 'design', design.designSummary(next));
+    console.log(`✔ design updated: ${design.designSummary(next)}`);
+    console.log('  run cf assemble, then cf build, to see it (an open draft tab reloads by itself); after Gate 2 the new look needs Gate 2 again');
+  } else {
+    console.log(`Design: ${design.designSummary(next)}`);
+    console.log(`  accents: ${Object.keys(design.ACCENTS).join(', ')}, or a hex colour with ${design.MIN_CONTRAST}:1 contrast`);
+    for (const [k, v] of Object.entries(design.DESIGN_OPTIONS)) console.log(`  ${k}: ${v.join(', ')}`);
+  }
+}
+
 function cmdNote(pos, flags) {
   const t = memTarget(pos, flags);
   const [key, ...words] = t.rest;
@@ -1217,6 +1253,7 @@ const [cmd, ...rest] = process.argv.slice(2);
 const { pos, flags } = parseArgs(rest);
 const run = {
   init: () => cmdInit(pos, flags),
+  design: () => cmdDesign(pos, flags),
   sources: () => cmdSources(pos),
   blueprint: () => cmdBlueprint(pos),
   assemble: () => cmdAssemble(pos, flags),

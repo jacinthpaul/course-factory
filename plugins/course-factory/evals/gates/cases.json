@@ -4459,6 +4459,212 @@
           ]
         }
       ]
+    },
+    {
+      "id": "design-brief-to-site",
+      "what": "Look-and-feel choices in the brief reach the built site: accent, font, text size, motion and site name",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style",
+          "value": {
+            "tone": "practitioner",
+            "visuals": "diagrams",
+            "theme": "auto",
+            "accent": "teal",
+            "font": "serif",
+            "textSize": "large",
+            "motion": "reduced",
+            "siteName": "Platform Academy",
+            "uiNotes": "More diagrams, fewer tables"
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "design: accent teal, serif font, large text, reduced motion, site name \"Platform Academy\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-contrast-refused",
+      "what": "A custom accent too light to read (yellow on a white page) is refused, with a darker shade suggested",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.accent",
+          "value": "#f5d90a"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "design-contrast"
+          ]
+        },
+        {
+          "args": [
+            "design",
+            "--accent",
+            "#f5d90a"
+          ],
+          "exit": 1,
+          "stdout": [
+            "design-contrast",
+            "darker shade, such as #"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-readable-custom-ok",
+      "what": "A dark enough custom accent passes and is applied",
+      "run": [
+        {
+          "args": [
+            "design",
+            "--accent",
+            "#1d4ed8"
+          ],
+          "exit": 0,
+          "stdout": [
+            "design updated: accent #1d4ed8"
+          ]
+        },
+        {
+          "args": [
+            "design"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Design: accent #1d4ed8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-unknown-options",
+      "what": "An unknown font or accent and a site name too long for the top bar are refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.font",
+          "value": "comic"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.accent",
+          "value": "neon"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.siteName",
+          "value": "The Extremely Long Name Of Our Learning Academy"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "design-option",
+            "design-site-name"
+          ]
+        },
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 1,
+          "stdout": [
+            "style.font",
+            "style.accent",
+            "style.siteName"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-notes-to-memory",
+      "what": "Layout wishes from the brief become style rules in the new course's memory, which every writer and the UI designer get",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.uiNotes",
+          "value": "More diagrams, fewer tables; one worked example per lesson"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"design\": \"accent blue"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "stdout": [
+            "From the brief \\(look and layout\\): More diagrams, fewer tables"
+          ]
+        }
+      ]
     }
   ]
 }

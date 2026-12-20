@@ -56,7 +56,11 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
     { "kind": "transcripts", "enabled": false, "details": "" },
     { "kind": "upload", "enabled": false, "details": "" }
   ],
-  "style": { "tone": "practitioner", "visuals": "diagrams", "theme": "auto" },
+  "style": {
+    "tone": "practitioner", "visuals": "diagrams", "theme": "auto",
+    "accent": "teal", "font": "sans", "textSize": "standard", "motion": "full",
+    "siteName": "", "uiNotes": "More diagrams, fewer tables"
+  },
   "governance": {
     "gate1Reviewer": "", "gate2Reviewer": "",
     "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
@@ -72,6 +76,14 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `sources`: in priority order. The higher one wins when sources disagree. `kind`: `web`, `confluence`, `folder`, `file`, `jira`, `transcripts`, `upload`.
 - `governance.hosting`: `internal` | `public`. `clientData: true` forces `internal`.
 - `style.theme`: `auto` (follows the learner's light or dark setting) | `light` | `dark`. The learner can still switch with the theme button. Briefs from before v1.0 used `electric`, `electric-light` and `electric-dark`; these still work and mean the same.
+- Look and feel (brief form step 06b, or `cf design` later; all optional, see `ui.md` → Look and feel):
+  - `style.accent`: `blue` (default) | `violet` | `teal` | `green` | `amber` | `rose` | `slate`, or a hex colour such as `#1d4ed8`. A hex colour must reach 4.5:1 contrast on the light page; `cf validate` blocks it otherwise (`design-contrast`) and suggests a darker shade. Dark-theme colours are derived and checked in code.
+  - `style.font`: `sans` (Inter, default) | `serif` (a book-like serif for lesson text and headings) | `system` (the device's own font).
+  - `style.textSize`: `standard` | `large` (lesson text about 12% larger).
+  - `style.motion`: `full` | `reduced` (no celebration animation, no smooth scrolling, for every learner).
+  - `style.siteName`: up to 30 characters shown at the top left instead of "Course Factory" (`design-site-name`).
+  - `style.uiNotes`: layout and design wishes in the person's words. `cf init` copies them into the course memory's **Style and format** section, so the ui-designer and the writers follow them. Never shown on the site.
+  Unknown values are refused (`design-option`), by `cf init` for the brief and by `cf validate` for the course.
 - `assessments.certificate` (Deep dive only): a certificate of completion that unlocks when every lesson is done; the learner adds their name. On by default for `deep`; `false` turns it off. Shorter tiers never have one (see `ui.md`).
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.

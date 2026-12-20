@@ -369,6 +369,17 @@ figcaption { text-align: center; color: var(--muted); font-size: 14.5px; margin-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
 }
+
+/* ---------- design preferences from the brief (brief.style): set as data- attributes on <html> by app.js ----------
+   The accent colours arrive as tokens (checked for contrast by cf validate) and are set inline on <html>. */
+:root { --serif: "Source Serif 4", "Iowan Old Style", Georgia, Cambria, "Times New Roman", serif; }
+[data-font="serif"] .prose, [data-font="serif"] h1, [data-font="serif"] .sec-h, [data-font="serif"] .prose h3 { font-family: var(--serif); }
+[data-font="serif"] .sec-h { letter-spacing: -0.01em; }
+[data-font="serif"] .prose { letter-spacing: 0; }
+[data-font="system"] { --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+[data-text="large"] .prose { font-size: 1.12em; line-height: 1.75; }
+[data-text="large"] .prose p, [data-text="large"] .prose ul, [data-text="large"] .prose ol, [data-text="large"] .prose blockquote { max-width: 740px; }
+[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after { transition: none !important; scroll-behavior: auto !important; animation: none !important; }
 @media print {
   .top, .readbar, .side, .foot, .no-print, .draftbar, .pager, .cta, .namecard, .celebrate, .lfb { display: none !important; }
   .cert { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

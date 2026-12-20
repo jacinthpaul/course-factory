@@ -2,12 +2,15 @@
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
-**New in v1.6: three more answer giveaways blocked in code**
+**New in v1.6: choose the look of your course, and three more answer giveaways blocked in code**
+- **Look and feel in the brief form.** A new step (06b) asks for an accent colour (blue, violet, teal, green, amber, rose, slate, or your own), a reading font (clean sans, book-like serif, or the device's own), text size, calm motion, a name for the top bar and any layout wishes, with a live preview. The site applies them in light and dark. Your own colour must be readable: the form and `cf validate` refuse one under 4.5:1 contrast and suggest a darker shade.
+- **Layout wishes reach the agents.** Notes such as "more diagrams, fewer tables" go into the course memory's Style and format rules, so the ui-designer and every writer follow them.
+- **`cf design <courseDir>`** shows or changes the look after the brief, with the same checks. The ui-designer uses it when you ask for a visual change at the Sample gate or Gate 2.
 - **The only hedged option.** `cf check` blocks a question whose correct option is the only one with a qualifier such as "usually", "often", "may" or "in most cases". Test-wise learners pick the qualified option, because careful writers hedge the true statement. A hedge shared with a distractor is fine. The words live in `references/quality-rules.json` (`answerCues.hedgeWords`).
 - **"a" or "an" at the end of the stem.** A stem like "The policy calls for an" that fits the correct option and not every distractor is blocked; put the article inside each option instead.
 - **Repeated questions.** `cf validate` blocks a question whose stem shares 80% or more of its words with another question in the course, such as a final-exam question copied from a lesson quiz. A learner who remembers the earlier question can answer it without understanding the idea.
 - **Removed:** the company-specific hosting target and its 2 gate cases, so the public repository carries no company or client material.
-- **Evals:** 4 new gate cases and 2 removed (90 in all), including one that confirms a hedge shared with a distractor still passes.
+- **Evals:** 9 new gate cases and 2 removed (95 in all): 5 for the look and feel (brief to site, an unreadable colour refused, a readable one applied, unknown options refused, layout wishes reaching memory) and 4 for answer cues, including one that confirms a hedge shared with a distractor still passes.
 
 **New in v1.5: learner feedback, and a process audit before every publish**
 - **Give feedback page on every course site.** Learners rate the course (1 to 5), say what worked and what should change, and answer "Was this lesson helpful?" at the end of each lesson. The site also keeps each learner's first answer to every quiz question. It all stays in the learner's browser until they click **Download feedback file** (or **Copy it instead**) and send it to the course owner, at the email in the brief (`feedback.email`, a new optional field in the brief form) if there is one. No name is included, and the site needs no server, so it works on any host.
@@ -184,9 +187,9 @@ course-factory/
   references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json
   scripts/cf.mjs   deterministic CLI: init, sources, blueprint, check, assemble, validate, ui-check, quiz-blind,
                    quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
-                   log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs and onboarding.mjs among them)
+                   design, log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs, design.mjs and onboarding.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
-  ui/intake.html   the brief form (cf intake opens a prefilled copy)
+  ui/intake.html   the brief form, with the look-and-feel step (cf intake opens a prefilled copy)
   evals/           gate cases, agent cases, the Orion fixture and its inbox of traps (see evals/README.md)
 ```
 
