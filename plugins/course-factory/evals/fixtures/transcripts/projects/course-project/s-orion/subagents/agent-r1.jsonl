@@ -1,0 +1,1 @@
+{"type": "assistant", "timestamp": "2026-12-17T09:10:00.000Z", "requestId": "req_r1", "isSidechain": true, "cwd": "{{DIR}}", "sessionId": "s-orion", "message": {"id": "msg_r1", "model": "claude-sonnet-5-5", "role": "assistant", "usage": {"input_tokens": 500000, "output_tokens": 50000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 2000000}}, "agentId": "r1"}

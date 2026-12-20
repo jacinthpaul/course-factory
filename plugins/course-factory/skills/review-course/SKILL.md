@@ -94,6 +94,6 @@ Run `CF validate`, then `CF build <courseDir> --open --lesson <first changed les
 ```
 CF publish <courseDir> --plan <courseDir>/review/<date>/change-plan.json --bump minor
 ```
-(`--bump major` for a depth change.) It opens the new version in the person's browser when it is done. The changelog entry feeds the site's "What's new" page; the old version is archived under `archive/`.
+(`--bump major` for a depth change.) It opens the new version in the person's browser when it is done, then prints the token and cost report for this Review & update run (from `review-start` to now) and saves it to `<courseDir>/usage/v<version>.md`. The changelog entry feeds the site's "What's new" page; the old version is archived under `archive/`.
 
-Finish with: the new version, what changed in two or three lines, the site path, and the next review date. If `cf status` shows the course live somewhere (the `live` column), say that the hosted copy still shows the old version and offer `/course-factory:deploy-course` to update it to the same target.
+Finish with: the new version, what changed in two or three lines, the site path, the next review date, and the report's phase table (Phase, Tokens, USD, INR) with its total, as `cf publish` printed it. If `cf status` shows the course live somewhere (the `live` column), say that the hosted copy still shows the old version and offer `/course-factory:deploy-course` to update it to the same target.

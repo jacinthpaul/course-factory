@@ -4665,6 +4665,114 @@
           ]
         }
       ]
+    },
+    {
+      "id": "usage-report-counts-course",
+      "what": "The token and cost report counts the course's main conversation and subagents once each, by phase, agent and model, priced in USD and INR; skips other folders, messages before the build and repeated lines; flags a model with no price",
+      "mutate": [
+        {
+          "op": "transcripts"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "usage",
+            "{{DIR}}",
+            "--claude-dir",
+            "{{DIR}}/_claude",
+            "--inr-rate",
+            "90"
+          ],
+          "exit": 0,
+          "stdout": [
+            "about \\*\\*4\\.63M tokens\\*\\*, \\*\\*\\$7\\.02\\*\\* \\(\\*\\*₹632\\*\\*\\)",
+            "\\| Research and blueprint +\\| +~3\\.86M \\| +\\$4\\.10 \\| +₹369 \\|",
+            "\\| Writing, UI pass and reviews +\\| +~775k \\| +\\$2\\.92\\* \\|",
+            "\\| Main conversation +\\| +~1\\.32M \\| +\\$2\\.52\\*",
+            "\\| researcher +\\| +~2\\.55M \\| +\\$1\\.70 \\|",
+            "\\| lesson-writer +\\| +~750k \\| +\\$2\\.80 \\|",
+            "\\| verifier +\\| +~12k \\|",
+            "no price is known for claude-mystery-1",
+            "1 USD = ₹90",
+            "not billed per token"
+          ],
+          "notStdout": [
+            "<synthetic>",
+            "~1[48]\\.\\d+M"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usage-report-after-publish",
+      "what": "Publishing prints the token and cost report and keeps a copy for the version",
+      "mutate": [
+        {
+          "op": "transcripts"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--claude-dir",
+            "{{DIR}}/_claude"
+          ],
+          "exit": 0,
+          "stdout": [
+            "published v1\\.0\\.0",
+            "Token usage and approximate cost",
+            "\\*\\*\\$7\\.02\\*\\*",
+            "usage.v1\\.0\\.0\\.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usage-missing-never-blocks",
+      "what": "With no transcripts on the machine, publishing still succeeds and the report says where to run it",
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline"
+          ],
+          "exit": 0,
+          "stdout": [
+            "published v1\\.0\\.0",
+            "No Claude Code usage was found"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "usage-bad-inr-rate",
+      "what": "A conversion rate that is not a positive number is refused",
+      "mutate": [
+        {
+          "op": "transcripts"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "usage",
+            "{{DIR}}",
+            "--claude-dir",
+            "{{DIR}}/_claude",
+            "--inr-rate",
+            "abc"
+          ],
+          "exit": 1,
+          "stdout": [
+            "--inr-rate must be a positive number"
+          ]
+        }
+      ]
     }
   ]
 }
