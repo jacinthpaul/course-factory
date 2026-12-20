@@ -159,6 +159,14 @@ Run these from the folder where your courses should live. Each course gets its o
 - **What it cost, at a glance.** When a course is published, you get a table of the tokens it used and the approximate cost in USD and INR, by phase (research, sample, writing and reviews, publish), by agent and by model. It is read from Claude Code's own transcripts on your machine, so nothing is estimated and nothing is sent anywhere. Run `cf usage courses/<id>` any time for the running total.
 - **Evals for the factory.** 99 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
+## Courses built with it
+
+| Course | Type | For |
+| --- | --- | --- |
+| [CCDV-P Exam Prep](https://jacinthpaul.github.io/course-factory/ccdvp-exam-prep/) | Certification prep · 23 lessons, 89 scenario questions, 20-question mock exam, cheat sheets | Developers preparing for the Claude Certified Developer – Professional exam |
+| [Rattle for Tech Leaders](https://jacinthpaul.github.io/course-factory/rattle-for-tech-leaders/) | General topic · 17 lessons, about 2 hours | Tech leaders |
+| [How to Write Effective Evals](https://jacinthpaul.github.io/course-factory/examples/how-to-write-effective-evals/) | Sample course · its whole workspace is in [examples/](examples/how-to-write-effective-evals) | Anyone trying the factory |
+
 ## What's in this repository
 
 ```
