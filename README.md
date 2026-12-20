@@ -158,6 +158,14 @@ Run these from the folder where your courses should live. Each course gets its o
 - **Independent reviews.** A verifier checks each claim against its source; a quiz-auditor answers every question without the lesson to catch guessable ones, then checks the key. Publishing is refused while any review is missing, out of date or has open errors.
 - **Evals for the factory.** 95 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
+## Courses built with it
+
+| Course | Type | For |
+| --- | --- | --- |
+| [CCDV-P Exam Prep](https://jacinthpaul.github.io/course-factory/ccdvp-exam-prep/) | Certification prep · 23 lessons, 89 scenario questions, 20-question mock exam, cheat sheets | Developers preparing for the Claude Certified Developer – Professional exam |
+| [Rattle for Tech Leaders](https://jacinthpaul.github.io/course-factory/rattle-for-tech-leaders/) | General topic · 17 lessons, about 2 hours | Tech leaders |
+| [How to Write Effective Evals](https://jacinthpaul.github.io/course-factory/examples/how-to-write-effective-evals/) | Sample course · its whole workspace is in [examples/](examples/how-to-write-effective-evals) | Anyone trying the factory |
+
 ## What's in this repository
 
 ```
