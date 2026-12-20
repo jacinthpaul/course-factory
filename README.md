@@ -1,12 +1,121 @@
-# Course Factory
+<div align="center">
 
-**Website: [jacinthpaul.github.io/course-factory](https://jacinthpaul.github.io/course-factory/)**, with live courses, install steps and an FAQ.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="Course Factory" width="560">
+</picture>
 
-A free, open-source Claude Code plugin that turns a topic into a verified, static course website: modules, lessons with cited sources, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It works for certification prep, project onboarding and general topics, and it can revisit a course months later and update only what changed.
+<h3>Turn any topic into a verified, cited course website.<br>A free, open-source Claude Code plugin.</h3>
+
+<p>
+  <a href="https://jacinthpaul.github.io/course-factory/"><img alt="website" src="https://img.shields.io/badge/website-live-2f63f0?style=flat-square"></a>
+  <a href="plugins/course-factory/.claude-plugin/plugin.json"><img alt="version" src="https://img.shields.io/badge/plugin-v1.6.0-7a4bea?style=flat-square"></a>
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
+  <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square">
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square"></a>
+</p>
+
+<p>
+  <a href="https://jacinthpaul.github.io/course-factory/"><b>Website</b></a> &middot;
+  <a href="#install">Install</a> &middot;
+  <a href="docs/TUTORIAL.md">Tutorial</a> &middot;
+  <a href="plugins/course-factory/README.md">Plugin docs</a> &middot;
+  <a href="examples/how-to-write-effective-evals">Example course</a> &middot;
+  <a href="https://github.com/jacinthpaul/course-factory">GitHub</a>
+</p>
+
+<a href="https://jacinthpaul.github.io/course-factory/"><img alt="Visit the Course Factory website" src="https://img.shields.io/badge/Visit%20the%20website%20%E2%86%92-jacinthpaul.github.io%2Fcourse--factory-2f63f0?style=for-the-badge"></a>
+
+<br><br>
+
+<a href="https://jacinthpaul.github.io/course-factory/">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="landing/assets/course-dark.jpg">
+  <img src="landing/assets/course-light.jpg" alt="A course built with Course Factory" width="860">
+</picture>
+</a>
+
+</div>
+
+<br>
+
+Course Factory is a free, open-source Claude Code plugin that turns a topic into a verified, static course website: modules, lessons with cited sources, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It works for certification prep, project onboarding and general topics, and it can revisit a course months later and update only what changed.
 
 You give it a topic and your preferences. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on a blueprint, shows you one sample module before writing the rest, has every module checked independently, and publishes only after you approve the result. Each module ends with the original papers or standards its ideas come from, and when the course is ready it helps you share it: on GitHub Pages, Vercel, Netlify, an intranet, or as a single HTML file. It remembers your preferences and decisions, so the rest of the course, and the next course, follow them.
 
+## Highlights
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🧭 Three human gates
+Nothing is written before you approve the blueprint, one sample module comes before the rest, and nothing is published without your sign-off.
+
+</td>
+<td width="33%" valign="top">
+
+### 🔎 Every claim cited
+Lessons link each claim to a rated source. Uncited passages fail the checks, and exam-dump sites are rejected.
+
+</td>
+<td width="33%" valign="top">
+
+### ✅ Independently reviewed
+A verifier checks claims against sources; a quiz-auditor answers every question blind. Publishing is refused while reviews are open.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+### 🔄 Stays up to date
+Revisit a course months later: it re-checks every source and rebuilds only what changed.
+
+</td>
+<td width="33%" valign="top">
+
+### 🚀 Share anywhere
+GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, or one HTML file.
+
+</td>
+<td width="33%" valign="top">
+
+### 🧠 Memory you can read
+Plain-markdown memory of your purpose, decisions and style rules, followed by every writer and reviewer.
+
+</td>
+</tr>
+</table>
+
+## How it works
+
+```mermaid
+flowchart LR
+    A([Topic + sources]) --> B[Research]
+    B --> C{{Gate 1<br/>Approve blueprint}}
+    C --> D[Sample module]
+    D --> E{{Gate 2<br/>Approve sample}}
+    E --> F[Write the rest]
+    F --> G[Independent<br/>verification + quiz audit]
+    G --> H{{Gate 3<br/>Approve course}}
+    H --> I([Published static site])
+```
+
 ![Course Factory architecture: inputs, skills, agents, code checks and human gates](docs/architecture.png)
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><a href="https://jacinthpaul.github.io/course-factory/"><picture><source media="(prefers-color-scheme: dark)" srcset="landing/assets/intake-dark.jpg"><img src="landing/assets/intake-light.jpg" alt="The brief form"></picture></a><br><sub><b>The brief form</b>: tell it what you need</sub></td>
+<td width="50%"><a href="https://jacinthpaul.github.io/course-factory/"><picture><source media="(prefers-color-scheme: dark)" srcset="landing/assets/lesson-dark.jpg"><img src="landing/assets/lesson-light.jpg" alt="A lesson page"></picture></a><br><sub><b>A lesson</b>: cited, with an "In this lesson" sidebar</sub></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://jacinthpaul.github.io/course-factory/"><picture><source media="(prefers-color-scheme: dark)" srcset="landing/assets/quiz-dark.jpg"><img src="landing/assets/quiz-light.jpg" alt="A quiz"></picture></a><br><sub><b>Quizzes</b>: MCQs with explanations</sub></td>
+<td width="50%"><a href="https://jacinthpaul.github.io/course-factory/"><picture><source media="(prefers-color-scheme: dark)" srcset="landing/assets/course-dark.jpg"><img src="landing/assets/course-light.jpg" alt="A course home page"></picture></a><br><sub><b>The course</b>: modules, glossary, flashcards, exam</sub></td>
+</tr>
+</table>
 
 ## Install
 
@@ -34,7 +143,8 @@ Run these from the folder where your courses should live. Each course gets its o
 | `/course-factory:course-library` | Lists your courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Checks the factory itself: gates, agents, end to end, or a process audit of a real course |
 
-**Showing it to someone?** Choose the **Demo** depth (5–10 minutes, one module with one or two lessons). The whole pipeline runs, including both human gates and the independent reviews, and the result is a real course site, small enough to build and review live.
+> [!TIP]
+> **Showing it to someone?** Choose the **Demo** depth (5–10 minutes, one module with one or two lessons). The whole pipeline runs, including both human gates and the independent reviews, and the result is a real course site, small enough to build and review live.
 
 ## How it keeps quality up
 
@@ -69,3 +179,13 @@ The course site is a clean, reading-first design in light and dark, in the accen
 ## Licence
 
 Course Factory is free and open source under the [Apache License 2.0](LICENSE). The vendored UUI theme files in the sample course's archived releases keep their own MIT licence notices.
+
+<br>
+
+<div align="center">
+
+**[jacinthpaul.github.io/course-factory](https://jacinthpaul.github.io/course-factory/)** &nbsp;·&nbsp; [GitHub repository](https://github.com/jacinthpaul/course-factory) &nbsp;·&nbsp; [Tutorial](docs/TUTORIAL.md)
+
+<sub>Built with Claude Code. Released under the Apache License 2.0.</sub>
+
+</div>
