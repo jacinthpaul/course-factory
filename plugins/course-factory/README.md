@@ -1,6 +1,16 @@
-# Course Factory (v1.5)
+# Course Factory (v1.6)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.6: choose the look of your course, and three more answer giveaways blocked in code**
+- **Look and feel in the brief form.** A new step (06b) asks for an accent colour (blue, violet, teal, green, amber, rose, slate, or your own), a reading font (clean sans, book-like serif, or the device's own), text size, calm motion, a name for the top bar and any layout wishes, with a live preview. The site applies them in light and dark. Your own colour must be readable: the form and `cf validate` refuse one under 4.5:1 contrast and suggest a darker shade.
+- **Layout wishes reach the agents.** Notes such as "more diagrams, fewer tables" go into the course memory's Style and format rules, so the ui-designer and every writer follow them.
+- **`cf design <courseDir>`** shows or changes the look after the brief, with the same checks. The ui-designer uses it when you ask for a visual change at the Sample gate or Gate 2.
+- **The only hedged option.** `cf check` blocks a question whose correct option is the only one with a qualifier such as "usually", "often", "may" or "in most cases". Test-wise learners pick the qualified option, because careful writers hedge the true statement. A hedge shared with a distractor is fine. The words live in `references/quality-rules.json` (`answerCues.hedgeWords`).
+- **"a" or "an" at the end of the stem.** A stem like "The policy calls for an" that fits the correct option and not every distractor is blocked; put the article inside each option instead.
+- **Repeated questions.** `cf validate` blocks a question whose stem shares 80% or more of its words with another question in the course, such as a final-exam question copied from a lesson quiz. A learner who remembers the earlier question can answer it without understanding the idea.
+- **Removed:** the company-specific hosting target and its 2 gate cases, so the public repository carries no company or client material.
+- **Evals:** 9 new gate cases and 2 removed (95 in all): 5 for the look and feel (brief to site, an unreadable colour refused, a readable one applied, unknown options refused, layout wishes reaching memory) and 4 for answer cues, including one that confirms a hedge shared with a distractor still passes.
 
 **New in v1.5: learner feedback, and a process audit before every publish**
 - **Give feedback page on every course site.** Learners rate the course (1 to 5), say what worked and what should change, and answer "Was this lesson helpful?" at the end of each lesson. The site also keeps each learner's first answer to every quiz question. It all stays in the learner's browser until they click **Download feedback file** (or **Copy it instead**) and send it to the course owner, at the email in the brief (`feedback.email`, a new optional field in the brief form) if there is one. No name is included, and the site needs no server, so it works on any host.
@@ -24,11 +34,9 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
 - **`cf intake`** writes the prefilled form to `courses/_briefs/intake.html` and opens it with the default browser (Windows, macOS, Linux); **`cf intake --find`** finds the newest saved `course-brief-*.json`.
 - **Evals:** 2 new gate cases (83 in all) for the prefilled form and finding the saved brief.
 
-**New in v1.1: EPAM OneHub Play, and readable diagrams**
-- **`cf package --target onehub`** prepares a course for EPAM OneHub Play: the whole course as one checked HTML file (Play's "Update via Copilot" works on HTML projects), plus the upload and access steps. Play always needs the EPAM sign-in; each project is "Only me and invited" or "Everyone at EPAM", and for a course with client data the check recommends "Only me and invited". Add `--embed-mermaid` when the course has diagrams. `/course-factory:deploy-course` offers it for internal courses and, with your go-ahead, uploads it in your browser, publishes it and sets the access you chose.
-- **Wide diagrams stay readable:** they keep at least 80% of their natural size and scroll sideways in their card instead of shrinking to fit. Diagram labels are drawn as SVG text, so a host page's own styles (Play adds some) cannot clip them, and diagrams wait for the web fonts before measuring.
+**New in v1.1: readable diagrams**
+- **Wide diagrams stay readable:** they keep at least 80% of their natural size and scroll sideways in their card instead of shrinking to fit. Diagram labels are drawn as SVG text, so a host page's own styles cannot clip them, and diagrams wait for the web fonts before measuring.
 - The site's small uppercase labels use the class `eyebrow`, so they no longer collide with Mermaid's own `label` class inside diagrams.
-- **Evals:** 2 new gate cases (81 in all) for the OneHub package and its client-data advice.
 
 **v1.0, the baseline release: a new course site design, a celebration and a certificate**
 
@@ -86,7 +94,7 @@ v1.0 is the first stable baseline: everything below (v0.1 to v0.7) plus the chan
   - Agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
-**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the EPAM UUI Electric look; v1.0 has its own design).
+**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the UUI Electric look; v1.0 has its own design).
 
 Works for three kinds of course:
 - **Certification prep:** the official exam guide sets the modules and their weights; original exam-style questions.
@@ -120,7 +128,7 @@ Run these from the project folder where your courses should live. Each course ge
 | `/course-factory:new-course` | Opens the brief form in your browser (or, if you prefer, runs a short interview), then runs the full pipeline |
 | `/course-factory:new-course path/to/course-brief.json` | Starts from a brief you saved with the form |
 | `/course-factory:review-course courses/<id>` | Review & update: health check, change plan, rebuild, new version |
-| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: EPAM OneHub Play, GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
+| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
 | `/course-factory:course-library` | Lists courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Runs the factory's own evals: `gates` (seconds, no model calls), `agents`, `e2e`, or `trail courses/<id>` |
 
@@ -161,7 +169,7 @@ Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source sho
 ## Guardrails built in
 
 - Nothing is written before Gate 1, nothing beyond the sample is written before the Sample gate, and nothing is published before Gate 2. `cf publish` refuses if Gate 2 approval is older than the content, or if any review is missing, stale or has open errors.
-- `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
+- `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", a correct option that is the only hedged one, a stem ending in "a" or "an" that fits only some options, questions that repeat another question, duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
 - Writing rules cover grounding, paraphrasing (no copied passages), plain style, redaction for project and client content, and original questions only for certifications.
 - Local file paths are stripped from the published site. Memory files are never part of the site.
 - `cf deploy-check` refuses to share a draft, a stale site, a site with something that looks like a credential or a local path, or an internal course on a public-by-default host without confirmed access control. Deploy steps are written next to the package, never inside it.
@@ -179,9 +187,9 @@ course-factory/
   references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json
   scripts/cf.mjs   deterministic CLI: init, sources, blueprint, check, assemble, validate, ui-check, quiz-blind,
                    quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
-                   log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs and onboarding.mjs among them)
+                   design, log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs, design.mjs and onboarding.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
-  ui/intake.html   the brief form (cf intake opens a prefilled copy)
+  ui/intake.html   the brief form, with the look-and-feel step (cf intake opens a prefilled copy)
   evals/           gate cases, agent cases, the Orion fixture and its inbox of traps (see evals/README.md)
 ```
 

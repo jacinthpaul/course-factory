@@ -84,6 +84,26 @@ textarea{resize:vertical}
 .pill:hover span{border-color:var(--faint)}
 .pill input:checked+span{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .pill input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* look and feel */
+.sw{position:relative}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sw span{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);font-size:14.5px;font-weight:500}
+.sw span i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw:hover span{border-color:var(--faint)}
+.sw input:checked+span{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.custom-c{display:flex;gap:10px;align-items:center;margin-top:10px}
+.custom-c[hidden]{display:none}
+.custom-c input[type=color]{width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--raise);cursor:pointer}
+.lookprev{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--raise)}
+.lookprev .pb{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:10px}
+.lookprev .pb i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--pa),var(--pa2))}
+.lookprev .ph{font-size:1.25rem;font-weight:750;letter-spacing:-.02em;margin:0 0 6px}
+.lookprev p{margin:0 0 10px;color:var(--fg-2)}
+.lookprev a{color:var(--pa);font-weight:600}
+.lookprev .pbtn{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:999px;background:var(--pa);color:#fff;font-size:14px;font-weight:600}
+.lookprev.serif .ph,.lookprev.serif p{font-family:"Source Serif 4",Georgia,Cambria,serif}
+.lookprev.large p{font-size:1.12em}
 /* checkboxes */
 input[type=checkbox]{width:18px;height:18px;margin:0;flex:none;accent-color:var(--accent);cursor:pointer}
 .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -243,6 +263,23 @@ Glossary and cheat sheet</span></span></label>
 </div>
 </section>
 
+<section aria-labelledby="h6b" class="stack">
+<h2 id="h6b" style="margin:0"><span class="step">06b</span>Look and feel</h2>
+<div><span class="l" id="accent-l">Accent colour</span>
+<div class="pills" id="accents" role="radiogroup" aria-labelledby="accent-l"></div>
+<div class="custom-c" id="custom-wrap" hidden><input type="color" id="customColor" value="#1a73e8" aria-label="Custom accent colour"><span class="hint" id="custom-hint" style="margin:0"></span></div>
+<p class="hint">Links, buttons, progress and diagrams use it, in light and dark. Every colour is checked so text stays readable.</p></div>
+<div class="g3">
+<div><label class="l" for="font">Reading font</label><select id="font"><option value="sans">Clean sans (Inter)</option><option value="serif">Book-like serif for lessons</option><option value="system">The device's own font (no web fonts)</option></select></div>
+<div><label class="l" for="textSize">Text size</label><select id="textSize"><option value="standard">Standard</option><option value="large">Large, easier to read</option></select></div>
+<div><label class="l" for="motion">Motion</label><select id="motion"><option value="full">Normal</option><option value="reduced">Calm, no animation</option></select></div>
+</div>
+<div><label class="l" for="siteName">Name in the top bar (optional)</label><input type="text" id="siteName" maxlength="30" placeholder="e.g. Platform Team Academy (shows Course Factory when empty)"></div>
+<div><label class="l" for="uiNotes">Layout and design wishes (optional)</label><textarea id="uiNotes" rows="2" placeholder="e.g. More diagrams, fewer tables; one worked example per lesson; short paragraphs"></textarea>
+<p class="hint">Saved as style rules in the course memory. The UI designer and the writers follow them in every lesson.</p></div>
+<div class="lookprev" id="lookprev" aria-hidden="true"><div class="pb"><i></i><span id="pv-name">Course Factory</span></div><p class="ph">A lesson heading looks like this</p><p>Body text reads like this, with <a>a link</a> in the accent colour.</p><span class="pbtn">Next lesson</span></div>
+</section>
+
 <section aria-labelledby="h7s" class="stack">
 <h2 id="h7s" style="margin:0"><span class="step">07</span>Review, publish and upkeep</h2>
 <div class="g2">
@@ -368,6 +405,32 @@ Glossary and cheat sheet</span></span></label>
       techStack: $('obStack').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean), materials: materials };
   }
 
+  // Look and feel: named accents (light-theme colours; the site derives the dark ones) or a custom colour checked for contrast
+  var ACCENTS = [['blue', '#2f63f0', 'Blue'], ['violet', '#6a3fd6', 'Violet'], ['teal', '#0b7468', 'Teal'], ['green', '#1d7a3e', 'Green'], ['amber', '#9a5200', 'Amber'], ['rose', '#c0265a', 'Rose'], ['slate', '#475569', 'Slate'], ['custom', '', 'Custom']];
+  $('accents').innerHTML = ACCENTS.map(function (a, i) {
+    return '<label class="sw"><input type="radio" name="accent" value="' + a[0] + '"' + (i === 0 ? ' checked' : '') + '><span><i style="--c:' + (a[1] || 'conic-gradient(#e33,#fb3,#3b5,#38f,#a3f,#e33)') + '"></i>' + a[2] + '</span></label>';
+  }).join('');
+  function lum(hex) { return [1, 3, 5].map(function (i) { var c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }).reduce(function (s, c, i) { return s + c * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function readable(hex) { return Math.min(contrast(hex, '#fafafa'), contrast(hex, '#f2f2f4'), contrast(hex, '#ffffff')) >= 4.5; }
+  function accentValue() { var a = val('accent') || 'blue'; return a === 'custom' ? $('customColor').value.toLowerCase() : a; }
+  function accentHex() { var a = accentValue(); if (a.charAt(0) === '#') return a; for (var i = 0; i < ACCENTS.length; i++) if (ACCENTS[i][0] === a) return ACCENTS[i][1]; return '#2f63f0'; }
+  function drawLook() {
+    var custom = val('accent') === 'custom', hex = accentHex(), ok = readable(hex);
+    $('custom-wrap').hidden = !custom;
+    $('custom-hint').textContent = custom ? (ok ? 'Readable on the light page (' + contrast(hex, '#fafafa').toFixed(1) + ':1).' : 'Too light to read on the light page (' + contrast(hex, '#fafafa').toFixed(1) + ':1, needs 4.5:1). Pick a darker shade.') : '';
+    $('custom-hint').style.color = custom && !ok ? 'var(--red)' : '';
+    var p = $('lookprev'); p.style.setProperty('--pa', hex); p.style.setProperty('--pa2', hex);
+    p.className = 'lookprev' + ($('font').value === 'serif' ? ' serif' : '') + ($('textSize').value === 'large' ? ' large' : '');
+    $('pv-name').textContent = $('siteName').value.trim() || 'Course Factory';
+  }
+  function styleBrief() {
+    var s = { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value, accent: accentValue(), font: $('font').value, textSize: $('textSize').value, motion: $('motion').value };
+    if ($('siteName').value.trim()) s.siteName = $('siteName').value.trim();
+    if ($('uiNotes').value.trim()) s.uiNotes = $('uiNotes').value.trim();
+    return s;
+  }
+
   function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function brief() {
     var client = $('clientData').checked;
@@ -382,7 +445,7 @@ Glossary and cheat sheet</span></span></label>
       depth: val('depth'),
       assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].concat(val('depth') === 'deep' ? ['certificate'] : []).reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
       sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
-      style: { tone: $('tone').value, visuals: $('visuals').value, theme: $('theme').value },
+      style: styleBrief(),
       feedback: $('fbEmail').value.trim() ? { email: $('fbEmail').value.trim() } : undefined,
       governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value, sampleGate: $('sampleGate').value },
       onboarding: val('courseType') === 'project' ? onboardingBrief() : undefined,
@@ -408,14 +471,16 @@ Glossary and cheat sheet</span></span></label>
     $('s-mod').textContent = t.mod; $('s-les').textContent = t.les; $('s-mcq').textContent = t.mcq; $('s-time').textContent = t.time;
     if (b.governance.clientData) { $('hosting').value = 'internal'; $('hosting').disabled = true; $('host-note').hidden = false; }
     else { $('hosting').disabled = false; $('host-note').hidden = true; }
+    drawLook();
     $('preview').textContent = JSON.stringify(b, null, 2);
   }
   function check() {
     var b = brief(), ok = true;
     if (!b.topic) { $('topic-err').hidden = false; $('topic').setAttribute('aria-invalid', 'true'); ok = false; }
     if (!b.sources.some(function (s) { return s.enabled; })) { $('src-err').hidden = false; ok = false; }
+    if (val('accent') === 'custom' && !readable(accentHex())) { ok = false; }
     $('form-err').hidden = ok;
-    if (!ok) { var first = !b.topic ? $('topic') : document.querySelector('.src-on'); if (first) first.focus(); }
+    if (!ok) { var first = !b.topic ? $('topic') : !b.sources.some(function (x) { return x.enabled; }) ? document.querySelector('.src-on') : $('customColor'); if (first) first.focus(); }
     return ok ? b : null;
   }
   $('topic').addEventListener('input', function () { $('topic-err').hidden = true; $('topic').removeAttribute('aria-invalid'); $('form-err').hidden = true; });
@@ -451,6 +516,8 @@ Glossary and cheat sheet</span></span></label>
       if (Array.isArray(b.sources) && b.sources.length) srcState = SOURCES.map(function (m) { var s = b.sources.filter(function (x) { return x.kind === m.kind; })[0]; return s ? { kind: m.kind, enabled: !!s.enabled, details: s.details || '' } : { kind: m.kind, enabled: false, details: '' }; })
         .sort(function (a, c) { var ia = b.sources.findIndex(function (x) { return x.kind === a.kind; }), ic = b.sources.findIndex(function (x) { return x.kind === c.kind; }); return (ia < 0 ? 99 : ia) - (ic < 0 ? 99 : ic); });
       var st = b.style || {}; if (st.tone) $('tone').value = st.tone; if (st.visuals) $('visuals').value = st.visuals; if (st.theme) $('theme').value = /light$/.test(st.theme) ? 'light' : /dark$/.test(st.theme) ? 'dark' : 'auto';
+      if (st.accent && st.accent.charAt(0) === '#') { set('accent', 'custom'); $('customColor').value = st.accent; } else set('accent', st.accent || 'blue');
+      ['font', 'textSize', 'motion'].forEach(function (k) { if (st[k]) $(k).value = st[k]; }); $('siteName').value = st.siteName || ''; $('uiNotes').value = st.uiNotes || '';
       $('fbEmail').value = (b.feedback && b.feedback.email) || ''; var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
       $('notes').value = b.notes || '';
       var ob = b.onboarding || {};

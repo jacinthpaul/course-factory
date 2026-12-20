@@ -27,7 +27,7 @@ Now read the module file (or `extras.json` and the modules it draws on). For eac
 For each question, check against `writing.md` → MCQ rules:
 - Each distractor is a real misconception or near-miss, not a throwaway (`warn`, `code: weak-distractor`, say which).
 - Options are similar in length and structure; the correct one is not the most detailed or most qualified (`error`, `code: cue-length` or `cue-qualifier`).
-- No absolutes used only in distractors, no stem echo, no grammatical giveaway, no "all/none of the above".
+- No absolutes used only in distractors, no stem echo, no grammatical giveaway (`cue-article`), no "all/none of the above", and no question that repeats another one in the course (`question-repeat`).
 - The stem is a clear question or scenario; no trick wording, no unnecessary negatives.
 - Cognitive level fits the audience: intermediate and advanced courses mostly apply knowledge to a scenario rather than recall a definition (`warn`, `code: recall-only` when a whole lesson's questions are recall).
 - Every `why` explains the reasoning in plain words; no stock phrases from `quality-rules.json`.

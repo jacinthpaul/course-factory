@@ -28,9 +28,6 @@ export const TARGETS = {
     access: 'Whoever receives the file. Use for drag-and-drop hosts, LMS uploads or handing to an IT team.' },
   bundle: { name: 'Single HTML file', visibility: 'depends', tools: [],
     access: 'Whoever receives the file. Share it only through internal channels for an internal course.' },
-  // EPAM's own hosting for small web apps: always behind the EPAM sign-in, never public.
-  onehub: { name: 'EPAM OneHub Play', visibility: 'sso', tools: [],
-    access: 'EPAM sign-in only, never public. Each Play project is either "Only me and invited" (you, plus the people and groups you add) or "Everyone at EPAM" (anyone at EPAM with the link). Sending the link to the Play Marketplace lists it for all of EPAM.' },
 };
 
 const which = (cmd) => spawnSync(process.platform === 'win32' ? 'where' : 'which', [cmd], { encoding: 'utf8' }).status === 0;
@@ -76,9 +73,6 @@ export function deployCheck(dir, target, { accessControlled = false, allowDraft 
       if (accessControlled) warnings.push(`internal course on ${t.name}: confirm access control is on before you share the link. ${t.access}`);
       else errors.push(`this is an internal course${course.clientData ? ' with client data' : ''}, and ${t.name} sites are public by default. ${t.access} Use an internal target, or pass --access-controlled once the person confirms access is restricted.`);
     } else if (t.visibility === 'configurable') warnings.push(`internal course: turn on access control before sharing. ${t.access}`);
-    else if (t.visibility === 'sso') warnings.push(course.clientData
-      ? `internal course with client data: on ${t.name} choose "Only me and invited" and add the project team, unless the person confirms everyone at EPAM may see it. ${t.access}`
-      : `internal course: ${t.access}`);
     else warnings.push(`internal course: share it only through internal channels. ${t.access}`);
     info.push('search engines are asked not to index internal courses (robots.txt and a noindex tag are added to packages)');
   }
@@ -126,30 +120,6 @@ export async function bundle(dir, { out, embedMermaid = false, mermaidFile = '',
   const file = path.resolve(out || path.join(dir, 'deploy', `${course.id}-v${course.publishedVersion || course.version}.html`));
   writeText(file, html);
   return { file, bytes: Buffer.byteLength(html), mermaid: mermaidNote };
-}
-
-// ---------- EPAM OneHub Play: one HTML file plus the upload and access steps ----------
-// One file rather than a zip, because Play's "Update via Copilot" works on HTML projects, not archives.
-export async function packageOneHub(dir, { internal, embedMermaid = false, mermaidFile = '' } = {}) {
-  const course = readJson(path.join(dir, 'course.json'));
-  const v = course.publishedVersion || course.version;
-  const root = path.join(dir, 'deploy', 'onehub');
-  fs.rmSync(root, { recursive: true, force: true });
-  const b = await bundle(dir, { out: path.join(root, `${course.id}-v${v}.html`), embedMermaid, mermaidFile, noindex: internal });
-  const mb = b.bytes / 1048576;
-  const steps = [
-    `File: ${b.file} (${mb >= 1 ? mb.toFixed(1) + ' MB' : Math.round(b.bytes / 1024) + ' KB'}; ${b.mermaid})`,
-    'Open https://onehub.epam.com/play, choose Upload project (or Create project), drop the file in, name the project and save.',
-    course.clientData
-      ? 'Access: the course has client data, so keep "Only me and invited" and add the project team (Share with a group takes a distribution list). Use "Everyone at EPAM" only if the person confirms it.'
-      : 'Access: "Only me and invited" (add people, or a distribution list with Share with a group), or "Everyone at EPAM" if the whole company may take it.',
-    'Optional: turn on "Show as a standalone app" in Sharing settings, so the course opens without the OneHub menu.',
-    'Do not send the link to the Play Marketplace unless the person wants it listed for all of EPAM.',
-    'After a Review & update: on the project card, upload the new .html as a new version and publish it. The link stays the same.',
-    'Then open the link and check a lesson, a quiz, a diagram (if the course has one), and that progress is kept after a reload.',
-  ];
-  writeText(path.join(dir, 'deploy', 'onehub-DEPLOY.md'), `# Deploy ${course.title} v${v} to ${TARGETS.onehub.name}\n\nPrepared by Course Factory on ${today()}.\n\nAccess: ${TARGETS.onehub.access}\n\n## Steps\n\n${steps.map((s) => `- ${s}`).join('\n')}\n\nAfterwards, record it: \`cf log <courseDir> deployed "onehub <url> v${v}"\`\n`);
-  return { file: b.file, bytes: b.bytes, mermaid: b.mermaid, steps, stepsFile: path.join(dir, 'deploy', 'onehub-DEPLOY.md') };
 }
 
 // ---------- zip (no dependencies) ----------

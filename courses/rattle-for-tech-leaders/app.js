@@ -259,7 +259,7 @@
     Promise.all([loadMermaid(), fontsReady]).then(function (res) {
       var mm = res[0], dark = isDark();
       mm.initialize({
-        // SVG text labels, not HTML ones: a host page's own CSS (OneHub Play adds some) cannot then clip the text in a box
+        // SVG text labels, not HTML ones: a host page's own CSS cannot then clip the text in a box
         startOnLoad: false, securityLevel: 'strict', theme: 'base', htmlLabels: false, flowchart: { htmlLabels: false },
         themeVariables: dark
           ? { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: '#1b2747', primaryBorderColor: '#5b8cff', primaryTextColor: '#f3f3f5', lineColor: '#a2a2ad', textColor: '#f3f3f5', tertiaryColor: '#18181c', background: 'transparent' }

@@ -1,6 +1,8 @@
 // Depth tiers, enums and brief validation. Keep in step with references/depth-and-types.md.
 
 import { validateOnboarding } from './onboarding.mjs';
+import { designFindings } from './design.mjs';
+import { looksSecret } from './memory.mjs';
 
 // demo is for showing or testing the factory: its limits are hard (errors, not warnings) and it has a time cap.
 export const TIERS = {
@@ -46,6 +48,9 @@ export function validateBrief(b) {
   if (b.feedback?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.feedback.email).trim())) errors.push('feedback.email is not an email address');
   if (g.sampleGate && !SAMPLE_GATE.includes(g.sampleGate)) errors.push(`governance.sampleGate must be one of ${SAMPLE_GATE.join(', ')}`);
   if (b.courseType === 'project' && g.hosting === 'public') warnings.push('project onboarding course set to public hosting: confirm no internal content is included');
+  // Look and feel (brief form step 06): named options, readable colours, a short site name; notes go to memory
+  for (const f of designFindings(b.style || {})) errors.push(`${f.where}: ${f.msg}. ${f.fix}`);
+  if (b.style?.uiNotes && looksSecret(b.style.uiNotes)) errors.push('style.uiNotes looks like it contains a credential; memory never stores secrets');
   validateOnboarding(b, errors, warnings);
   return { errors, warnings };
 }

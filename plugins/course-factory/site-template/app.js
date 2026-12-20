@@ -14,9 +14,26 @@
   function themeChoice() { try { return localStorage.getItem(THEME_KEY) || themeDefault(); } catch (e) { return themeDefault(); } }
   function systemDark() { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
   function isDark() { var t = themeChoice(); return t === 'dark' || (t === 'auto' && systemDark()); }
-  function applyTheme() { document.documentElement.setAttribute('data-theme', isDark() ? 'dark' : 'light'); }
+  // Design preferences from the brief (accent, font, text size, motion, site name); cf build checks them first
+  var D = C.design || {};
+  var root = document.documentElement;
+  if (D.font && D.font !== 'sans') root.setAttribute('data-font', D.font);
+  if (D.textSize === 'large') root.setAttribute('data-text', 'large');
+  if (D.motion === 'reduced') root.setAttribute('data-motion', 'reduced');
+  if (D.font === 'serif' && !document.getElementById('cf-serif')) {
+    var sl = document.createElement('link'); sl.id = 'cf-serif'; sl.rel = 'stylesheet';
+    sl.href = 'https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap';
+    document.head.appendChild(sl);
+  }
+  function applyTheme() {
+    var mode = isDark() ? 'dark' : 'light';
+    root.setAttribute('data-theme', mode);
+    var tk = D.tokens && D.tokens[mode];
+    if (tk) for (var k in tk) if (Object.prototype.hasOwnProperty.call(tk, k)) root.style.setProperty(k, tk[k]);
+  }
   applyTheme();
-  function reduceMotion() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function accentVar(name, fallback) { var v = getComputedStyle(root).getPropertyValue(name); return (v && v.trim()) || fallback; }
+  function reduceMotion() { return D.motion === 'reduced' || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   // ---------- state ----------
   var KEY = 'course-factory:' + C.id;
@@ -261,11 +278,11 @@
     Promise.all([loadMermaid(), fontsReady]).then(function (res) {
       var mm = res[0], dark = isDark();
       mm.initialize({
-        // SVG text labels, not HTML ones: a host page's own CSS (OneHub Play adds some) cannot then clip the text in a box
+        // SVG text labels, not HTML ones: a host page's own CSS cannot then clip the text in a box
         startOnLoad: false, securityLevel: 'strict', theme: 'base', htmlLabels: false, flowchart: { htmlLabels: false },
         themeVariables: dark
-          ? { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: '#1b2747', primaryBorderColor: '#5b8cff', primaryTextColor: '#f3f3f5', lineColor: '#a2a2ad', textColor: '#f3f3f5', tertiaryColor: '#18181c', background: 'transparent' }
-          : { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: '#f0f5ff', primaryBorderColor: '#2f63f0', primaryTextColor: '#17171b', lineColor: '#6e6e78', textColor: '#17171b', tertiaryColor: '#ffffff', background: 'transparent' }
+          ? { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: accentVar('--accent-soft', '#1b2747'), primaryBorderColor: accentVar('--accent', '#5b8cff'), primaryTextColor: '#f3f3f5', lineColor: '#a2a2ad', textColor: '#f3f3f5', tertiaryColor: '#18181c', background: 'transparent' }
+          : { fontFamily: 'Inter, system-ui, sans-serif', primaryColor: D.tokens ? accentVar('--accent-soft', '#f0f5ff') : '#f0f5ff', primaryBorderColor: accentVar('--accent', '#2f63f0'), primaryTextColor: '#17171b', lineColor: '#6e6e78', textColor: '#17171b', tertiaryColor: '#ffffff', background: 'transparent' }
       });
       els.forEach(function (el, k) {
         mm.render('mmd-' + Date.now() + '-' + k, el.getAttribute('data-src')).then(function (r) {
@@ -351,7 +368,9 @@
     var p = progress();
     var h = '<div class="readbar" aria-hidden="true"><i id="readbar"></i></div>';
     h += '<header class="top"><div class="top-in">' +
-      '<a class="brand" href="#/" aria-label="Course Factory: course overview">' + MARK + '<span>Course <em>Factory</em></span></a>' +
+      (D.siteName
+        ? '<a class="brand" href="#/" aria-label="' + esc(D.siteName) + ': course overview">' + MARK + '<span>' + esc(D.siteName) + '</span></a>'
+        : '<a class="brand" href="#/" aria-label="Course Factory: course overview">' + MARK + '<span>Course <em>Factory</em></span></a>') +
       '<span class="crumb" title="' + esc(C.title) + '">' + esc(C.title) + '</span>' +
       '<div class="top-r">' +
       '<a class="pill course" href="#/"' + (active === '' ? ' aria-current="page"' : '') + '>Course</a>' +

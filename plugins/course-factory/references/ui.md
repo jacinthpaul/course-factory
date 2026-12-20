@@ -48,7 +48,22 @@ Citation markers in the text are small numbered chips; selecting one scrolls to 
 - `auto` (default): follows the learner's system light or dark setting.
 - `light` / `dark`: starts light or dark.
 
-The learner's theme button always wins, and is remembered in their browser. Older values (`electric`, `electric-light`, `electric-dark`, `internal`, `pshq`, `plain`) still work: anything ending in `light` or `dark` means that, the rest mean `auto`.
+The learner's theme button always wins, and is remembered in their browser.
+
+## Look and feel (`brief.style`)
+
+The person chooses these in the brief form (step 06b, with a live preview), in the interview, or later with `cf design <courseDir>`. They change the look only, never the layout rules above.
+
+| Option | Values | What changes on the site |
+|---|---|---|
+| `accent` | `blue` (default), `violet`, `teal`, `green`, `amber`, `rose`, `slate`, or a hex colour | Links, buttons, the progress line, the logo mark, focus rings, quiz highlights and diagram borders, in light and dark. Dark colours, the gradient partner and the soft tints are derived in `scripts/lib/design.mjs`; every one reaches 4.5:1 contrast |
+| `font` | `sans` (Inter), `serif`, `system` | `serif` sets lesson text, the lesson title and section headings in Source Serif 4 (menus and labels stay sans); `system` uses the device's font |
+| `textSize` | `standard`, `large` | `large` makes lesson text about 12% bigger with a slightly wider measure |
+| `motion` | `full`, `reduced` | `reduced` turns off the celebration and every transition for all learners (devices that ask for reduced motion always get this) |
+| `siteName` | up to 30 characters | Replaces "Course Factory" at the top left; the footer still says "Made with Course Factory" |
+| `uiNotes` | free text | Not shown: copied to memory → Style and format, where the ui-designer and writers read it |
+
+`cf validate` blocks an unknown value (`design-option`), a hex accent under 4.5:1 on the light page (`design-contrast`, with a darker shade suggested) and a site name that will not fit (`design-site-name`). Content still never carries colours or CSS. Older values (`electric`, `electric-light`, `electric-dark`, `internal`, `pshq`, `plain`) still work: anything ending in `light` or `dark` means that, the rest mean `auto`.
 
 ## What a UI pass may and may not change
 

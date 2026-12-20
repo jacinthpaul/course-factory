@@ -1,5 +1,6 @@
 import { TIERS, BLOCK_TYPES, TRUST, SOURCE_KINDS } from './rules.mjs';
 import { qualityChecks } from './quality.mjs';
+import { designFindings } from './design.mjs';
 import { checkPrimers, coreMinutesFromCourse, budgetCheck } from './onboarding.mjs';
 
 const BANNED_OPTION = /\b(all|none) of the (above|options)\b|\bboth [a-d] and [a-d]\b/i;
@@ -216,6 +217,7 @@ export function validateCourse(course) {
   }
   for (const s of sources.keys()) if (!used.has(s)) warnings.push({ code: 'source-unused', where: s, msg: 'listed but never cited' });
 
+  errors.push(...designFindings(course.style || {}));
   const q = qualityChecks(course);
   errors.push(...q.errors);
   warnings.push(...q.warnings);

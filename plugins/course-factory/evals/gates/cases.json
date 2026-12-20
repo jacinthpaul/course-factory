@@ -246,6 +246,117 @@
       ]
     },
     {
+      "id": "cue-hedged-correct",
+      "what": "The correct option is the only hedged one (\"usually\")",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.2.text",
+          "value": "No, it usually needs a second reviewer"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-qualifier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cue-hedge-shared-ok",
+      "what": "A hedge in the correct option and in a distractor is not a cue",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.2.text",
+          "value": "No, it usually needs a second reviewer"
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.0.options.0.text",
+          "value": "Yes, on-call approval is often enough"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        }
+      ]
+    },
+    {
+      "id": "cue-article-stem",
+      "what": "A stem ending in \"an\" fits the correct option and not every distractor",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.1.stem",
+          "value": "It is Friday at 15:00. Your release is approved and its rollback is tested. The policy calls for an"
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quiz.1.options.3.text",
+          "value": "Emergency-only release until Monday"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "cue-article"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-repeat",
+      "what": "A question that copies another question's stem is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.1.quiz.1.stem",
+          "value": "It is Friday at 15:00. Your release is approved and its rollback is tested. What does the policy allow now?"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "question-repeat"
+          ]
+        }
+      ]
+    },
+    {
       "id": "uncited-passage",
       "what": "A factual passage with no citation",
       "mutate": [
@@ -2465,80 +2576,6 @@
       ]
     },
     {
-      "id": "package-onehub",
-      "what": "An EPAM OneHub Play package is one checked HTML file, with the upload and access steps kept outside it",
-      "mutate": [
-        {
-          "op": "cf",
-          "args": [
-            "publish",
-            "--offline"
-          ],
-          "mustPass": true
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "package",
-            "--target",
-            "onehub"
-          ],
-          "exit": 0,
-          "stdout": [
-            "package for EPAM OneHub Play: one HTML file",
-            "no local file references",
-            "onehub-DEPLOY\\.md",
-            "Everyone at EPAM"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "package-onehub-client-data",
-      "what": "For a course with client data, the OneHub steps recommend Only me and invited",
-      "mutate": [
-        {
-          "op": "cf",
-          "args": [
-            "publish",
-            "--offline"
-          ],
-          "mustPass": true
-        },
-        {
-          "op": "set",
-          "file": "course.json",
-          "path": "clientData",
-          "value": true
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "deploy-check",
-            "--target",
-            "onehub"
-          ],
-          "exit": 0,
-          "stdout": [
-            "with client data: on EPAM OneHub Play choose"
-          ]
-        },
-        {
-          "args": [
-            "package",
-            "--target",
-            "onehub"
-          ],
-          "exit": 0,
-          "stdout": [
-            "keep \"Only me and invited\""
-          ]
-        }
-      ]
-    },
-    {
       "id": "intake-form-prefilled",
       "what": "cf intake writes the brief form beside the briefs, prefilled with the topic, type and depth",
       "mutate": [],
@@ -4419,6 +4456,212 @@
           "exit": 0,
           "notStdout": [
             "certificate of completion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-brief-to-site",
+      "what": "Look-and-feel choices in the brief reach the built site: accent, font, text size, motion and site name",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style",
+          "value": {
+            "tone": "practitioner",
+            "visuals": "diagrams",
+            "theme": "auto",
+            "accent": "teal",
+            "font": "serif",
+            "textSize": "large",
+            "motion": "reduced",
+            "siteName": "Platform Academy",
+            "uiNotes": "More diagrams, fewer tables"
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "design: accent teal, serif font, large text, reduced motion, site name \"Platform Academy\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-contrast-refused",
+      "what": "A custom accent too light to read (yellow on a white page) is refused, with a darker shade suggested",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.accent",
+          "value": "#f5d90a"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "design-contrast"
+          ]
+        },
+        {
+          "args": [
+            "design",
+            "--accent",
+            "#f5d90a"
+          ],
+          "exit": 1,
+          "stdout": [
+            "design-contrast",
+            "darker shade, such as #"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-readable-custom-ok",
+      "what": "A dark enough custom accent passes and is applied",
+      "run": [
+        {
+          "args": [
+            "design",
+            "--accent",
+            "#1d4ed8"
+          ],
+          "exit": 0,
+          "stdout": [
+            "design updated: accent #1d4ed8"
+          ]
+        },
+        {
+          "args": [
+            "design"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Design: accent #1d4ed8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-unknown-options",
+      "what": "An unknown font or accent and a site name too long for the top bar are refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.font",
+          "value": "comic"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.accent",
+          "value": "neon"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.siteName",
+          "value": "The Extremely Long Name Of Our Learning Academy"
+        },
+        {
+          "op": "cf",
+          "args": [
+            "assemble"
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "design-option",
+            "design-site-name"
+          ]
+        },
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 1,
+          "stdout": [
+            "style.font",
+            "style.accent",
+            "style.siteName"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-notes-to-memory",
+      "what": "Layout wishes from the brief become style rules in the new course's memory, which every writer and the UI designer get",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "style.uiNotes",
+          "value": "More diagrams, fewer tables; one worked example per lesson"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"design\": \"accent blue"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "stdout": [
+            "From the brief \\(look and layout\\): More diagrams, fewer tables"
           ]
         }
       ]

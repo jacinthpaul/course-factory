@@ -62,6 +62,9 @@ Write for the brief's audience and level. Use short sentences, active voice and 
 - Avoid negatives in stems. If unavoidable, write the negative in capitals ("Which is NOT…").
 - **Option parity.** Write the correct option first, then write every distractor to the same length (within about 15%) and the same grammatical shape. The correct option must not be the longest, most detailed, most hedged or most "best-practice-sounding" one. Vary where the correct option falls: across a module it should be the longest, the shortest or in between about as often as chance. Making every correct answer short is as much a giveaway as making it long. `cf check` blocks any question whose correct option is clearly longer than all distractors, and `cf validate` blocks a course where the correct option is the longest more often than about a third of the time.
 - No absolutes (always, never, only, all) that appear only in distractors, and no stem words echoed only in the correct option.
+- No hedge (usually, often, may, might, in most cases) that appears only in the correct option: `cf check` blocks it (`cue-qualifier`). Hedge a distractor too, or drop the qualifier if the source allows.
+- Do not end a stem with "a" or "an"; put the article inside each option. `cf check` blocks a trailing article that fits the correct option and not every distractor (`cue-article`).
+- Every question is new: no final-exam question may copy a lesson question, and no two questions may share most of their stem. `cf validate` blocks stems that share 80% or more of their words (`question-repeat`). Test the same idea in a new scenario.
 - Spread the correct answer across positions a, b, c, d.
 - For intermediate and advanced learners, test application ("A team sees X; what should they do?") rather than recall of definitions.
 - Each question maps to one objective and cites the sources that support its answer.
