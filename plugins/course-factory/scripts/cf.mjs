@@ -68,7 +68,7 @@ Share (after publishing; nothing is uploaded by these commands)
                                                              local paths, hosting policy vs the host's visibility
   bundle <courseDir> [--out file.html] [--embed-mermaid | --mermaid-file mermaid.min.js]
                                                              the whole course as one HTML file (email, Teams, LMS, offline)
-  package <courseDir> --target github-pages|vercel|netlify|cloudflare|gitlab-pages|static|zip|onehub [--access-controlled] [--embed-mermaid]
+  package <courseDir> --target github-pages|vercel|netlify|cloudflare|gitlab-pages|static|zip [--access-controlled]
                                                              a ready-to-upload folder (or a verified zip) with DEPLOY.md
   log <courseDir> deployed "<target> <url> v<version>"       record where the course is live
 
@@ -1148,12 +1148,6 @@ async function cmdPackage(pos, flags) {
   const target = flags.target;
   if (!target || target === 'bundle') fail(`give --target ${Object.keys(dep.TARGETS).filter((t) => t !== 'bundle').join('|')} (for one HTML file use cf bundle)`);
   const r = deployGuard(dir, target, flags);
-  if (target === 'onehub') {
-    const o = await dep.packageOneHub(dir, { internal: r.internal, embedMermaid: !!flags['embed-mermaid'], mermaidFile: flags['mermaid-file'] });
-    console.log(`✔ package for ${r.host}: one HTML file, ${o.file} (verified: no local file references; next steps in ${o.stepsFile})`);
-    o.steps.forEach((s) => console.log(`  - ${s}`));
-    return;
-  }
   const p = dep.packageFor(dir, target, { internal: r.internal });
   if (p.zip) console.log(`✔ zip verified: ${p.entries} files → ${p.zip}`);
   else console.log(`✔ package for ${r.host}: ${p.root} (${p.files} files; next steps in ${p.stepsFile})`);

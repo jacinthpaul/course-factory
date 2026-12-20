@@ -6,7 +6,8 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
 - **The only hedged option.** `cf check` blocks a question whose correct option is the only one with a qualifier such as "usually", "often", "may" or "in most cases". Test-wise learners pick the qualified option, because careful writers hedge the true statement. A hedge shared with a distractor is fine. The words live in `references/quality-rules.json` (`answerCues.hedgeWords`).
 - **"a" or "an" at the end of the stem.** A stem like "The policy calls for an" that fits the correct option and not every distractor is blocked; put the article inside each option instead.
 - **Repeated questions.** `cf validate` blocks a question whose stem shares 80% or more of its words with another question in the course, such as a final-exam question copied from a lesson quiz. A learner who remembers the earlier question can answer it without understanding the idea.
-- **Evals:** 4 new gate cases (92 in all), including one that confirms a hedge shared with a distractor still passes.
+- **Removed:** the company-specific hosting target and its 2 gate cases, so the public repository carries no company or client material.
+- **Evals:** 4 new gate cases and 2 removed (90 in all), including one that confirms a hedge shared with a distractor still passes.
 
 **New in v1.5: learner feedback, and a process audit before every publish**
 - **Give feedback page on every course site.** Learners rate the course (1 to 5), say what worked and what should change, and answer "Was this lesson helpful?" at the end of each lesson. The site also keeps each learner's first answer to every quiz question. It all stays in the learner's browser until they click **Download feedback file** (or **Copy it instead**) and send it to the course owner, at the email in the brief (`feedback.email`, a new optional field in the brief form) if there is one. No name is included, and the site needs no server, so it works on any host.
@@ -30,11 +31,9 @@ A Claude Code plugin that turns a topic into a static course website: modules, l
 - **`cf intake`** writes the prefilled form to `courses/_briefs/intake.html` and opens it with the default browser (Windows, macOS, Linux); **`cf intake --find`** finds the newest saved `course-brief-*.json`.
 - **Evals:** 2 new gate cases (83 in all) for the prefilled form and finding the saved brief.
 
-**New in v1.1: EPAM OneHub Play, and readable diagrams**
-- **`cf package --target onehub`** prepares a course for EPAM OneHub Play: the whole course as one checked HTML file (Play's "Update via Copilot" works on HTML projects), plus the upload and access steps. Play always needs the EPAM sign-in; each project is "Only me and invited" or "Everyone at EPAM", and for a course with client data the check recommends "Only me and invited". Add `--embed-mermaid` when the course has diagrams. `/course-factory:deploy-course` offers it for internal courses and, with your go-ahead, uploads it in your browser, publishes it and sets the access you chose.
-- **Wide diagrams stay readable:** they keep at least 80% of their natural size and scroll sideways in their card instead of shrinking to fit. Diagram labels are drawn as SVG text, so a host page's own styles (Play adds some) cannot clip them, and diagrams wait for the web fonts before measuring.
+**New in v1.1: readable diagrams**
+- **Wide diagrams stay readable:** they keep at least 80% of their natural size and scroll sideways in their card instead of shrinking to fit. Diagram labels are drawn as SVG text, so a host page's own styles cannot clip them, and diagrams wait for the web fonts before measuring.
 - The site's small uppercase labels use the class `eyebrow`, so they no longer collide with Mermaid's own `label` class inside diagrams.
-- **Evals:** 2 new gate cases (81 in all) for the OneHub package and its client-data advice.
 
 **v1.0, the baseline release: a new course site design, a celebration and a certificate**
 
@@ -92,7 +91,7 @@ v1.0 is the first stable baseline: everything below (v0.1 to v0.7) plus the chan
   - Agent cases on a fictional fixture with known answers, scored in code and by an `eval-grader` agent against a rubric.
   - An end-to-end run on a folder of traps, and a process audit of any real course (`cf eval trail`).
 
-**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the EPAM UUI Electric look; v1.0 has its own design).
+**From v0.2:** a dedicated `ui-designer` agent lays out each module for the course site, and `cf ui-check` measures it (v0.2 to v0.7 used the UUI Electric look; v1.0 has its own design).
 
 Works for three kinds of course:
 - **Certification prep:** the official exam guide sets the modules and their weights; original exam-style questions.
@@ -126,7 +125,7 @@ Run these from the project folder where your courses should live. Each course ge
 | `/course-factory:new-course` | Opens the brief form in your browser (or, if you prefer, runs a short interview), then runs the full pipeline |
 | `/course-factory:new-course path/to/course-brief.json` | Starts from a brief you saved with the form |
 | `/course-factory:review-course courses/<id>` | Review & update: health check, change plan, rebuild, new version |
-| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: EPAM OneHub Play, GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
+| `/course-factory:deploy-course courses/<id>` | Checks a published course and shares it: GitHub Pages, Vercel, Netlify, Cloudflare Pages, GitLab Pages, an intranet or LMS, a zip, or one HTML file |
 | `/course-factory:course-library` | Lists courses, versions, review due dates and where each is live |
 | `/course-factory:run-evals` | Runs the factory's own evals: `gates` (seconds, no model calls), `agents`, `e2e`, or `trail courses/<id>` |
 
