@@ -1,0 +1,1 @@
+{"type": "assistant", "timestamp": "2026-12-17T11:00:00.000Z", "requestId": "req_v1", "isSidechain": true, "cwd": "{{DIR}}", "sessionId": "s-orion", "message": {"id": "msg_v1", "model": "claude-haiku-5-5", "role": "assistant", "usage": {"input_tokens": 10000, "output_tokens": 2000, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0}}, "agentId": "v1"}

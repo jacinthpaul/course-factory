@@ -27,7 +27,7 @@ const MARKER = /\[\^([A-Za-z0-9._-]+)\]/g;
 
 // ---------- helpers ----------
 export function cf(args, cwd) {
-  const r = spawnSync(process.execPath, [CF, ...args], { encoding: 'utf8', cwd: cwd || process.cwd(), env: { ...process.env, CF_NO_OPEN: '1' } }); // never launch a browser
+  const r = spawnSync(process.execPath, [CF, ...args], { encoding: 'utf8', cwd: cwd || process.cwd(), env: { ...process.env, CF_NO_OPEN: '1', CF_CLAUDE_DIR: process.env.CF_EVAL_CLAUDE_DIR || path.join(os.tmpdir(), 'cf-no-claude-dir') } }); // never launch a browser, never read this machine's transcripts
   const out = `${r.stdout || ''}${r.stderr || ''}`;
   const errorCodes = new Set([...out.matchAll(/✘ \[([a-z0-9-]+)\]/g)].map((m) => m[1]));
   const warnCodes = new Set([...out.matchAll(/! \[([a-z0-9-]+)\]/g)].map((m) => m[1]));
@@ -119,6 +119,15 @@ function transform(mod, name) {
   }
   return mod;
 }
+// Fixture Claude Code transcripts, with {{DIR}} set to the course folder so the sessions belong to it.
+function copyTranscripts(src, dest, dir) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const from = path.join(src, e.name); const to = path.join(dest, e.name);
+    if (e.isDirectory()) copyTranscripts(from, to, dir);
+    else fs.writeFileSync(to, fs.readFileSync(from, 'utf8').split('{{DIR}}').join(JSON.stringify(dir).slice(1, -1)));
+  }
+}
 export function mutate(dir, m) {
   const file = m.file ? path.join(dir, m.file) : null;
   switch (m.op) {
@@ -141,6 +150,7 @@ export function mutate(dir, m) {
     case 'touch': bump(file, m.seconds || 20); break;
     case 'cf': { const r = m.args.some((a) => a.includes('{{DIR}}')) ? cf(m.args.map((a) => a.replace('{{DIR}}', dir))) : cf([m.args[0], dir, ...m.args.slice(1)]); if (m.mustPass && r.code) throw new Error(`cf ${m.args.join(' ')}: ${r.out}`); break; }
     case 'setup': runSetup(dir, m.step); break;
+    case 'transcripts': copyTranscripts(path.join(FIXTURES, 'transcripts'), path.join(dir, m.to || '_claude'), dir); break;
     case 'history-remove': { const f = path.join(dir, 'state.json'); const s = readJson(f); s.history = s.history.filter((h) => h.event !== m.event); writeJson(f, s); break; }
     default: throw new Error(`unknown mutation ${m.op}`);
   }

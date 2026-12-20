@@ -1,6 +1,13 @@
-# Course Factory (v1.6)
+# Course Factory (v1.7)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.7: what each course cost to build**
+- **Token and cost report.** When `cf publish` finishes, it prints how many tokens the build used and the approximate cost in USD and INR, as tables by phase (research and blueprint, sample module, writing with the UI pass and reviews, Gate 2 and publish), by agent (the main conversation, researcher, lesson-writer, verifier and the rest) and by model, and saves it to `courses/<id>/usage/v<version>.md` and `.json`. The new-course and review-course skills show the phase table in their final message. It is for the course creator's reference and never blocks publishing.
+- **Counted, not guessed.** The numbers come from the transcripts Claude Code already keeps on your machine (`~/.claude/projects`; on Windows `%USERPROFILE%\.claude\projects`; or `CLAUDE_CONFIG_DIR`): every message of the main conversation and of every subagent, in sessions that ran in the course's folder, from `cf init` (or `review-start` for a Review & update run) to now. A response written on several lines is counted once. Nothing is sent anywhere.
+- **Priced from a file you can update.** `references/pricing.json` holds Anthropic's API list prices per model (input, 5-minute and 1-hour cache writes, cache reads, output, fast mode, the Haiku 5.5 long-prompt rate) with the date and source. The rupee rate defaults to ₹92 per dollar (December 2026); set your own with `--inr-rate` or the `COURSE_FACTORY_INR_RATE` environment variable (PowerShell: `$env:COURSE_FACTORY_INR_RATE = "92"`; macOS and Linux: `export COURSE_FACTORY_INR_RATE=92`). On a Claude Pro or Max plan you are not billed per token, so read it as what the same work would cost through the API.
+- **`cf usage <courseDir>`** prints the running total at any point, for example at Gate 2. `--since`, `--until`, `--claude-dir` and `--json` adjust it.
+- **Evals:** 4 new gate cases (99 in all), on fixture transcripts with known totals: the right tokens and cost by phase, agent and model, other folders, older messages and repeated lines left out, an unpriced model flagged; the report after publish; publishing with no transcripts; a bad rupee rate refused.
 
 **New in v1.6: choose the look of your course, and three more answer giveaways blocked in code**
 - **Look and feel in the brief form.** A new step (06b) asks for an accent colour (blue, violet, teal, green, amber, rose, slate, or your own), a reading font (clean sans, book-like serif, or the device's own), text size, calm motion, a name for the top bar and any layout wishes, with a live preview. The site applies them in light and dark. Your own colour must be readable: the form and `cf validate` refuse one under 4.5:1 contrast and suggest a darker shade.
@@ -145,7 +152,7 @@ Run these from the project folder where your courses should live. Each course ge
 7. **UI pass:** parallel `ui-designer` agents lay each module out for the course site, presentation only; `cf ui-check` measures the result.
 8. **Independent reviews:** `cf validate`, then a `verifier` (claim by claim against sources, source quality, AI slop) and a `quiz-auditor` (blind-answer test, key, ambiguity) per module. Open errors go back to a lesson-writer, at most two rounds.
 9. **Gate 2:** you review the quality scorecard, any open findings and the draft site; you fix or waive each open error with a reason.
-10. **Publish:** only with Gate 1, the Sample gate, a Gate 2 newer than the content and clean reviews. Fingerprints every source, sets the version and the next review date, builds the site and archives a copy.
+10. **Publish:** only with Gate 1, the Sample gate, a Gate 2 newer than the content and clean reviews. Fingerprints every source, sets the version and the next review date, builds the site and archives a copy, then prints the token and cost report for the build (USD and INR, by phase, agent and model).
 11. **Share (optional):** `deploy-course` checks the course against the host you pick, packages it, and uploads it with your go-ahead, or hands you one HTML file.
 
 The architecture picture (skills, agents, checks and gates in one view) is [docs/architecture.png](../../docs/architecture.png) in the repository.
@@ -184,10 +191,12 @@ course-factory/
   .claude-plugin/plugin.json
   skills/new-course | review-course | deploy-course | course-library | run-evals   entry points (/course-factory:…)
   agents/researcher | lesson-writer | ui-designer | verifier | quiz-auditor | change-analyst | eval-grader
-  references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json
+  references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json,
+                pricing.json (model prices and the rupee rate for the cost report)
   scripts/cf.mjs   deterministic CLI: init, sources, blueprint, check, assemble, validate, ui-check, quiz-blind,
                    quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
-                   design, log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs, design.mjs and onboarding.mjs among them)
+                   usage, design, log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs, design.mjs, onboarding.mjs
+                   and usage.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
   ui/intake.html   the brief form, with the look-and-feel step (cf intake opens a prefilled copy)
   evals/           gate cases, agent cases, the Orion fixture and its inbox of traps (see evals/README.md)
@@ -202,6 +211,7 @@ course-factory/
 - Courses created before v0.5 have no `assessments.furtherReading` in their brief, so further reading is optional for them; add it through Review & update.
 - The factory prepares and checks a deployment and runs the host's own tool; access control is set on the host, and plan features and prices change, so check the host's docs before relying on one.
 - Courses created before v0.4 have no `sampleGate` in their brief, so they behave as if the sample gate is off; `cf note` creates their `memory.md` the first time it is used.
+- The token and cost report reads Claude Code's transcripts on the machine where it runs. A build done on another computer, on the web or in a cloud session is not counted there; run `cf usage` where the build ran. Anything else done in the course's folder during the build is counted too. Prices and the rupee rate are approximate; update `references/pricing.json` when they change.
 - Memory lives in the courses folder on your machine. To share preferences with a team, keep the courses folder in a shared git repository.
 - Courses built with v0.1 or v0.2 have no citation markers or `trustReason`, so they fail the new gates. Run `/course-factory:review-course` on them to add both before the next publish.
 - Agent evals run on a small fictional fixture. Passing them shows the agents follow the process on known material; it does not prove every course is right, which is why Gate 2 stays human.

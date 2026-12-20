@@ -21,6 +21,7 @@ import * as evals from './lib/evals.mjs';
 import * as mem from './lib/memory.mjs';
 import * as dep from './lib/deploy.mjs';
 import * as onb from './lib/onboarding.mjs';
+import * as usage from './lib/usage.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(SCRIPT_DIR, '..', 'site-template');
@@ -54,6 +55,10 @@ const HELP = `Course Factory CLI
   feedback <courseDir> [file.json|folder …]                  add learners' feedback files (from the site's "Give feedback"
                                                              page) and write feedback/summary.md for Review & update
   status [root]                                              list courses and when each is due for review
+  usage <courseDir> [--inr-rate 92] [--since ISO] [--until ISO] [--claude-dir dir] [--json]
+                                                             tokens used and approximate cost (USD and INR) for this build,
+                                                             or the latest Review & update run, by phase, agent and model,
+                                                             from Claude Code's transcripts on this machine (publish prints it too)
   log <courseDir> <event> [note]                             record a stage or gate decision in state.json
                                                              (gates: gate1-approved, sample-approved, gate2-approved, plan-approved)
 
@@ -885,7 +890,29 @@ async function cmdPublish(pos, flags) {
   console.log(`  next review: ${course.nextReviewAt || 'when sources change'}`);
   if (offline) console.log('  ! offline: web sources were not fingerprinted, so the next health check cannot spot their changes');
   notes.forEach((n) => console.log(`  ! ${n}`));
+  usageReport(dir, flags, version); // for the course creator's reference; never blocks publishing
   openSite(path.join(target, 'index.html'), flags); // the finished course opens by itself (--no-open skips it)
+}
+
+// ---------- usage ----------
+function usageReport(dir, flags, version) {
+  try {
+    const pricing = usage.loadPricing();
+    if (flags['inr-rate'] !== undefined && !(Number(flags['inr-rate']) > 0)) fail('--inr-rate must be a positive number, e.g. --inr-rate 92');
+    pricing.usdToInr = { ...pricing.usdToInr, ...usage.inrRate(pricing, flags['inr-rate']) };
+    const r = usage.collect(dir, { claudeDir: usage.claudeDir(flags['claude-dir']), since: flags.since, until: flags.until, pricing });
+    const { dir: out, md } = usage.writeReport(dir, r, { version });
+    if (flags.json) console.log(JSON.stringify(r, null, 2));
+    else console.log(`\n${md}\n\n  report saved to ${path.join(out, version ? `v${version}.md` : 'latest.md')}`);
+    return r;
+  } catch (e) {
+    console.log(`  ! token and cost report skipped: ${e.message}`);
+    return null;
+  }
+}
+function cmdUsage(pos, flags) {
+  const dir = courseDirArg(pos);
+  usageReport(dir, flags);
 }
 
 // ---------- feedback: learners' feedback files from the site's "Give feedback" page ----------
@@ -1268,6 +1295,7 @@ const run = {
   publish: () => cmdPublish(pos, flags),
   health: () => cmdHealth(pos, flags),
   status: () => cmdStatus(pos),
+  usage: () => cmdUsage(pos, flags),
   eval: () => cmdEval(pos, flags),
   note: () => cmdNote(pos, flags),
   'deploy-check': () => cmdDeployCheck(pos, flags),
