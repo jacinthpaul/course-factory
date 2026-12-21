@@ -226,13 +226,13 @@ Glossary and cheat sheet</span></span></label>
 <h2 id="h4s"><span class="step">04</span>Assessments</h2>
 <div class="checks">
 <label><input type="checkbox" id="lessonMcqs" checked> MCQs after each lesson</label>
-<label><input type="checkbox" id="scenarioQuestions" checked> Scenario questions</label>
+<label title="The factory picks scenario, direct or no questions lesson by lesson; you see and can change each choice at the blueprint review. Untick to use direct questions only"><input type="checkbox" id="scenarioQuestions" checked> Scenario questions where they fit</label>
 <label><input type="checkbox" id="finalExam" checked> Final exam</label>
 <label><input type="checkbox" id="exercises"> Hands-on exercises</label>
 <label><input type="checkbox" id="flashcards"> Flashcards</label>
 <label><input type="checkbox" id="cheatSheet" checked> Cheat sheet</label>
 <label title="1 or 2 original papers, standards or white papers at the end of each module"><input type="checkbox" id="furtherReading" checked> Further reading (original works)</label>
-<label title="Unlocks when every lesson is done; the learner adds their name. Deep dive (8+ hour) courses only" id="cert-l"><input type="checkbox" id="certificate" checked> <span>Certificate of completion <span class="muted">(Deep dive only)</span></span></label>
+<label title="Unlocks when every lesson is done; the learner adds their name. Standard (2-4 hour) and Deep dive (8+ hour) courses" id="cert-l"><input type="checkbox" id="certificate" checked> <span>Certificate of completion <span class="muted">(Standard and Deep dive)</span></span></label>
 </div>
 </section>
 
@@ -443,7 +443,7 @@ Glossary and cheat sheet</span></span></label>
       audience: { role: $('role').value.trim() || 'Mixed team', level: val('level') },
       language: $('language').value.trim() || 'English',
       depth: val('depth'),
-      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].concat(val('depth') === 'deep' ? ['certificate'] : []).reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
+      assessments: ['lessonMcqs', 'scenarioQuestions', 'finalExam', 'exercises', 'flashcards', 'cheatSheet', 'furtherReading'].concat(['standard', 'deep'].indexOf(val('depth')) >= 0 ? ['certificate'] : []).reduce(function (a, k) { a[k] = $(k).checked; return a; }, {}),
       sources: srcState.map(function (s) { return { kind: s.kind, enabled: s.enabled, details: s.enabled ? s.details.trim() : '' }; }),
       style: styleBrief(),
       feedback: $('fbEmail').value.trim() ? { email: $('fbEmail').value.trim() } : undefined,
@@ -467,7 +467,7 @@ Glossary and cheat sheet</span></span></label>
     var b = brief(), t = TIERS[b.depth];
     $('shape').textContent = TYPES[b.courseType] + ' · ' + t.label + (b.onboarding ? ' · ' + b.onboarding.timeBudgetHours + ' h budget' : '');
     $('ob-sec').hidden = b.courseType !== 'project';
-    $('certificate').disabled = b.depth !== 'deep'; $('cert-l').style.opacity = b.depth === 'deep' ? '' : '0.5';
+    var certOk = ['standard', 'deep'].indexOf(b.depth) >= 0; $('certificate').disabled = !certOk; $('cert-l').style.opacity = certOk ? '' : '0.5';
     $('s-mod').textContent = t.mod; $('s-les').textContent = t.les; $('s-mcq').textContent = t.mcq; $('s-time').textContent = t.time;
     if (b.governance.clientData) { $('hosting').value = 'internal'; $('hosting').disabled = true; $('host-note').hidden = false; }
     else { $('hosting').disabled = false; $('host-note').hidden = true; }

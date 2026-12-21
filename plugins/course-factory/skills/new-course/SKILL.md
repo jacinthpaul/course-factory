@@ -95,6 +95,7 @@ Read the notes (not the raw sources). Write `<courseDir>/blueprint.json` exactly
 - 3–8 measurable objectives drawn from the brief's outcome.
 - Modules and lessons sized to the depth tier, each lesson mapped to objectives and to the source ids that support it. A demo is one module with one or two lessons, at most 10 minutes counting one minute per question, and no final exam; `cf blueprint` refuses anything bigger. Prefer high-trust sources; a lesson resting only on low-trust sources goes in `gaps`.
 - `extras` from the brief's assessments (final-exam size from the tier).
+- **Question style per lesson** (`depth-and-types.md` → Question style per lesson): decide case by case whether each lesson gets `scenario` questions, `direct` questions or `none`, and set `quizStyle` (with `quizWhy` for `none`, and `mcqs: 0`). Orientation and logistics lessons never get scenario questions; general and beginner courses lean direct; certification domain lessons are scenario.
 - `openQuestions` for real choices the reviewer should make (at most 5), and `gaps`.
 - Certification: modules mirror exam domains, with `weight`. Project: set `roles` on lessons.
 - Further reading (when `brief.assessments.furtherReading` is on): for each module, `furtherReading` with 1 or 2 source ids from the researchers' "Further reading candidates", choosing the works closest to what the module teaches. Never pick one that is not in the sources files.

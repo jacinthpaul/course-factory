@@ -66,7 +66,8 @@ Write for the brief's audience and level. Use short sentences, active voice and 
 - Do not end a stem with "a" or "an"; put the article inside each option. `cf check` blocks a trailing article that fits the correct option and not every distractor (`cue-article`).
 - Every question is new: no final-exam question may copy a lesson question, and no two questions may share most of their stem. `cf validate` blocks stems that share 80% or more of their words (`question-repeat`). Test the same idea in a new scenario.
 - Spread the correct answer across positions a, b, c, d.
-- For intermediate and advanced learners, test application ("A team sees X; what should they do?") rather than recall of definitions.
+- **Match the lesson's `quizStyle`.** `scenario`: a short, realistic situation and a decision ("A team sees X; what should they do?"). `direct`: ask the fact, step or term straight out, in one sentence; do not invent a team, a person or a ticket around it. `none`: write no questions. A scenario that only wraps a definition, or a plan-your-study puzzle in an orientation lesson, is contrived: the quiz-auditor flags it (`style-fit`).
+- For intermediate and advanced learners, scenario lessons test application rather than recall of definitions.
 - Each question maps to one objective and cites the sources that support its answer.
 - Questions must be answerable from the course content, and must not be answerable from the wording alone: the quiz-auditor answers every question blind (stems and options only) and blocks any it can get right from cues.
 - Each `why` is one or two plain sentences: the reasoning, not a restatement of the option.

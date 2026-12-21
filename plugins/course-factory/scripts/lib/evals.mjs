@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { readJson, writeJson, writeText, copyDir, today, nowIso, semverBump } from './util.mjs';
 import { validateCourse } from './validate.mjs';
 import { uiCheck } from './uicheck.mjs';
+import { withQuizStyle } from './quizfit.mjs';
 
 const LIB = path.dirname(fileURLToPath(import.meta.url));
 export const PLUGIN = path.resolve(LIB, '..', '..');
@@ -592,10 +593,12 @@ export function trail(dir) {
       add('error', 'reviews are present, current and clean (or waived)', r.code === 0, (r.out.match(/✘ review not clean.*/) || [''])[0]);
     }
     // Compare content, not file times: a clone or copy resets times without changing anything.
+    // cf assemble gives each lesson the question style its blueprint lesson sets, so compare after the same step.
     const edited = [];
+    const bpMods = readJson(path.join(dir, 'blueprint.json'), {}).modules || [];
     for (const m of course.modules || []) {
       const f = path.join(dir, 'modules', `${m.id}.json`);
-      if (fs.existsSync(f) && JSON.stringify(readJson(f).lessons) !== JSON.stringify(m.lessons)) edited.push(`modules/${m.id}.json`);
+      if (fs.existsSync(f) && JSON.stringify(withQuizStyle(readJson(f), bpMods.find((b) => b.id === m.id)).lessons) !== JSON.stringify(m.lessons)) edited.push(`modules/${m.id}.json`);
     }
     const ex = readJson(path.join(dir, 'extras.json'), null);
     if (ex) {

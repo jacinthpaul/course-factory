@@ -17,11 +17,31 @@ Depth sets how wide research goes and how big the course is. `cf validate` warns
 | Exercises | none | none | capstone scenario | one exercise per module + capstone |
 | Glossary | up to 5 terms | up to 15 terms | 15–40 terms | 40+ terms |
 | Cheat sheet | optional, a few lines | one page | one page | one page per module group |
-| Certificate of completion | none | none | none | yes (unlocks when every lesson is done) |
+| Certificate of completion | none | none | yes (unlocks when every lesson is done) | yes (unlocks when every lesson is done) |
 
 **Demo** is for showing or testing the factory end to end in a few minutes: the same research, gates, reviews and site, on one module. Unlike the other tiers its limits are hard: `cf blueprint` and `cf validate` refuse more than one module, more than two lessons, more than 10 minutes (reading plus one minute per question) or a final exam. `cf init` turns off the final exam, exercises and the module-level Sample gate (the module is the whole course; Gate 2 reviews it). Further reading still applies (one item is enough).
 
 Change depth only through the brief (new course) or the change plan (Review & update). A depth change is a major version bump.
+
+## Question style per lesson
+
+Not every lesson needs the same kind of check, and some need none. The factory decides lesson by lesson, in the blueprint, and the person sees and can change each choice at Gate 1. Each blueprint lesson sets `quizStyle`:
+
+| `quizStyle` | Use it when | Example |
+|---|---|---|
+| `scenario` | The lesson teaches a decision, a diagnosis or a procedure the learner must apply to a situation. | "A release scores 96% and one critical case fails. What does the policy say?" |
+| `direct` | The lesson teaches facts, terms, steps or "where and who" that the learner must know, and a made-up situation would only wrap the fact. Beginner courses, foundations and most general courses lean this way. | "How often is each LLM judge calibrated, and against what?" |
+| `none` | The lesson has nothing worth checking: a welcome, how the course is laid out, how an exam is booked, a reading list. Give `quizWhy`, one sentence on why. | Lesson 1 of an exam-prep course: format, timing and booking. |
+
+How to choose:
+1. **Orientation lessons** (welcome, how the course or the exam works, before you start, study plans) never get scenario questions: `cf blueprint` and `cf validate` refuse them (`quiz-style-fit`). Use `none`, or `direct` when there are facts the learner will need (pass mark, timing, retake policy).
+2. **Certification prep:** `scenario` for lessons on exam domains, because the exam asks that way. Exam logistics and orientation get `none` or `direct`.
+3. **General courses:** `direct` for foundations and for beginner audiences; `scenario` only where the lesson teaches a judgement the learner will make at work. Do not dress a definition up as a story.
+4. **Project onboarding:** `direct` practical questions ("where do you find…", "who approves…"); `scenario` for workflows and incidents ("what happens when…"); `none` for the welcome and team introductions.
+5. **No questions is the exception.** At most a quarter of the lessons may be `none` (`quiz-none-share`), and each needs a `quizWhy` (`quiz-none-why`). A lesson set to `none` has no questions (`quiz-none-has-questions`); a `direct` or `scenario` lesson has them (`quiz-missing`). On the site, a lesson with no questions shows **Mark lesson complete** instead of a quiz.
+6. When the brief turns `assessments.scenarioQuestions` off, no lesson may be `scenario` (`quiz-scenario-off`).
+
+The final exam is not affected: it follows the course type (scenario items for certification prep).
 
 ## Course types
 
@@ -29,7 +49,7 @@ Change depth only through the brief (new course) or the change plan (Review & up
 
 - **Source of truth:** the official exam guide or blueprint. Record its version and date in the source's `version`. If you cannot find an official guide, stop and tell the user before Gate 1.
 - **Structure:** modules mirror the exam domains. Set each module's `weight` to the domain percentage. Final-exam questions per domain follow the weights.
-- **Questions:** exam-style scenario MCQs at the stated level. Write original questions only. Never copy, reconstruct or paraphrase real exam questions, brain dumps or practice tests from other providers.
+- **Questions:** exam-style scenario MCQs at the stated level for the domain lessons; orientation and exam-logistics lessons get direct questions or none (see Question style per lesson). Write original questions only. Never copy, reconstruct or paraphrase real exam questions, brain dumps or practice tests from other providers.
 - **Extras:** one lesson on how the exam works (format, timing, scoring, policies) from the official page; a mock final exam; a domain-by-domain cheat sheet.
 - **Review triggers:** a new exam-guide version, retired or added domains, changed weights, changed product features the exam tests.
 

@@ -22,6 +22,7 @@ import * as mem from './lib/memory.mjs';
 import * as dep from './lib/deploy.mjs';
 import * as onb from './lib/onboarding.mjs';
 import * as usage from './lib/usage.mjs';
+import { quizFitFindings, quizLabel, withQuizStyle } from './lib/quizfit.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(SCRIPT_DIR, '..', 'site-template');
@@ -365,6 +366,11 @@ function cmdBlueprint(pos) {
     }
   }
   for (const o of objIds) if (!covered.has(o)) warnings.push(`objective ${o} is not covered by any lesson`);
+  // Question style per lesson: scenario, direct or none, decided lesson by lesson and shown at Gate 1
+  const fit = quizFitFindings((bp.modules || []).flatMap((m) => (m.lessons || []).map((l) => ({ id: l.id, title: l.title, quizStyle: l.quizStyle, quizWhy: l.quizWhy, count: Number(l.mcqs) || 0 }))), { assessments: brief.assessments || {}, requireStyle: true });
+  fit.errors.forEach((e) => errors.push(`${e.where}: ${e.msg}. ${e.fix}`)); fit.warnings.forEach((w) => warnings.push(`${w.where}: ${w.msg}`));
+  const styleCount = { scenario: 0, direct: 0, none: 0 };
+  for (const m of bp.modules || []) for (const l of m.lessons || []) if (styleCount[l.quizStyle] !== undefined) styleCount[l.quizStyle]++;
   const nMod = (bp.modules || []).length;
   if (tier) {
     const sizeOut = tier.strict ? errors : warnings;
@@ -413,15 +419,16 @@ function cmdBlueprint(pos) {
   if (bp.subtitle) md += `_${bp.subtitle}_\n\n`;
   md += `| Type | Depth | Audience | Modules | Lessons | Lesson MCQs | Final exam | Learner time |\n|---|---|---|---|---|---|---|---|\n`;
   md += `| ${bp.courseType} | ${tier ? tier.label : bp.depth} | ${bp.audience?.role || ''} (${bp.audience?.level || ''}) | ${nMod} | ${lessons} | ${mcqs} | ${fxq || '—'} | ${minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 6) / 10} h`} |\n\n`;
+  md += `**Questions by lesson:** ${styleCount.scenario} scenario, ${styleCount.direct} direct, ${styleCount.none} with none. Change any lesson's style here at Gate 1.\n\n`;
   md += `## Learning objectives\n\n`;
   (bp.objectives || []).forEach((o) => { md += `- **${o.id}** ${o.text}\n`; });
   md += `\n## Outline\n`;
   for (const m of bp.modules || []) {
     md += `\n### ${m.id} · ${m.title}${m.weight ? ` (${m.weight}% of exam)` : ''}\n\n`;
     if (m.summary) md += `${m.summary}\n\n`;
-    md += `| Lesson | Min | Objectives | Sources | MCQs${bp.courseType === 'project' ? ' | Roles' : ''} |\n|---|---|---|---|---|${bp.courseType === 'project' ? '---|' : ''}\n`;
+    md += `| Lesson | Min | Objectives | Sources | Questions${bp.courseType === 'project' ? ' | Roles' : ''} |\n|---|---|---|---|---|${bp.courseType === 'project' ? '---|' : ''}\n`;
     for (const l of m.lessons || []) {
-      md += `| ${l.id} ${l.title} | ${l.minutes || ''} | ${(l.objectives || []).join(', ')} | ${trustCount(l.sources || [])} | ${l.mcqs ?? ''}${bp.courseType === 'project' ? ` | ${(l.roles || []).join(', ') || 'All'}` : ''} |\n`;
+      md += `| ${l.id} ${l.title} | ${l.minutes || ''} | ${(l.objectives || []).join(', ')} | ${trustCount(l.sources || [])} | ${quizLabel(l)}${bp.courseType === 'project' ? ` | ${(l.roles || []).join(', ') || 'All'}` : ''} |\n`;
     }
     if ((m.furtherReading || []).length) {
       md += `\n**Further reading:** ${m.furtherReading.map((id) => { const s = sources.get(id); return s ? `${s.title}${s.authors ? `, ${s.authors}` : ''}${s.published ? ` (${String(s.published).slice(0, 4)})` : ''}` : id; }).join('; ')}\n`;
@@ -454,7 +461,7 @@ function cmdBlueprint(pos) {
   if (warnings.length) { md += `\n## Checks\n\n`; warnings.forEach((w) => { md += `- ${w}\n`; }); }
   md += `\nReviewer named in the brief: ${brief.governance?.gate1Reviewer || 'not set'}\n`;
   writeText(path.join(dir, 'blueprint.md'), md);
-  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, finalExam: fxq, learnerMinutes: minutes,
+  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, questionStyles: styleCount, finalExam: fxq, learnerMinutes: minutes,
     ...(ob ? { coreMinutes: coreMin, timeBudgetMinutes: Math.round((ob.timeBudgetHours || 0) * 60), primers: (bp.primers || []).length, primerMinutes: primerRes?.minutes || 0 } : {}), errors, warnings }, null, 2));
   if (errors.length) process.exitCode = 1;
   else log(dir, 'blueprint-written');
@@ -498,6 +505,7 @@ function cmdAssemble(pos, flags = {}) {
     const mod = readJson(f);
     if (mod.id !== m.id) fail(`${f} has id ${mod.id}, expected ${m.id}`);
     if (m.weight != null && mod.weight == null) mod.weight = m.weight;
+    withQuizStyle(mod, m);
     modules.push(mod);
   }
   const sample = sampleInfo(dir);
@@ -571,7 +579,7 @@ function cmdAssemble(pos, flags = {}) {
 }
 
 // ---------- check (one module or extras, before assembly) ----------
-const COURSE_LEVEL = new Set(['primer-missing', 'primer-total', 'near-time-budget', 'depth-modules', 'depth-lessons', 'objective-uncovered', 'objective-untested', 'source-unused', 'final-exam-missing', 'cheat-sheet-missing', 'answer-position', 'cue-length-share', 'cue-short-share', 'high-trust-share', 'slop-dashes', 'slop-word', 'source-blocked', 'source-trust-cap', 'source-trust-reason', 'source-publisher', 'source-old']);
+const COURSE_LEVEL = new Set(['quiz-none-share', 'primer-missing', 'primer-total', 'near-time-budget', 'depth-modules', 'depth-lessons', 'objective-uncovered', 'objective-untested', 'source-unused', 'final-exam-missing', 'cheat-sheet-missing', 'answer-position', 'cue-length-share', 'cue-short-share', 'high-trust-share', 'slop-dashes', 'slop-word', 'source-blocked', 'source-trust-cap', 'source-trust-reason', 'source-publisher', 'source-old']);
 function cmdCheck(pos) {
   const dir = courseDirArg(pos);
   const which = pos[1];
@@ -595,6 +603,7 @@ function cmdCheck(pos) {
       const have = new Set((mod.lessons || []).map((l) => l.id));
       [...want].filter((x) => !have.has(x)).forEach((x) => console.log(`! lesson ${x} is in the blueprint but not in the module`));
       [...have].filter((x) => !want.has(x)).forEach((x) => console.log(`! lesson ${x} is not in the blueprint`));
+      withQuizStyle(mod, planned);
     }
     course = { ...base, modules: [mod] };
   }
@@ -753,8 +762,9 @@ function cmdValidate(pos) {
 }
 
 // ---------- build ----------
-// Certificate of completion: only Deep dive courses (8+ hours) have one; assessments.certificate: false turns it off
-const hasCertificate = (course) => course.depth === 'deep' && course.assessments?.certificate !== false;
+// Certificate of completion: Standard (2-4 hours) and Deep dive (8+ hours) courses have one; assessments.certificate: false turns it off
+const CERT_DEPTHS = ['standard', 'deep'];
+const hasCertificate = (course) => CERT_DEPTHS.includes(course.depth) && course.assessments?.certificate !== false;
 function siteData(course, draft) {
   const clean = JSON.parse(JSON.stringify(course));
   clean.draft = draft;
@@ -810,7 +820,7 @@ function cmdBuild(pos, flags) {
   console.log(`✔ site built: ${path.join(target, 'index.html')}${draft === 'sample' ? ' (sample preview for the sample gate)' : draft ? ' (draft banner on)' : ''}`);
   console.log(`  design: ${design.designSummary(course.style || {})}`);
   if (hasCertificate(course)) console.log('  certificate of completion: on (unlocks when every lesson is done)');
-  else if (course.depth === 'deep') console.log('  certificate of completion: off (the brief turns it off)');
+  else if (CERT_DEPTHS.includes(course.depth)) console.log('  certificate of completion: off (the brief turns it off)');
   if (draft) console.log('  a tab already showing this draft reloads by itself, on the same page');
   if (flags.open) openSite(path.join(target, 'index.html'), flags);
 }

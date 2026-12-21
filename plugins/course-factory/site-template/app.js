@@ -63,7 +63,7 @@
   lessons.forEach(function (e) { (e.l.roles || []).forEach(function (r) { if (roles.indexOf(r) < 0) roles.push(r); }); });
   roles.sort();
   var hasExam = !!(C.finalExam && (C.finalExam.questions || []).length);
-  var hasCert = C.certificate === true; // set at build time: Deep dive (8+ hour) courses only
+  var hasCert = C.certificate === true; // set at build time: Standard and Deep dive courses
   var version = C.publishedVersion || C.version;
   if (version === '0.0.0') version = '';
 
