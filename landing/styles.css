@@ -70,8 +70,7 @@ section.band { background: var(--bg-2); border-top: 1px solid var(--line-2); bor
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--fg); font-weight: 700; letter-spacing: -0.02em; font-size: 19px; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .brand em { font-style: normal; font-weight: 500; color: var(--accent); }
-.mark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-.mark svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.mark { width: 28px; height: 28px; display: block; }
 .nav { display: flex; gap: 22px; margin-left: 12px; }
 .nav a { color: var(--muted); font-size: 15px; font-weight: 500; }
 .nav a:hover { color: var(--fg); text-decoration: none; }
@@ -209,7 +208,7 @@ details p { color: var(--fg-2); padding-bottom: 18px; margin: 0; }
 .foot { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: 14px; }
 .foot-in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
 .brand.small { font-size: 16px; }
-.brand.small .mark { width: 22px; height: 22px; border-radius: 7px; }
+.brand.small .mark { width: 22px; height: 22px; }
 .foot-in a:last-child { margin-left: auto; }
 
 /* ---------- responsive ---------- */
