@@ -2,6 +2,7 @@ import { TIERS, BLOCK_TYPES, TRUST, SOURCE_KINDS } from './rules.mjs';
 import { qualityChecks } from './quality.mjs';
 import { designFindings } from './design.mjs';
 import { checkPrimers, coreMinutesFromCourse, budgetCheck } from './onboarding.mjs';
+import { quizFitFindings } from './quizfit.mjs';
 
 const BANNED_OPTION = /\b(all|none) of the (above|options)\b|\bboth [a-d] and [a-d]\b/i;
 const RAW_HTML = /<\s*(script|iframe|object|embed|style)\b/i;
@@ -152,14 +153,19 @@ export function validateCourse(course) {
       if (!blocks.length) errors.push({ code: 'blocks', where: lw, msg: 'lesson has no content blocks' });
       blocks.forEach((b, i) => checkBlock(b, `${lw} block ${i + 1}`, out));
       const quiz = l.quiz || [];
-      if (course.assessments?.lessonMcqs !== false) {
-        if (!quiz.length) warnings.push({ code: 'lesson-quiz', where: lw, msg: 'no questions' });
+      if (course.assessments?.lessonMcqs !== false && l.quizStyle !== 'none') {
+        // A lesson that says its style is checked by quizFitFindings (quiz-missing is an error there)
+        if (!quiz.length) { if (!l.quizStyle) warnings.push({ code: 'lesson-quiz', where: lw, msg: 'no questions' }); }
         else if (tier && (quiz.length < tier.mcqs[0] || quiz.length > tier.mcqs[1] + 1)) warnings.push({ code: 'lesson-quiz-tier', where: lw, msg: `${quiz.length} questions; ${tier.mcqs[0]}–${tier.mcqs[1]} expected for ${tier.label}` });
       }
       quiz.forEach((q) => checkMcq(q, lw, ctx, out));
     }
     if (m.exercise && (!m.exercise.title || !m.exercise.md)) warnings.push({ code: 'exercise', where: mw, msg: 'exercise needs title and md' });
   }
+
+  // Question style per lesson (scenario, direct or none): the factory's case-by-case call, checked here
+  const fit = quizFitFindings(modules.flatMap((m) => (m.lessons || []).map((l) => ({ id: l.id, title: l.title, quizStyle: l.quizStyle, quizWhy: l.quizWhy, count: (l.quiz || []).length }))), { assessments: course.assessments || {} });
+  errors.push(...fit.errors); warnings.push(...fit.warnings);
 
   if (tier) {
     const sizeOut = tier.strict ? errors : warnings;

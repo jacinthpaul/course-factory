@@ -29,7 +29,7 @@ export function validateBrief(b) {
   if (!b.topic || !String(b.topic).trim()) errors.push('topic is required');
   if (!TIERS[b.depth]) errors.push(`depth must be one of ${Object.keys(TIERS).join(', ')}`);
   if (!b.audience || !b.audience.role) errors.push('audience.role is required');
-  if (b.assessments?.certificate === true && b.depth !== 'deep') warnings.push('only Deep dive (8+ hour) courses have a certificate of completion: assessments.certificate is ignored');
+  if (b.assessments?.certificate === true && !['standard', 'deep'].includes(b.depth)) warnings.push('only Standard and Deep dive courses have a certificate of completion: assessments.certificate is ignored');
   if (b.depth === 'demo') {
     if (b.assessments?.finalExam) warnings.push('a demo has no final exam: turned off');
     if (b.assessments?.exercises) warnings.push('a demo has no exercises: turned off');

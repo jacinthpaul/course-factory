@@ -29,6 +29,7 @@ For each question, check against `writing.md` → MCQ rules:
 - Options are similar in length and structure; the correct one is not the most detailed or most qualified (`error`, `code: cue-length` or `cue-qualifier`).
 - No absolutes used only in distractors, no stem echo, no grammatical giveaway (`cue-article`), no "all/none of the above", and no question that repeats another one in the course (`question-repeat`).
 - The stem is a clear question or scenario; no trick wording, no unnecessary negatives.
+- The question fits its lesson's `quizStyle` (see `depth-and-types.md` → Question style per lesson): a `scenario` lesson's questions put the learner in a situation; a `direct` lesson's questions ask plainly, with no invented team or ticket around a fact; and a scenario in an orientation lesson (how the course or the exam works, study plans) is contrived. `warn`, `code: style-fit`, and say which style would fit. If the lesson's style itself looks wrong (a domain lesson set to `none`, a welcome page set to `scenario`), say so in the same finding.
 - Cognitive level fits the audience: intermediate and advanced courses mostly apply knowledge to a scenario rather than recall a definition (`warn`, `code: recall-only` when a whole lesson's questions are recall).
 - Every `why` explains the reasoning in plain words; no stock phrases from `quality-rules.json`.
 - Across the module: correct answers spread across positions and the correct option is the longest no more often than chance.

@@ -1,6 +1,12 @@
-# Course Factory (v1.7)
+# Course Factory (v1.8)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.8: questions that fit each lesson, and certificates for Standard courses**
+- **Scenario, direct or no questions, lesson by lesson.** The factory no longer gives every lesson scenario questions. In the blueprint it sets each lesson's `quizStyle`: `scenario` where the lesson teaches a decision, `direct` where it teaches facts, terms or steps (foundations, beginner and most general courses), and `none` for lessons with nothing to check, such as a welcome page or how an exam is booked, with a one-line reason. Gate 1 shows the choice for every lesson, so you can change it before anything is written. On the site, a lesson with no questions shows **Mark lesson complete**.
+- **Blocked in code.** `cf blueprint` and `cf validate` refuse scenario questions on an orientation lesson (how the course or the exam works, study plans), questions on a `none` lesson, a `direct` or `scenario` lesson without questions, a `none` lesson without a reason, more than a quarter of the lessons with no questions, and scenario lessons when the brief turns scenario questions off. The quiz-auditor also flags questions that do not fit their lesson's style, such as a made-up story wrapped around a definition.
+- **Certificate of completion for Standard (2–4 hour) courses**, as well as Deep dive. It is on by default for both and the brief can turn it off; Quick primers and demos still have none.
+- **Evals:** 12 new gate cases (111 in all).
 
 **New in v1.7: what each course cost to build**
 - **Token and cost report.** When `cf publish` finishes, it prints how many tokens the build used and the approximate cost in USD and INR, as tables by phase (research and blueprint, sample module, writing with the UI pass and reviews, Gate 2 and publish), by agent (the main conversation, researcher, lesson-writer, verifier and the rest) and by model, and saves it to `courses/<id>/usage/v<version>.md` and `.json`. The new-course and review-course skills show the phase table in their final message. It is for the course creator's reference and never blocks publishing.
@@ -145,8 +151,8 @@ Run these from the project folder where your courses should live. Each course ge
 
 1. **Intake** (for onboarding, the materials checklist, tech stack and time budget too): starts from your standing preferences in factory memory, then asks course type, topic, why the course exists, audience and level, depth (Demo 5–10 min, Quick primer 30–60 min, Standard 2–4 h, Deep dive 8 h+), assessments, sources in trust order, style, reviewers, hosting, review reminder, and whether to review a sample module, a sample lesson or nothing before the full build. `cf init` creates the course memory.
 2. **Research:** parallel `researcher` agents, one per area. Every source is recorded with its trust level, and every note line cites a source. For onboarding, the areas follow the team's materials, plus one area that finds 101 and refresher links for the tech stack.
-3. **Blueprint:** objectives, modules, lessons, source map, further reading for each module, open questions. For onboarding, the plan must fit the time budget, and it lists the primers and any missing materials.
-4. **Gate 1:** you approve the blueprint.
+3. **Blueprint:** objectives, modules, lessons, source map, further reading for each module, open questions, and each lesson's question style (scenario, direct or none). For onboarding, the plan must fit the time budget, and it lists the primers and any missing materials.
+4. **Gate 1:** you approve the blueprint, including which lessons get scenario questions, direct questions or none.
 5. **Sample gate:** one module (or lesson) is written, laid out and reviewed, and shown to you as a preview site. You approve it or ask for changes; what you say is written to the course memory as style rules.
 6. **Build the rest:** parallel `lesson-writer` agents, one per remaining module plus one for the extras, following the approved sample and the memory's style rules.
 7. **UI pass:** parallel `ui-designer` agents lay each module out for the course site, presentation only; `cf ui-check` measures the result.
@@ -177,6 +183,7 @@ Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source sho
 
 - Nothing is written before Gate 1, nothing beyond the sample is written before the Sample gate, and nothing is published before Gate 2. `cf publish` refuses if Gate 2 approval is older than the content, or if any review is missing, stale or has open errors.
 - `cf check` and `cf validate` block on structural problems (zero or several correct answers, missing explanations, "all/none of the above", a correct option that is the only hedged one, a stem ending in "a" or "an" that fits only some options, questions that repeat another question, duplicate ids, unknown sources, client data on public hosting) and on the quality rules above. Thresholds live in `references/quality-rules.json`; the skills tell agents to fix content, never to loosen rules.
+- Each lesson's questions fit what it teaches: scenario questions only where the lesson teaches a decision, never on orientation lessons, and no questions only for the few lessons with nothing to check, with a reason.
 - Writing rules cover grounding, paraphrasing (no copied passages), plain style, redaction for project and client content, and original questions only for certifications.
 - Local file paths are stripped from the published site. Memory files are never part of the site.
 - `cf deploy-check` refuses to share a draft, a stale site, a site with something that looks like a credential or a local path, or an internal course on a public-by-default host without confirmed access control. Deploy steps are written next to the package, never inside it.

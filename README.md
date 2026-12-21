@@ -9,7 +9,7 @@
 
 <p>
   <a href="https://jacinthpaul.github.io/course-factory/"><img alt="website" src="https://img.shields.io/badge/website-live-2f63f0?style=flat-square"></a>
-  <a href="plugins/course-factory/.claude-plugin/plugin.json"><img alt="version" src="https://img.shields.io/badge/plugin-v1.7.0-7a4bea?style=flat-square"></a>
+  <a href="plugins/course-factory/.claude-plugin/plugin.json"><img alt="version" src="https://img.shields.io/badge/plugin-v1.8.0-7a4bea?style=flat-square"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square"></a>
@@ -155,9 +155,10 @@ Run these from the folder where your courses should live. Each course gets its o
 - **Further reading from the source.** Each module ends with one or two original works (the paper, standard or white paper the idea comes from), opened by the researcher, re-opened by the verifier, and checked for authors, year, link and a reason to read it.
 - **Safe to share.** Publishing builds a static site; `deploy-course` checks it before it goes anywhere and keeps internal courses off public hosting unless you confirm access control. When there is no host, the whole course becomes one HTML file.
 - **No giveaway answers, no AI slop.** The checks fail a course where the correct option is usually the longest (or the shortest), where it is the only hedged option ("usually", "may"), where a trailing "a" or "an" in the question fits only the answer, or where a question repeats another one, and they flag stock phrases, vague attributions and emoji.
+- **Questions that fit the lesson.** The factory decides lesson by lesson: scenario questions where a lesson teaches a decision, direct questions for facts and foundations, and none for a welcome or exam-logistics page. You see every choice at the blueprint review, and the checks refuse scenario questions on orientation lessons.
 - **Independent reviews.** A verifier checks each claim against its source; a quiz-auditor answers every question without the lesson to catch guessable ones, then checks the key. Publishing is refused while any review is missing, out of date or has open errors.
 - **What it cost, at a glance.** When a course is published, you get a table of the tokens it used and the approximate cost in USD and INR, by phase (research, sample, writing and reviews, publish), by agent and by model. It is read from Claude Code's own transcripts on your machine, so nothing is estimated and nothing is sent anywhere. Run `cf usage courses/<id>` any time for the running total.
-- **Evals for the factory.** 99 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
+- **Evals for the factory.** 111 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
 ## Courses built with it
 
@@ -183,7 +184,7 @@ courses/                             published courses, served beside the home p
 
 New here? Start with the [tutorial](docs/TUTORIAL.md): what every file does, how a course moves through the factory, and eleven short exercises. Full plugin documentation: [plugins/course-factory/README.md](plugins/course-factory/README.md).
 
-The course site is a clean, reading-first design in light and dark, in the accent colour, font and text size you choose in the brief, with an "In this lesson" sidebar that ticks off sections as the learner reads, a celebration when the last lesson is done, and, for Deep dive (8+ hour) courses, a certificate of completion with the learner's name.
+The course site is a clean, reading-first design in light and dark, in the accent colour, font and text size you choose in the brief, with an "In this lesson" sidebar that ticks off sections as the learner reads, a celebration when the last lesson is done, and, for Standard and Deep dive courses, a certificate of completion with the learner's name.
 
 ## Licence
 

@@ -8,7 +8,7 @@ Show the person, in this order, in a short message:
 
 1. Course shape: type, depth, audience, module count, lesson count, MCQ count, learner time.
 2. Learning objectives (numbered).
-3. Module outline: each module with its lessons (title and minutes).
+3. Module outline: each module with its lessons (title and minutes), and each lesson's question style: scenario, direct or none (with the reason for none). The person can change any of them now.
 4. Source map: how many sources by trust level, and which modules rest on few or low-trust sources.
    Further reading: the 1 or 2 original works picked for each module (title, authors, year), so the person can swap or drop them now.
 5. Project onboarding: the core time against the budget, the materials used and the ones not given (from `cf materials`), recordings that had no transcript, and the primers per technology (level, time, link). The person can supply a missing material now, accept the gap, or swap a primer.

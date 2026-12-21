@@ -4439,7 +4439,7 @@
     },
     {
       "id": "certificate-not-on-shorter",
-      "what": "A shorter course never gets a certificate, even if its brief asks for one",
+      "what": "A Quick primer or Demo never gets a certificate, even if its brief asks for one",
       "mutate": [
         {
           "op": "set",
@@ -4456,6 +4456,397 @@
           "exit": 0,
           "notStdout": [
             "certificate of completion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-style-required",
+      "what": "Every blueprint lesson says whether it gets scenario questions, direct questions or none",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": ""
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "no quizStyle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-style-gate1",
+      "what": "Gate 1 shows the question style the factory picked for each lesson, so the reviewer can change it",
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"scenario\": 2",
+            "\"direct\": 2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-orientation-not-scenario",
+      "what": "An orientation lesson (how the course or the exam works) cannot get contrived scenario questions, in the blueprint or the course",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.title",
+          "value": "How the course works and how to plan your study"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.title",
+          "value": "How the CCDV-P exam works and how to plan your prep"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "scenario"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "orientation lesson"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-style-fit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-orientation-direct-passes",
+      "what": "The same orientation lesson with direct questions passes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.title",
+          "value": "How the CCDV-P exam works and how to plan your prep"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "direct"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "notErrors": [
+            "quiz-style-fit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-none-passes",
+      "what": "A lesson with nothing to check can have no questions, with a reason, and the course still builds",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizWhy",
+          "value": "Orientation only: how the course is laid out, with nothing to apply yet"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quiz",
+          "value": []
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "quiz-none-has-questions",
+      "what": "A lesson set to no questions that still has questions is refused, in cf check and cf validate",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "modules/M1.json",
+          "path": "lessons.0.quizWhy",
+          "value": "Orientation only: how the course is laid out, with nothing to apply yet"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizWhy",
+          "value": "Orientation only: how the course is laid out, with nothing to apply yet"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-none-has-questions"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-none-has-questions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-none-needs-why",
+      "what": "A lesson with no questions says why there is nothing to check",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quiz",
+          "value": []
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-none-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-none-too-many",
+      "what": "No questions is for the few lessons with nothing to check, not a way to skip work: at most a quarter of the lessons",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizWhy",
+          "value": "Orientation only: how the course is laid out, with nothing to apply yet"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quiz",
+          "value": []
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.quizStyle",
+          "value": "none"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.quizWhy",
+          "value": "Orientation only: how the course is laid out, with nothing to apply yet"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.quiz",
+          "value": []
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-none-share"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-missing",
+      "what": "A lesson set to direct or scenario questions must have them",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.quiz",
+          "value": []
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-scenario-off",
+      "what": "When the brief turns scenario questions off, no lesson may be set to scenario",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "assessments.scenarioQuestions",
+          "value": false
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "assessments.scenarioQuestions",
+          "value": false
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "scenario questions off"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-scenario-off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiz-style-unknown",
+      "what": "A question style other than scenario, direct or none is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.quizStyle",
+          "value": "trick"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "quiz-style"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "certificate-standard",
+      "what": "A Standard (2-4 hour) course gets the certificate of completion too",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "depth",
+          "value": "standard"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0,
+          "stdout": [
+            "certificate of completion: on"
           ]
         }
       ]

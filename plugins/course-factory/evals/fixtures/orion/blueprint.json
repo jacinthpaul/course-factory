@@ -46,6 +46,7 @@
             "A1.S1"
           ],
           "mcqs": 2,
+          "quizStyle": "scenario",
           "roles": []
         },
         {
@@ -60,6 +61,7 @@
             "A1.S1"
           ],
           "mcqs": 2,
+          "quizStyle": "scenario",
           "roles": []
         }
       ]
@@ -85,6 +87,7 @@
             "A1.S2"
           ],
           "mcqs": 2,
+          "quizStyle": "direct",
           "roles": []
         },
         {
@@ -99,6 +102,7 @@
             "A1.S2"
           ],
           "mcqs": 2,
+          "quizStyle": "direct",
           "roles": []
         }
       ]

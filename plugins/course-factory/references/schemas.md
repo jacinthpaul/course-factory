@@ -84,7 +84,8 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
   - `style.siteName`: up to 30 characters shown at the top left instead of "Course Factory" (`design-site-name`).
   - `style.uiNotes`: layout and design wishes in the person's words. `cf init` copies them into the course memory's **Style and format** section, so the ui-designer and the writers follow them. Never shown on the site.
   Unknown values are refused (`design-option`), by `cf init` for the brief and by `cf validate` for the course.
-- `assessments.certificate` (Deep dive only): a certificate of completion that unlocks when every lesson is done; the learner adds their name. On by default for `deep`; `false` turns it off. Shorter tiers never have one (see `ui.md`).
+- `assessments.certificate` (Standard and Deep dive): a certificate of completion that unlocks when every lesson is done; the learner adds their name. On by default for `standard` and `deep`; `false` turns it off. Quick primers and demos never have one (see `ui.md`).
+- `assessments.scenarioQuestions`: scenario questions where they fit. The factory still picks `scenario`, `direct` or `none` lesson by lesson; `false` means direct questions only.
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
@@ -204,6 +205,7 @@ A further-reading record:
           "objectives": ["O1"],
           "sources": ["A1.S1", "A1.S2"],
           "mcqs": 3,
+          "quizStyle": "scenario",
           "roles": []
         }
       ],
@@ -224,6 +226,7 @@ A further-reading record:
 }
 ```
 
+- `quizStyle` (every lesson): `scenario` | `direct` | `none`, the factory's call on what kind of check the lesson needs (see `depth-and-types.md` → Question style per lesson). `none` sets `mcqs` to 0 and needs `quizWhy`, one sentence on why there is nothing to check. `cf blueprint` refuses a lesson without it, and `cf assemble` copies it (and `quizWhy`) onto the module's lesson when the writer leaves it out.
 - `weight`: certification courses only, the exam domain's percentage.
 - `roles`: project onboarding only, which roles need the lesson (empty = everyone).
 - `furtherReading` (module): the 1 or 2 original works picked for the module, by source id. Shown at Gate 1 so the person can swap them. `cf blueprint` warns when a module has none while `brief.assessments.furtherReading` is on.
