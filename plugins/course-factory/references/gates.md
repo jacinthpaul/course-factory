@@ -12,6 +12,7 @@ Show the person, in this order, in a short message:
 4. Source map: how many sources by trust level, and which modules rest on few or low-trust sources.
    Further reading: the 1 or 2 original works picked for each module (title, authors, year), so the person can swap or drop them now.
 5. Project onboarding: the core time against the budget, the materials used and the ones not given (from `cf materials`), recordings that had no transcript, and the primers per technology (level, time, link). The person can supply a missing material now, accept the gap, or swap a primer.
+   Generic content: when `brief.genericNotes.on` is true, which lessons were judged generic, mixed, specific or neutral, the heading learners will see and who it tells them to ask. The person knows the company best: they can change any call, the name or the contact now (`cf generic-notes`), or supply a document that makes a generic lesson specific.
 5. Open questions and gaps from `blueprint.json`.
 6. Path to `blueprint.md` for the full detail.
 

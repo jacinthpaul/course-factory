@@ -22,6 +22,7 @@ Course sites have one clean, reading-first design: a light page (or a dark one),
 | `callout` `tone: note` | Blue tinted box, NOTE label | Context, a definition, "good to know" |
 | `callout` `tone: warning` | Amber tinted box, WATCH OUT label | A common mistake, a risk |
 | `example` | Peach tinted box, EXAMPLE label, with the example's title in bold | A concrete, step-by-step case |
+| `generic` | Slim grey strip with an accent edge: a small uppercase heading (INDUSTRY PRACTICE, NOT CONTOSO-SPECIFIC), what is generic in bold and one sentence on who to ask. When the text after it starts with a heading, the strip appears under that heading | Generic content in a course for one company or need |
 | `code` | Light (or dark) code panel, JetBrains Mono | Code or config, only for audiences that use it |
 | `diagram` | Mermaid on a white card with a dotted grid, themed in the site's blue, with a centred caption under it. A wide diagram keeps at least 80% of its natural size and scrolls sideways in its card, so its text stays readable | Flows, structures, decisions |
 | `keyTakeaways` | One rounded card per line, each with a green check | 2–4 lines to remember |

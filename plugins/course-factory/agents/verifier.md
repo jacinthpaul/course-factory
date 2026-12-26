@@ -51,6 +51,13 @@ Flag, with the exact phrase:
 ## 4. Also check
 Memory style rules: if your prompt gives a Memory line, run it and check the module against each rule under **Style and format** (they come from the person at the Sample gate). Each lesson that breaks one is a `warn`, `code: style-rule`, quoting the rule.
 
+Generic content: when `brief.json` → `genericNotes.on` is true, judge each lesson yourself before you look at its `scope`: does it describe how this company does it, or how it is commonly done (`writing.md` → Generic content)? Any topic can be generic; there is no list. Then compare:
+- Generic content presented as the company's own, or marked `specific` when the cited source does not state the company's own version → `error`, `code: generic-unmarked`.
+- Marked `neutral` although companies do differ on it → `error`, `code: generic-unmarked`.
+- The company's own content marked as generic → `error`, `code: generic-mislabelled`.
+- A note that could sit on any lesson, does not name what may differ, or comes before the wrong passage → `warn`, `code: generic-note-vague`.
+`generic` blocks state no fact, so they need no citation.
+
 Confidentiality (credentials, internal hostnames, personal data, unapproved client names, opinions tied to named people), copyright (passages that read as copied; more than one short quotation from one source; anything resembling real exam questions), and clarity (jargon before definition, steps out of order).
 
 ## Output

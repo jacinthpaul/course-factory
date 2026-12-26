@@ -25,6 +25,7 @@ Course folder, brief path, research area id and title, the questions to answer, 
 - Follow the source hierarchy in `sources.md`. Go to the primary source: if an article summarises a paper, a standard or vendor docs, read and record the primary instead.
 - Record files one by one when a folder mixes kinds of material (a policy next to a blog, a forum thread or meeting notes): a single folder record would give them all the same trust.
 - Give every source a one-line `trustReason`. Set `"official": true` only for a vendor's own docs or repository on a shared host.
+- In a course for one company, client or need (`brief.genericNotes.on`), say whose material each source is where the kind does not show it: `"own": false` for general material the company supplied (a textbook, a vendor guide, a public template), `"own": true` for the company's own public web page. In the notes, mark whether each key point is the company's own way or common practice, and list under Gaps what is known only in general.
 - Never record exam dumps, AI chat transcripts or pages that read as AI-generated filler. `cf sources` also rejects blocked domains and caps trust by domain using `quality-rules.json`.
 - For each key point (something learners will act on or be tested on), find a primary source or two independent reputable sources that agree. If you cannot, list it under Gaps rather than weakening the standard.
 - Record `published` or `lastModified` dates. For tools, versions and policies, prefer the last two years.

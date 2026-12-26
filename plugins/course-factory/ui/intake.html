@@ -292,6 +292,11 @@ Glossary and cheat sheet</span></span></label>
 </div>
 <label style="display:flex;gap:11px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="clientData" style="margin-top:4px"> <span>Sources include client data. Forces internal hosting and adds a redaction pass before build.</span></label>
 <p class="note" id="host-note" hidden>Client data is on, so hosting is set to internal only.</p>
+<div class="g2">
+<div><label class="l" for="gnName">Is this for one company, client or special need? (optional)</label><input type="text" id="gnName" maxlength="40" placeholder="e.g. Contoso (learners will see this name)"></div>
+<div><label class="l" for="gnAsk">Who learners should ask for its own version</label><input type="text" id="gnAsk" maxlength="40" placeholder="your delivery lead"></div>
+</div>
+<label style="display:flex;gap:11px;align-items:flex-start;font-size:15px;cursor:pointer"><input type="checkbox" id="gnOn" style="margin-top:4px"> <span>Mark generic content. The factory judges each lesson and, where the content is not specific to this company or need, adds a short note worded for that lesson. On when you name one above, for project onboarding and for client data.</span></label>
 <div><label class="l" for="notes">Anything else the factory should know</label><textarea id="notes" rows="2" placeholder="e.g. Use our team's terminology; skip vendor-specific tools"></textarea></div>
 </section>
 </form>
@@ -431,9 +436,22 @@ Glossary and cheat sheet</span></span></label>
     return s;
   }
 
+  // Generic-content notes follow the answers until the person ticks or unticks the box.
+  // Only a deliberate choice is saved as "on", so a preference in factory memory still counts.
+  var gnTouched = false;
+  $('gnOn').addEventListener('input', function () { gnTouched = true; });
+  function genericNotesBrief() {
+    var o = {};
+    if (gnTouched) o.on = $('gnOn').checked;
+    if ($('gnName').value.trim()) o.notSpecificTo = $('gnName').value.trim();
+    if ($('gnAsk').value.trim()) o.ask = $('gnAsk').value.trim();
+    return Object.keys(o).length ? o : undefined;
+  }
+
   function val(name) { var el = document.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; }
   function brief() {
     var client = $('clientData').checked;
+    if (!gnTouched) $('gnOn').checked = client || val('courseType') === 'project' || !!$('gnName').value.trim();
     return {
       briefVersion: 1,
       courseType: val('courseType'),
@@ -448,6 +466,7 @@ Glossary and cheat sheet</span></span></label>
       style: styleBrief(),
       feedback: $('fbEmail').value.trim() ? { email: $('fbEmail').value.trim() } : undefined,
       governance: { gate1Reviewer: $('g1').value.trim(), gate2Reviewer: $('g2').value.trim(), hosting: client ? 'internal' : $('hosting').value, clientData: client, reviewEvery: $('reviewEvery').value, sampleGate: $('sampleGate').value },
+      genericNotes: genericNotesBrief(),
       onboarding: val('courseType') === 'project' ? onboardingBrief() : undefined,
       notes: $('notes').value.trim()
     };
@@ -519,6 +538,7 @@ Glossary and cheat sheet</span></span></label>
       if (st.accent && st.accent.charAt(0) === '#') { set('accent', 'custom'); $('customColor').value = st.accent; } else set('accent', st.accent || 'blue');
       ['font', 'textSize', 'motion'].forEach(function (k) { if (st[k]) $(k).value = st[k]; }); $('siteName').value = st.siteName || ''; $('uiNotes').value = st.uiNotes || '';
       $('fbEmail').value = (b.feedback && b.feedback.email) || ''; var g = b.governance || {}; $('g1').value = g.gate1Reviewer || ''; $('g2').value = g.gate2Reviewer || ''; $('hosting').value = g.hosting || 'internal'; $('reviewEvery').value = g.reviewEvery || '6m'; $('sampleGate').value = g.sampleGate || 'module'; $('clientData').checked = !!g.clientData;
+      var gn = b.genericNotes || {}; gnTouched = typeof gn.on === 'boolean'; if (gnTouched) $('gnOn').checked = gn.on; $('gnName').value = gn.notSpecificTo || ''; $('gnAsk').value = gn.ask || '';
       $('notes').value = b.notes || '';
       var ob = b.onboarding || {};
       if (ob.timeBudgetHours) $('obHours').value = String(ob.timeBudgetHours);

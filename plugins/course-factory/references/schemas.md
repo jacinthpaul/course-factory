@@ -67,6 +67,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
     "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
   },
   "feedback": { "email": "" },
+  "genericNotes": { "on": true, "notSpecificTo": "Contoso", "ask": "your delivery lead" },
   "notes": ""
 }
 ```
@@ -91,6 +92,10 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
 - The same address receives the file from the **Suggest content** form on the same page.
+- `genericNotes` (see `writing.md` → Generic content; `cf init` fills in the defaults and `cf generic-notes` changes them later):
+  - `on`: judge every lesson and mark generic content. Default: true when the brief names a company, client or need in `notSpecificTo`, when `courseType` is `project` or when `clientData` is true, unless factory memory says "Generic content notes: off"; false otherwise. A course built before v1.9 has no setting and is not checked until `cf generic-notes <courseDir> --on`.
+  - `notSpecificTo`: the company, client or need as learners see it in the note's heading, at most 40 characters. Left out, the heading says "client", "project" or "company". Filling it in means the name may appear in the course.
+  - `ask`: who learners should ask, at most 40 characters. Default "your delivery lead".
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
 - `onboarding` (project courses only; `cf init` adds the defaults):
 
@@ -152,6 +157,7 @@ Sections: course memory `purpose`, `decisions`, `style`, `feedback`, `questions`
 - `trust`: `high` | `medium` | `low`. Transcripts are always `low`. Capped by domain (see `sources.md`).
 - `trustReason`: required. Why this source is authoritative for what it supports.
 - `official`: `true` only for a vendor's own docs or repository on a shared host such as GitHub.
+- `own` (optional): `true` when a web page is the company's own (its public handbook, for example); `false` when a file it supplied is general material, such as a textbook. Used to check a lesson's `scope`.
 - `version`: exam-guide version, Confluence page version, or similar, when known.
 - `fingerprint`: filled by `cf publish` (sha256 of the content). Leave empty.
 - `official`: `true` when the page is the vendor's own on a shared host (GitHub's docs or its own repos, for example), which lifts the host's trust cap.
@@ -229,6 +235,7 @@ A further-reading record:
 ```
 
 - `quizStyle` (every lesson): `scenario` | `direct` | `none`, the factory's call on what kind of check the lesson needs (see `depth-and-types.md` → Question style per lesson). `none` sets `mcqs` to 0 and needs `quizWhy`, one sentence on why there is nothing to check. `cf blueprint` refuses a lesson without it, and `cf assemble` copies it (and `quizWhy`) onto the module's lesson when the writer leaves it out.
+- `scope` (every lesson, when `brief.genericNotes.on` is true): `generic` | `mixed` | `specific` | `neutral` (with `scopeWhy`), the factory's call on whether the content is generic or the company's own (see `writing.md` → Generic content). `cf blueprint` refuses a lesson without it.
 - `weight`: certification courses only, the exam domain's percentage.
 - `roles`: project onboarding only, which roles need the lesson (empty = everyone).
 - `furtherReading` (module): the 1 or 2 original works picked for the module, by source id. Shown at Gate 1 so the person can swap them. `cf blueprint` warns when a module has none while `brief.assessments.furtherReading` is on.
@@ -294,7 +301,8 @@ A further-reading record:
 }
 ```
 
-- Block `type`: `text` | `callout` (`tone`: `tip` | `note` | `warning`) | `example` | `code` | `diagram` (Mermaid).
+- Block `type`: `text` | `callout` (`tone`: `tip` | `note` | `warning`) | `example` | `code` | `diagram` (Mermaid) | `generic` (a note that content is generic: `about`, `ask` and an optional `kind`, see `writing.md` → Generic content).
+- `scope` (every lesson, when `genericNotes.on` is true): `generic` | `mixed` | `specific` | `neutral` (with `scopeWhy`). Inherited from the blueprint when left out; the writer changes it when the finished lesson turns out otherwise.
 - Markdown supports headings (`###`), **bold**, *italic*, `code`, links, bullet and numbered lists, block quotes, pipe tables and citation markers `[^SOURCE-ID]`. Raw HTML is shown as text.
 - `difficulty`: `easy` | `medium` | `hard`.
 - `exercise` is optional (deep courses, or when the brief asks for exercises).

@@ -1719,6 +1719,1010 @@
       ]
     },
     {
+      "id": "generic-lesson-not-judged",
+      "what": "In a course for one company, a lesson nobody judged as generic or company-specific is refused, in the blueprint, the module file and the course",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "lesson M1L1: no scope",
+            "lesson M2L2: no scope"
+          ]
+        },
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-missing"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-lesson-needs-note",
+      "what": "A lesson judged generic needs a note, on a topic no list would name (interviewing in a hiring course)",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-note-passes",
+      "what": "The same lesson passes and builds with a note worded for it",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "generic-mixed-lesson",
+      "what": "A lesson that is part generic needs the note too",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "mixed"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-specific-needs-own-source",
+      "what": "A lesson cannot be called company-specific when it cites only public web pages; the company's own public page counts once its record says so",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.kind",
+          "value": "web"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-unproven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-own-public-page",
+      "what": "The company's own public handbook proves a company-specific lesson",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.kind",
+          "value": "web"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.own",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "notErrors": [
+            "scope-unproven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-supplied-textbook",
+      "what": "A general textbook the company supplied does not make a lesson company-specific",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.own",
+          "value": false
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-unproven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-neutral-needs-why",
+      "what": "A lesson no company would do differently needs no note, but must say why",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "neutral"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-neutral-passes",
+      "what": "With the reason, the neutral lesson passes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "neutral"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scopeWhy",
+          "value": "Orientation only: how the course is laid out"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        }
+      ]
+    },
+    {
+      "id": "generic-note-not-pasted",
+      "what": "The same note on two lessons is refused: each is worded for its own content",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "generic"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.blocks",
+          "value": {
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-repeat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-note-says-who-to-ask",
+      "what": "A note that does not say what is generic, or who to ask and for what, is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "generic",
+            "about": "",
+            "ask": "Ask someone."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-shape",
+            "generic-note-ask"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-off-for-general-audience",
+      "what": "A course for a general audience, or one built before v1.9, needs no judgement and no notes",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false,
+          "notErrors": [
+            "scope-missing",
+            "generic-note-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-gate1-shows-calls",
+      "what": "Gate 1 counts the calls, and a module file inherits them from the blueprint",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"generic\": 1",
+            "\"specific\": 3"
+          ]
+        },
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-missing"
+          ]
+        },
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "generic-company-turns-it-on",
+      "what": "Naming a company turns notes on for any course type, and saves the rule in course memory and, without the name, in factory memory",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "courseType",
+          "value": "general"
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "genericNotes",
+          "value": {
+            "notSpecificTo": "Contoso"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Industry practice, not Contoso-specific"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Standing preferences \\(all courses\\)\\n- \\d{4}-\\d{2}-\\d{2}: Generic content notes: on for every course about a specific company",
+            "Style and format \\(follow these\\)\\n- \\d{4}-\\d{2}-\\d{2}: Generic content notes: judge every lesson, whatever its topic"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "factory",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Contoso"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-init-asks-for-decision",
+      "what": "When a general brief names no company, notes stay off and cf init says to decide from the topic and notes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "courseType",
+          "value": "general"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"genericNotes\": \"off\"",
+            "about one company or a special need"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Generic content notes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-factory-off-respected",
+      "what": "A factory preference changed to off keeps notes off in the next project course, and is not written again",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "note",
+            "factory",
+            "preferences",
+            "Generic content notes: off",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"genericNotes\": \"off\""
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Generic content notes: (on|judge)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-existing-course",
+      "what": "cf generic-notes turns the rule on for a course that already exists, saves it in memory and lists the lessons to judge",
+      "mutate": [],
+      "run": [
+        {
+          "args": [
+            "generic-notes"
+          ],
+          "exit": 0,
+          "stdout": [
+            "predates the rule"
+          ]
+        },
+        {
+          "args": [
+            "generic-notes",
+            "--on",
+            "--company",
+            "Contoso",
+            "--ask",
+            "your engagement manager"
+          ],
+          "exit": 0,
+          "errors": [
+            "scope-missing"
+          ],
+          "stdout": [
+            "saved in course memory and factory memory",
+            "not Contoso-specific",
+            "engagement manager"
+          ]
+        },
+        {
+          "args": [
+            "memory"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Contoso-specific"
+          ]
+        },
+        {
+          "args": [
+            "assemble"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-settings-checked",
+      "what": "A company name too long to fit is refused in the brief and by cf generic-notes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "The Extremely Long Name Of A Client Organisation Ltd"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 1,
+          "stdout": [
+            "genericNotes.notSpecificTo"
+          ]
+        },
+        {
+          "args": [
+            "generic-notes",
+            "--company",
+            "The Extremely Long Name Of A Client Organisation Ltd"
+          ],
+          "exit": 1,
+          "stdout": [
+            "fit on the note"
+          ]
+        }
+      ]
+    },
+    {
       "id": "reading-required",
       "what": "With further reading on, a module without 1-2 original works fails",
       "mutate": [
