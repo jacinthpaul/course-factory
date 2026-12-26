@@ -180,6 +180,9 @@ sup.cite button:hover { border-color: var(--blue); }
 .box.warning .eyebrow { color: var(--amber); }
 .box.example { background: var(--peach-bg); border-color: var(--peach-line); }
 .box.example .eyebrow { color: var(--peach); }
+.box.practice { background: var(--bg-2); border-color: var(--line); border-left: 3px solid var(--accent); border-radius: 10px; padding: 12px 16px; }
+.box.practice .eyebrow { margin-bottom: 4px; letter-spacing: 0.08em; }
+.box.practice p { margin: 0; font-size: 15.5px; }
 .box .box-t { font-weight: 650; margin: 0 0 6px; }
 .box.plain { background: var(--card); border-color: var(--line); }
 

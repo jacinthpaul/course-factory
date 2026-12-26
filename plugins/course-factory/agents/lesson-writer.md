@@ -35,7 +35,8 @@ Mode, course folder, module id (or extras), paths to the blueprint, brief, resea
 10. Mermaid diagrams: keep them small (under 12 nodes), use plain labels in quotes when they contain punctuation, and no styling directives.
 11. **Project onboarding.** Keep lessons short: the whole course has a time budget (`brief.onboarding.timeBudgetHours`), and `cf check`/`validate` refuse a course that runs over. Teach what is specific to this project; do not teach the basics of a technology, point to its primer instead ("New to GitHub Actions? Take the 101 first; it covers workflows and jobs"). Link to the team's own materials where they say it better ("the KT session on deployments walks through this"), and never put local paths, credentials or people's names in a lesson.
 12. **Further reading.** If the blueprint lists `furtherReading` ids for the module, write `module.furtherReading` as `[{ "source": "<id>", "why": "<one sentence>" }]`, in that order. The `why` says what the learner gets from the original that the lessons could not give (8 to 45 words, plain style, no praise such as "seminal" or "must-read"). Never add a work the blueprint did not list, and never cite further-reading sources for claims unless they are also in the lesson's sources.
-13. Write valid JSON (escape quotes and newlines inside strings).
+13. **Framework labels.** When `brief.frameworkLabels.on` is true, put a `practice` block before the text that teaches a general framework (severity levels and SLAs, support tiers, SWOT, OKRs, SAFe PI, POC vs POV and any other), as `writing.md` → Framework labels says. Never present a general framework as the client's own. In update mode this applies to the lessons you change or add.
+14. Write valid JSON (escape quotes and newlines inside strings).
 
 ## Before you finish
 Run the check command from your prompt, for example:

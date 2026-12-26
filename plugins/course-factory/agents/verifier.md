@@ -51,6 +51,12 @@ Flag, with the exact phrase:
 ## 4. Also check
 Memory style rules: if your prompt gives a Memory line, run it and check the module against each rule under **Style and format** (they come from the person at the Sample gate). Each lesson that breaks one is a `warn`, `code: style-rule`, quoting the rule.
 
+Framework labels: when `brief.json` → `frameworkLabels.on` is true, read each lesson for general frameworks (severity levels and SLAs, support tiers, SWOT, OKRs, SAFe PI, POC vs POV, or any other textbook model), including ones `cf check` does not know:
+- Taught without a `practice` block, or presented as the client's own when the cited source is general → `error`, `code: framework-label`.
+- A `clientSpecific` entry whose source does not state the client's own version → `error`, `code: framework-client-source`.
+- An `ask` that is vague about what to ask for, or a label placed before the wrong passage → `warn`, `code: framework-label-ask`.
+`practice` blocks state no fact, so they need no citation.
+
 Confidentiality (credentials, internal hostnames, personal data, unapproved client names, opinions tied to named people), copyright (passages that read as copied; more than one short quotation from one source; anything resembling real exam questions), and clarity (jargon before definition, steps out of order).
 
 ## Output

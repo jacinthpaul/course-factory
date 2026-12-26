@@ -1,6 +1,13 @@
-# Course Factory (v1.8)
+# Course Factory (v1.9)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.9: general frameworks labelled as industry practice**
+- **"Industry practice, not Contoso-specific."** In a client-specific course (project onboarding, or client data), every lesson that teaches a general framework, such as severity levels and SLAs, support tiers, SWOT, OKRs, SAFe PI planning or POC vs POV, carries a short label. It also says who to ask: "Ask your delivery lead for the client's actual severity definitions and SLAs." You set the client name and the contact in the brief form; leave the name blank to show "client" or "project".
+- **Blocked in code.** `cf check` and `cf validate` refuse a lesson that teaches a known framework without the label, and a label that does not say who to ask and for what. A lesson that teaches the client's own version names the client's document instead; a web page is not accepted as proof. The verifier looks for frameworks the list does not know.
+- **Remembered.** The rule is saved as a style rule in the course's memory, so later updates follow it, and as a standing preference for every client-specific course. Change the factory line to "Framework labels: off" to stop.
+- **Existing courses.** `cf labels <courseDir> --on --client "Contoso"` turns it on, saves the rule and lists the lessons that need a label. Review & update offers this. General and certification courses are unchanged unless you tick the box.
+- **Evals:** 16 new gate cases (127 in all).
 
 **New in v1.8: questions that fit each lesson, and certificates for Standard courses**
 - **Scenario, direct or no questions, lesson by lesson.** The factory no longer gives every lesson scenario questions. In the blueprint it sets each lesson's `quizStyle`: `scenario` where the lesson teaches a decision, `direct` where it teaches facts, terms or steps (foundations, beginner and most general courses), and `none` for lessons with nothing to check, such as a welcome page or how an exam is booked, with a one-line reason. Gate 1 shows the choice for every lesson, so you can change it before anything is written. On the site, a lesson with no questions shows **Mark lesson complete**.

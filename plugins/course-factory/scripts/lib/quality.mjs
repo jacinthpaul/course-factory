@@ -196,7 +196,8 @@ export function qualityChecks(course) {
           const before = acc.cites.length;
           citationScan(b.md, where, ls, sources, out, acc);
           acc.cites.slice(before).forEach((id) => citedHere.add(id));
-        } else if (b.caption) slopScan(b.caption, where, out, acc);
+        } else if (b.type === 'practice') slopScan(b.ask, where, out, acc); // the label states no fact, so it needs no citation
+        else if (b.caption) slopScan(b.caption, where, out, acc);
       });
       (l.keyTakeaways || []).forEach((t) => slopScan(t, `${l.id} takeaways`, out, acc));
       for (const id of ls) if (!citedHere.has(id)) out.warnings.push({ code: 'source-uncited-in-lesson', where: l.id, msg: `lists ${id} but never cites it in the text`, fix: 'Cite it where it supports a claim, or remove it from the lesson sources.' });

@@ -1719,6 +1719,760 @@
       ]
     },
     {
+      "id": "label-missing",
+      "what": "In a client-specific course, a lesson that teaches a general framework without the industry-practice label is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-present-passes",
+      "what": "The same lesson passes and builds once the label is there",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "practice",
+            "framework": "Severity levels and SLAs",
+            "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "id": "label-every-named-framework",
+      "what": "Support tiers, SWOT, OKRs, SAFe PI planning and POC vs POV each need the label",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Support tiers\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### SWOT analysis\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Setting OKRs\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### PI planning\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### POC vs POV\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ],
+          "stdout": [
+            "teaches \"Support tiers\"",
+            "teaches \"SWOT\"",
+            "teaches \"OKRs\"",
+            "teaches \"SAFe and PI planning\"",
+            "teaches \"POC vs POV\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-wrong-framework",
+      "what": "A label for one framework does not cover another",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "practice",
+            "framework": "SWOT",
+            "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-passing-mention-ok",
+      "what": "One passing mention of a framework is not teaching it, and other uses of the letters (a point of contact, a safe release, L1 and L2 caches) are not frameworks",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "Your point of contact (POC) can tell you which SLA applies before a safe release goes out to every user [^A1.S1]."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Caching\n\nThe service reads the L1 cache first, then L2, and goes to the database when both miss [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false,
+          "notErrors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-off-for-general-courses",
+      "what": "With labels off, or in a course built before v1.9, nothing changes",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false,
+          "notErrors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-clients-own-version",
+      "what": "A lesson that teaches the client's own version, named with the client's document, needs no label",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.clientSpecific",
+          "value": [
+            {
+              "framework": "Severity levels",
+              "source": "A1.S1"
+            }
+          ]
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false,
+          "notErrors": [
+            "framework-label",
+            "framework-client-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-client-version-needs-client-source",
+      "what": "A web page cannot prove that a framework is the client's own version",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.clientSpecific",
+          "value": [
+            {
+              "framework": "Severity levels",
+              "source": "A1.S1"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.kind",
+          "value": "web"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-client-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-says-who-to-ask",
+      "what": "A label with no framework name, or that does not say who to ask and for what, is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "practice",
+            "framework": "",
+            "ask": "Ask someone."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label-shape",
+            "framework-label-ask"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-extra-framework",
+      "what": "The brief can add a framework the built-in list does not know",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": [
+              "Cynefin"
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### The Cynefin framework\n\nIt sorts problems into domains so a team can pick a fitting way to respond to each [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-check-before-assembly",
+      "what": "cf check refuses an unlabelled framework in a module file, before the course is assembled",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead",
+            "also": []
+          }
+        },
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-init-saves-rule",
+      "what": "A new client-specific course turns labels on and saves the rule as a style rule in course memory and a preference in factory memory",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "governance.clientData",
+          "value": true
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "frameworkLabels",
+          "value": {
+            "notSpecificTo": "Contoso"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Industry practice, not Contoso-specific"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "stdout": [
+            "Standing preferences \\(all courses\\)\\n- \\d{4}-\\d{2}-\\d{2}: Framework labels: on for every client-specific course",
+            "Style and format \\(follow these\\)\\n- \\d{4}-\\d{2}-\\d{2}: Framework labels: wherever a lesson teaches a general framework"
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "factory",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Contoso"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-factory-off-respected",
+      "what": "A factory preference changed to off keeps labels off in the next client-specific course, and is not written again",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "note",
+            "factory",
+            "preferences",
+            "Framework labels: off",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"frameworkLabels\": \"off\""
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Framework labels: (on|wherever)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-general-course-not-touched",
+      "what": "A general course gets no labels and no rule in memory unless its brief asks",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "courseType",
+          "value": "general"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"frameworkLabels\": \"off\""
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Framework labels"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-existing-course",
+      "what": "cf labels turns the rule on for a course that already exists, saves it in memory and lists the lessons to label",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "modules/M1.json",
+          "path": "lessons.0.blocks",
+          "value": {
+            "type": "text",
+            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "labels"
+          ],
+          "exit": 0,
+          "stdout": [
+            "predates the rule"
+          ]
+        },
+        {
+          "args": [
+            "labels",
+            "--on",
+            "--client",
+            "Contoso",
+            "--ask",
+            "your engagement manager"
+          ],
+          "exit": 0,
+          "errors": [
+            "framework-label"
+          ],
+          "stdout": [
+            "saved in course memory and factory memory",
+            "not Contoso-specific",
+            "engagement manager"
+          ]
+        },
+        {
+          "args": [
+            "memory"
+          ],
+          "exit": 0,
+          "stdout": [
+            "not Contoso-specific"
+          ]
+        },
+        {
+          "args": [
+            "assemble"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "framework-label"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "label-settings-checked",
+      "what": "A label name too long to fit is refused in the brief and by cf labels",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "frameworkLabels",
+          "value": {
+            "on": true,
+            "notSpecificTo": "The Extremely Long Name Of A Client Organisation Ltd"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 1,
+          "stdout": [
+            "frameworkLabels.notSpecificTo"
+          ]
+        },
+        {
+          "args": [
+            "labels",
+            "--client",
+            "The Extremely Long Name Of A Client Organisation Ltd"
+          ],
+          "exit": 1,
+          "stdout": [
+            "fit on the label"
+          ]
+        }
+      ]
+    },
+    {
       "id": "reading-required",
       "what": "With further reading on, a module without 1-2 original works fails",
       "mutate": [

@@ -17,6 +17,16 @@ These rules apply to every lesson-writer and verifier run.
 - A worked example cites the source for the principle it applies. Hypothetical numbers in it must be labelled as hypothetical ("Suppose…").
 - On the course site the markers become numbered references that open the lesson's Sources tab, so learners can check every claim.
 
+## Framework labels (client-specific courses)
+
+When `brief.frameworkLabels.on` is true (the default for project onboarding and for client data), every lesson that teaches a general framework says that it is general. Examples: severity levels and SLAs, support tiers, SWOT, OKRs, SAFe PI planning, POC vs POV. Learners otherwise take the textbook version for the client's own.
+
+- Put a `practice` block directly before the text that teaches the framework: `{ "type": "practice", "framework": "Severity levels and SLAs", "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs." }`. The site adds the heading "Industry practice, not Contoso-specific" from the brief. When one text block covers several headings, split it so the label sits before the right one.
+- `ask` is one sentence of 6 to 30 words: who to ask (`frameworkLabels.ask`, "your delivery lead" unless the brief says otherwise) and exactly what for. Name the thing that differs between clients: "the client's escalation path for each tier", not "more details". It states no fact, so it carries no citation.
+- One label per framework per lesson is enough. A single passing mention needs none.
+- If the lesson teaches the client's own version, from the client's own document, do not label it. List it on the lesson instead: `"clientSpecific": [{ "framework": "Severity levels", "source": "A2.S1" }]`. The source must be one of the lesson's sources and not a web page.
+- `cf check` and `cf validate` block a missing label (`framework-label`), an incomplete one (`framework-label-shape`, `framework-label-ask`) and an unproven client version (`framework-client-source`). They know the frameworks listed in `quality-rules.json` → `frameworkLabels` and in `brief.frameworkLabels.also`. Label any other general framework too: the verifier looks for them.
+
 ## Plain style: no AI slop
 
 Write like a senior practitioner explaining to a colleague: specific, concrete, brief. `cf check` blocks the stock phrases listed in `quality-rules.json` → `slop.errorPhrases`, and the verifier flags padding.

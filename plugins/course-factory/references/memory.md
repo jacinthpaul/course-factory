@@ -15,6 +15,10 @@ The factory keeps two plain Markdown files so that what the person tells you is 
 - What learners and reviewers said, and what changed because of it.
 - What is planned next: additions for the next version, courses to build after this one.
 
+## The framework-label rule
+
+`cf init` saves one rule by itself when a course is client-specific (project onboarding, or client data): "Framework labels: wherever a lesson teaches a general framework…, label it…". It goes into the course's **Style and format** section, so writers, reviewers and every later update follow it, and into factory memory's **Standing preferences** in general wording, without the client's name. Changing the factory line to "Framework labels: off" keeps labels off in new courses; the brief can still turn them on. For a course that already exists, `cf labels <courseDir> --on --client "Contoso"` saves the same rule and lists the lessons that need a label.
+
 ## What never goes in
 
 - **Facts for lessons.** Every claim in a lesson comes from a cited source, never from memory. If the person states a fact, ask for a source or record it as an open question.

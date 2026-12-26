@@ -23,6 +23,7 @@ import * as dep from './lib/deploy.mjs';
 import * as onb from './lib/onboarding.mjs';
 import * as usage from './lib/usage.mjs';
 import { quizFitFindings, quizLabel, withQuizStyle } from './lib/quizfit.mjs';
+import * as fw from './lib/frameworks.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(SCRIPT_DIR, '..', 'site-template');
@@ -45,6 +46,10 @@ const HELP = `Course Factory CLI
          [--text-size standard|large] [--motion full|reduced] [--site-name "Team name"] [--notes "layout wishes"]
                                                              show or change the site's look (checked for contrast);
                                                              notes go to the course memory's style rules
+  labels <courseDir> [--on | --off] [--client "Contoso"] [--ask "your delivery lead"] [--also "RICE scoring, 5 Whys"]
+                                                             show or change the framework labels: lessons that teach a general
+                                                             framework say "Industry practice, not Contoso-specific" and who
+                                                             to ask; the rule is saved in course and factory memory
   build <courseDir> [--out dir] [--force] [--open [--lesson ID]]
                                                              build the static site into <courseDir>/site; --open opens it
                                                              (an open draft tab reloads by itself on every rebuild)
@@ -156,6 +161,8 @@ function cmdInit(pos, flags) {
   if (brief.courseType === 'project') brief.onboarding = onb.onboardingDefaults(brief);
   const id = flags.id ? slugify(flags.id) : slugify(brief.topic);
   const root = path.resolve(flags.root || 'courses');
+  // Framework labels: on for client-specific courses, unless the brief or factory memory says off
+  brief.frameworkLabels = fw.labelDefaults(brief, fw.labelPreference(mem.readSections(mem.factoryMemoryPath(root), mem.FACTORY_SECTIONS)?.preferences));
   const dir = path.join(root, id);
   if (fs.existsSync(path.join(dir, 'course.json')) && !flags.force) {
     fail(`a course already exists at ${dir}. Use Review & update for it, or pass --id to start a separate course.`);
@@ -169,8 +176,9 @@ function cmdInit(pos, flags) {
   const madeFactoryMem = mem.ensureMemory(factoryMem, mem.factoryMemoryTemplate());
   // UI and layout wishes from the brief form become style rules that the ui-designer and writers follow
   if (madeCourseMem && String(brief.style?.uiNotes || '').trim()) mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `From the brief (look and layout): ${brief.style.uiNotes}`, mem.courseMemoryTemplate(brief, id));
+  if (brief.frameworkLabels.on) saveLabelRule(dir, brief, factoryMem);
   const ob = brief.onboarding ? { timeBudgetHours: brief.onboarding.timeBudgetHours, techStack: brief.onboarding.techStack, primers: brief.onboarding.primers !== false, materials: onb.materialsReport(brief) } : undefined;
-  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, design: design.designSummary(brief.style || {}), onboarding: ob,
+  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, design: design.designSummary(brief.style || {}), frameworkLabels: brief.frameworkLabels.on ? fw.labelText(brief.frameworkLabels) : 'off', onboarding: ob,
     memory: { course: mem.courseMemoryPath(dir), factory: factoryMem, created: [madeCourseMem && 'course', madeFactoryMem && 'factory'].filter(Boolean) }, warnings }, null, 2));
 }
 
@@ -540,6 +548,7 @@ function cmdAssemble(pos, flags = {}) {
     assessments: brief.assessments || {},
     // uiNotes are layout wishes for the writers (copied to memory), not something the site shows
     style: Object.fromEntries(Object.entries({ theme: 'auto', ...(brief.style || {}) }).filter(([k]) => k !== 'uiNotes')),
+    ...(brief.frameworkLabels ? { frameworkLabels: brief.frameworkLabels } : {}),
     flashcards: !!(bp.extras?.flashcards || brief.assessments?.flashcards),
     hosting: g.clientData ? 'internal' : (g.hosting || 'internal'),
     clientData: !!g.clientData,
@@ -587,7 +596,7 @@ function cmdCheck(pos) {
   const bp = readJson(path.join(dir, 'blueprint.json'));
   const brief = readJson(path.join(dir, 'brief.json'), {});
   const sources = readJson(path.join(dir, 'research', 'sources.json'), []);
-  const base = { id: bp.courseId, title: bp.title, depth: bp.depth, objectives: bp.objectives, sources, assessments: brief.assessments || {}, modules: [] };
+  const base = { id: bp.courseId, title: bp.title, depth: bp.depth, objectives: bp.objectives, sources, assessments: brief.assessments || {}, frameworkLabels: brief.frameworkLabels, modules: [] };
   let course;
   if (which === 'extras') {
     const ex = readJson(path.join(dir, 'extras.json'));
@@ -1165,6 +1174,63 @@ function cmdDesign(pos, flags) {
   }
 }
 
+// ---------- framework labels ----------
+// Saves the rule where later sessions look for it: the course's style rules, and factory memory for client-specific courses.
+// A rule already there is left alone, so a line the person edited wins.
+function saveLabelRule(dir, brief, factoryFile) {
+  const courseFile = mem.courseMemoryPath(dir);
+  const rule = fw.courseRule(brief.frameworkLabels);
+  const saved = [];
+  const before = fw.latestRule(mem.readSections(courseFile, mem.COURSE_SECTIONS)?.style);
+  if (!before?.startsWith(rule)) {
+    mem.addNote(courseFile, mem.COURSE_SECTIONS, 'style', before ? `${rule} (Replaces the earlier rule.)` : rule, mem.courseMemoryTemplate(brief, path.basename(dir)));
+    saved.push('course memory');
+  }
+  if (fw.isClientSpecific(brief) && !fw.labelPreference(mem.readSections(factoryFile, mem.FACTORY_SECTIONS)?.preferences)) {
+    mem.addNote(factoryFile, mem.FACTORY_SECTIONS, 'preferences', fw.FACTORY_RULE, mem.factoryMemoryTemplate());
+    saved.push('factory memory');
+  }
+  return saved;
+}
+function cmdLabels(pos, flags) {
+  const dir = courseDirArg(pos);
+  const briefFile = path.join(dir, 'brief.json');
+  const brief = readJson(briefFile);
+  if (flags.on && flags.off) fail('use --on or --off, not both');
+  for (const f of ['client', 'ask', 'also']) if (flags[f] === true) fail(`--${f} needs a value`);
+  const changed = ['on', 'off', 'client', 'ask', 'also'].some((f) => flags[f] !== undefined);
+  if (changed) {
+    const given = { ...(brief.frameworkLabels || {}) };
+    if (flags.off) given.on = false;
+    else if (flags.on || given.on === undefined) given.on = true;
+    if (flags.client !== undefined) given.notSpecificTo = String(flags.client);
+    if (flags.ask !== undefined) given.ask = String(flags.ask);
+    if (flags.also !== undefined) given.also = String(flags.also).split(',');
+    const next = fw.labelDefaults({ ...brief, frameworkLabels: given });
+    const bad = fw.labelSettingErrors(next);
+    if (bad.length) fail(bad.join('\n  - '));
+    brief.frameworkLabels = next;
+    writeJson(briefFile, brief);
+    let saved = [];
+    if (next.on) saved = saveLabelRule(dir, brief, mem.factoryMemoryPath(path.dirname(dir)));
+    else if (fw.latestRule(mem.readSections(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS)?.style)) {
+      mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `${fw.MEMORY_KEY} off for this course (replaces the earlier rule).`, mem.courseMemoryTemplate(brief, path.basename(dir)));
+      saved = ['course memory'];
+    }
+    log(dir, 'labels', next.on ? fw.labelText(next) : 'off');
+    console.log(`✔ framework labels updated${saved.length ? `; saved in ${saved.join(' and ')}` : ''}`);
+  }
+  const fl = brief.frameworkLabels;
+  if (!fl?.on) { console.log(`Framework labels: off${!fl && fw.isClientSpecific(brief) ? ' (this course is client-specific and predates the rule: turn it on with --on)' : ''}`); return; }
+  console.log(`Framework labels: on\n  label: ${fw.labelText(fl)}\n  who to ask: ${fl.ask}\n  frameworks: ${[...QRULES.frameworkLabels.frameworks.map((f) => f.name), ...(fl.also || [])].join(', ')}`);
+  const mods = path.join(dir, 'modules');
+  const sources = readJson(path.join(dir, 'research', 'sources.json'), []);
+  const modules = fs.existsSync(mods) ? fs.readdirSync(mods).filter((f) => /^M\d+\.json$/.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((f) => readJson(path.join(mods, f))) : [];
+  const todo = fw.frameworkFindings({ frameworkLabels: fl, sources, modules });
+  if (todo.length) printIssues({ errors: todo, warnings: [] });
+  else if (modules.length) console.log('✔ every general framework taught so far is labelled');
+}
+
 function cmdNote(pos, flags) {
   const t = memTarget(pos, flags);
   const [key, ...words] = t.rest;
@@ -1308,6 +1374,7 @@ const run = {
   usage: () => cmdUsage(pos, flags),
   eval: () => cmdEval(pos, flags),
   note: () => cmdNote(pos, flags),
+  labels: () => cmdLabels(pos, flags),
   'deploy-check': () => cmdDeployCheck(pos, flags),
   bundle: () => cmdBundle(pos, flags),
   intake: () => cmdIntake(pos, flags),

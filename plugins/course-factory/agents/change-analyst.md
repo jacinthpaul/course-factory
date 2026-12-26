@@ -20,6 +20,7 @@ Course folder, the course memory (`memory.md`, if present: read its Decisions be
 4. Propose **merge** when two lessons now overlap enough that a learner would read the same thing twice.
 5. Certification: if domains or weights changed, plan the module changes and the final-exam rebalancing explicitly.
 6. If your prompt includes validation errors (the course fails the current quality gates), add an **update** item for each module that has them, with `why` naming the checks (for example "add citation markers; rebalance answer lengths"), and list sources missing a `trustReason`. Cite the sources those lessons already use.
+   The same goes for `framework-label` errors: one **update** item per lesson, with `why` naming the framework to label.
 7. If the brief's depth no longer fits (for example the topic grew a lot), set `depthChange` with a reason; otherwise leave it null.
 8. Set `fromVersion` to the course's `publishedVersion` and `toVersion` to the next minor version (next major if `depthChange` is set). Write a one-line `summary` a learner would understand on the "What's new" page.
 

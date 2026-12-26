@@ -66,6 +66,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
     "hosting": "internal", "clientData": false, "reviewEvery": "6m", "sampleGate": "module"
   },
   "feedback": { "email": "" },
+  "frameworkLabels": { "on": true, "notSpecificTo": "Contoso", "ask": "your delivery lead", "also": [] },
   "notes": ""
 }
 ```
@@ -89,6 +90,11 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
+- `frameworkLabels` (see `writing.md` → Framework labels; `cf init` fills in the defaults and `cf labels` changes them later):
+  - `on`: label lessons that teach a general framework as industry practice. Default: true when `courseType` is `project` or `clientData` is true, unless factory memory says "Framework labels: off"; false otherwise. A course built before v1.9 has no setting and is not checked until `cf labels <courseDir> --on`.
+  - `notSpecificTo`: the client's name as learners see it on the label, at most 40 characters. Leave it out to show "client" (or "project" when no client data is involved). Filling it in means the name may appear in the course.
+  - `ask`: who learners should ask, at most 40 characters. Default "your delivery lead".
+  - `also`: more framework names to check for in this course.
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
 - `onboarding` (project courses only; `cf init` adds the defaults):
 
@@ -292,7 +298,8 @@ A further-reading record:
 }
 ```
 
-- Block `type`: `text` | `callout` (`tone`: `tip` | `note` | `warning`) | `example` | `code` | `diagram` (Mermaid).
+- Block `type`: `text` | `callout` (`tone`: `tip` | `note` | `warning`) | `example` | `code` | `diagram` (Mermaid) | `practice` (a framework label: `framework` and `ask`, see `writing.md` → Framework labels).
+- `clientSpecific` (lesson, optional): `[{ "framework": "Severity levels", "source": "A2.S1" }]`, the frameworks this lesson teaches in the client's own version, each with the client's document that states it. These need no `practice` label.
 - Markdown supports headings (`###`), **bold**, *italic*, `code`, links, bullet and numbered lists, block quotes, pipe tables and citation markers `[^SOURCE-ID]`. Raw HTML is shown as text.
 - `difficulty`: `easy` | `medium` | `hard`.
 - `exercise` is optional (deep courses, or when the brief asks for exercises).
