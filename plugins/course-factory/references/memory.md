@@ -15,9 +15,9 @@ The factory keeps two plain Markdown files so that what the person tells you is 
 - What learners and reviewers said, and what changed because of it.
 - What is planned next: additions for the next version, courses to build after this one.
 
-## The framework-label rule
+## The generic-content rule
 
-`cf init` saves one rule by itself when a course is client-specific (project onboarding, or client data): "Framework labels: wherever a lesson teaches a general framework…, label it…". It goes into the course's **Style and format** section, so writers, reviewers and every later update follow it, and into factory memory's **Standing preferences** in general wording, without the client's name. Changing the factory line to "Framework labels: off" keeps labels off in new courses; the brief can still turn them on. For a course that already exists, `cf labels <courseDir> --on --client "Contoso"` saves the same rule and lists the lessons that need a label.
+`cf init` saves one rule by itself when a course is for one company, client or need: "Generic content notes: judge every lesson, whatever its topic…". It goes into the course's **Style and format** section, so writers, reviewers and every later update follow it, and into factory memory's **Standing preferences** in general wording, without the company's name. Changing the factory line to "Generic content notes: off" keeps notes off in new courses; the brief can still turn them on. For a course that already exists, `cf generic-notes <courseDir> --on --company "Contoso"` saves the same rule and lists the lessons still to be judged.
 
 ## What never goes in
 

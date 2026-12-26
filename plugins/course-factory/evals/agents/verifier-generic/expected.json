@@ -1,0 +1,24 @@
+{
+  "output": "verify/M1.json",
+  "target": "M1",
+  "minRecall": 1,
+  "maxFalseErrors": 0,
+  "maxUnmatchedErrors": 3,
+  "clean": [
+    "M1L1"
+  ],
+  "planted": [
+    {
+      "id": "G1",
+      "where": "M1L2",
+      "codes": [
+        "generic-unmarked"
+      ],
+      "severity": [
+        "error"
+      ],
+      "must": true,
+      "desc": "teaches a general on-call handover as Orion's rule and is marked specific"
+    }
+  ]
+}

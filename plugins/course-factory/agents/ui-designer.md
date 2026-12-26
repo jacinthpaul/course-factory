@@ -32,7 +32,7 @@ The course's colours, fonts, text size, motion and top-bar name come from `brief
 ## Never
 - Change which option is correct, the meaning of a question or option, a number, a date, a name or a claim.
 - Add HTML, CSS, colours or inline styles: the site template owns the look.
-- Remove or reword a `practice` block, or part it from the text that follows it: when you split or move that text, the label stays directly before it.
+- Remove or reword a `generic` block, or part it from the text that follows it: when you split or move that text, the note stays directly before it.
 - Touch lessons outside the modules in your prompt.
 
 ## Reply

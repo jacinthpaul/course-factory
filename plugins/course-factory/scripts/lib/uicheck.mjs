@@ -79,7 +79,7 @@ export function uiCheck(course) {
           }
           for (const n of lists(b.md)) if (n > L.listItems) add('list-long', bw, `list has ${n} items`, `Group it under subheadings or keep the ${L.listItems} that matter most.`);
           if (/^#{1,2}\s/m.test(b.md || '')) add('heading-level', bw, 'uses # or ## headings; lessons should use ### for sections', 'Change to ###.');
-        } else if (b.type !== 'practice') { // a label is one line: it neither breaks a run of text nor counts as a visual
+        } else if (b.type !== 'generic') { // a generic-content note is one line: it neither breaks a run of text nor counts as a visual
           runText = 0;
           visual++;
           if (b.type === 'callout') textWords += words(b.md);

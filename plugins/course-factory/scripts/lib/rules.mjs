@@ -3,7 +3,7 @@
 import { validateOnboarding } from './onboarding.mjs';
 import { designFindings } from './design.mjs';
 import { looksSecret } from './memory.mjs';
-import { labelSettingErrors } from './frameworks.mjs';
+import { noteSettingErrors } from './generic.mjs';
 
 // demo is for showing or testing the factory: its limits are hard (errors, not warnings) and it has a time cap.
 export const TIERS = {
@@ -18,7 +18,7 @@ export const LEVELS = ['beginner', 'intermediate', 'advanced'];
 export const SOURCE_KINDS = ['web', 'confluence', 'jira', 'file', 'folder', 'transcript', 'upload'];
 export const BRIEF_SOURCE_KINDS = ['web', 'confluence', 'folder', 'file', 'jira', 'transcripts', 'upload'];
 export const TRUST = ['high', 'medium', 'low'];
-export const BLOCK_TYPES = ['text', 'callout', 'example', 'code', 'diagram', 'practice'];
+export const BLOCK_TYPES = ['text', 'callout', 'example', 'code', 'diagram', 'generic'];
 export const REVIEW_EVERY = ['3m', '6m', '12m', 'on-change'];
 export const SAMPLE_GATE = ['module', 'lesson', 'off'];
 
@@ -52,7 +52,7 @@ export function validateBrief(b) {
   // Look and feel (brief form step 06): named options, readable colours, a short site name; notes go to memory
   for (const f of designFindings(b.style || {})) errors.push(`${f.where}: ${f.msg}. ${f.fix}`);
   if (b.style?.uiNotes && looksSecret(b.style.uiNotes)) errors.push('style.uiNotes looks like it contains a credential; memory never stores secrets');
-  errors.push(...labelSettingErrors(b.frameworkLabels));
+  errors.push(...noteSettingErrors(b.genericNotes));
   validateOnboarding(b, errors, warnings);
   return { errors, warnings };
 }

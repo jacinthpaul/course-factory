@@ -1719,19 +1719,99 @@
       ]
     },
     {
-      "id": "label-missing",
-      "what": "In a client-specific course, a lesson that teaches a general framework without the industry-practice label is refused",
+      "id": "generic-lesson-not-judged",
+      "what": "In a course for one company, a lesson nobody judged as generic or company-specific is refused, in the blueprint, the module file and the course",
       "mutate": [
         {
           "op": "set",
           "file": "course.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
+            "ask": "your delivery lead"
           }
+        },
+        {
+          "op": "set",
+          "file": "brief.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 1,
+          "stdout": [
+            "lesson M1L1: no scope",
+            "lesson M2L2: no scope"
+          ]
+        },
+        {
+          "args": [
+            "check",
+            "M1"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-missing"
+          ]
+        },
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-missing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-lesson-needs-note",
+      "what": "A lesson judged generic needs a note, on a topic no list would name (interviewing in a hiring course)",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
         },
         {
           "op": "push",
@@ -1739,7 +1819,7 @@
           "path": "modules.0.lessons.0.blocks",
           "value": {
             "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
           }
         }
       ],
@@ -1750,34 +1830,57 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-label"
+            "generic-note-missing"
           ]
         }
       ]
     },
     {
-      "id": "label-present-passes",
-      "what": "The same lesson passes and builds once the label is there",
+      "id": "generic-note-passes",
+      "what": "The same lesson passes and builds with a note worded for it",
       "mutate": [
         {
           "op": "set",
           "file": "course.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
+            "ask": "your delivery lead"
           }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
         },
         {
           "op": "push",
           "file": "course.json",
           "path": "modules.0.lessons.0.blocks",
           "value": {
-            "type": "practice",
-            "framework": "Severity levels and SLAs",
-            "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs."
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
           }
         },
         {
@@ -1786,7 +1889,7 @@
           "path": "modules.0.lessons.0.blocks",
           "value": {
             "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
           }
         }
       ],
@@ -1807,110 +1910,42 @@
       ]
     },
     {
-      "id": "label-every-named-framework",
-      "what": "Support tiers, SWOT, OKRs, SAFe PI planning and POC vs POV each need the label",
-      "mutate": [
-        {
-          "op": "set",
-          "file": "brief.json",
-          "path": "frameworkLabels",
-          "value": {
-            "on": true,
-            "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
-          }
-        },
-        {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Support tiers\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
-          }
-        },
-        {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### SWOT analysis\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
-          }
-        },
-        {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Setting OKRs\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
-          }
-        },
-        {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### PI planning\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
-          }
-        },
-        {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### POC vs POV\n\nA general framework that many delivery teams use in their everyday work [^A1.S1]."
-          }
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "check",
-            "M1"
-          ],
-          "exit": 1,
-          "errors": [
-            "framework-label"
-          ],
-          "stdout": [
-            "teaches \"Support tiers\"",
-            "teaches \"SWOT\"",
-            "teaches \"OKRs\"",
-            "teaches \"SAFe and PI planning\"",
-            "teaches \"POC vs POV\""
-          ]
-        }
-      ]
-    },
-    {
-      "id": "label-wrong-framework",
-      "what": "A label for one framework does not cover another",
+      "id": "generic-mixed-lesson",
+      "what": "A lesson that is part generic needs the note too",
       "mutate": [
         {
           "op": "set",
           "file": "course.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
+            "ask": "your delivery lead"
           }
         },
         {
-          "op": "push",
+          "op": "set",
           "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "practice",
-            "framework": "SWOT",
-            "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs."
-          }
+          "path": "modules.0.lessons.0.scope",
+          "value": "mixed"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
         },
         {
           "op": "push",
@@ -1918,7 +1953,7 @@
           "path": "modules.0.lessons.0.blocks",
           "value": {
             "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
           }
         }
       ],
@@ -1929,169 +1964,48 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-label"
+            "generic-note-missing"
           ]
         }
       ]
     },
     {
-      "id": "label-passing-mention-ok",
-      "what": "One passing mention of a framework is not teaching it, and other uses of the letters (a point of contact, a safe release, L1 and L2 caches) are not frameworks",
+      "id": "generic-specific-needs-own-source",
+      "what": "A lesson cannot be called company-specific when it cites only public web pages; the company's own public page counts once its record says so",
       "mutate": [
         {
           "op": "set",
           "file": "course.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
-          }
-        },
-        {
-          "op": "push",
-          "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "Your point of contact (POC) can tell you which SLA applies before a safe release goes out to every user [^A1.S1]."
-          }
-        },
-        {
-          "op": "push",
-          "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Caching\n\nThe service reads the L1 cache first, then L2, and goes to the database when both miss [^A1.S1]."
-          }
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "validate"
-          ],
-          "exit": 0,
-          "anyErrors": false,
-          "notErrors": [
-            "framework-label"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "label-off-for-general-courses",
-      "what": "With labels off, or in a course built before v1.9, nothing changes",
-      "mutate": [
-        {
-          "op": "push",
-          "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
-          }
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "validate"
-          ],
-          "exit": 0,
-          "anyErrors": false,
-          "notErrors": [
-            "framework-label"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "label-clients-own-version",
-      "what": "A lesson that teaches the client's own version, named with the client's document, needs no label",
-      "mutate": [
-        {
-          "op": "set",
-          "file": "course.json",
-          "path": "frameworkLabels",
-          "value": {
-            "on": true,
-            "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
-          }
-        },
-        {
-          "op": "push",
-          "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
+            "ask": "your delivery lead"
           }
         },
         {
           "op": "set",
           "file": "course.json",
-          "path": "modules.0.lessons.0.clientSpecific",
-          "value": [
-            {
-              "framework": "Severity levels",
-              "source": "A1.S1"
-            }
-          ]
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "validate"
-          ],
-          "exit": 0,
-          "anyErrors": false,
-          "notErrors": [
-            "framework-label",
-            "framework-client-source"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "label-client-version-needs-client-source",
-      "what": "A web page cannot prove that a framework is the client's own version",
-      "mutate": [
-        {
-          "op": "set",
-          "file": "course.json",
-          "path": "frameworkLabels",
-          "value": {
-            "on": true,
-            "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
-          }
-        },
-        {
-          "op": "push",
-          "file": "course.json",
-          "path": "modules.0.lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
-          }
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
         },
         {
           "op": "set",
           "file": "course.json",
-          "path": "modules.0.lessons.0.clientSpecific",
-          "value": [
-            {
-              "framework": "Severity levels",
-              "source": "A1.S1"
-            }
-          ]
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
         },
         {
           "op": "set",
@@ -2107,33 +2021,358 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-client-source"
+            "scope-unproven"
           ]
         }
       ]
     },
     {
-      "id": "label-says-who-to-ask",
-      "what": "A label with no framework name, or that does not say who to ask and for what, is refused",
+      "id": "generic-own-public-page",
+      "what": "The company's own public handbook proves a company-specific lesson",
       "mutate": [
         {
           "op": "set",
           "file": "course.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
+            "ask": "your delivery lead"
           }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.kind",
+          "value": "web"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.own",
+          "value": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "notErrors": [
+            "scope-unproven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-supplied-textbook",
+      "what": "A general textbook the company supplied does not make a lesson company-specific",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.own",
+          "value": false
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-unproven"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-neutral-needs-why",
+      "what": "A lesson no company would do differently needs no note, but must say why",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "neutral"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "scope-why"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-neutral-passes",
+      "what": "With the reason, the neutral lesson passes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "neutral"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scopeWhy",
+          "value": "Orientation only: how the course is laid out"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "anyErrors": false
+        }
+      ]
+    },
+    {
+      "id": "generic-note-not-pasted",
+      "what": "The same note on two lessons is refused: each is worded for its own content",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "generic"
         },
         {
           "op": "push",
           "file": "course.json",
           "path": "modules.0.lessons.0.blocks",
           "value": {
-            "type": "practice",
-            "framework": "",
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
+          }
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.blocks",
+          "value": {
+            "type": "generic",
+            "about": "Structured interviews",
+            "ask": "Ask your recruiter which questions and scorecards your team has agreed to use."
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "generic-note-repeat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-note-says-who-to-ask",
+      "what": "A note that does not say what is generic, or who to ask and for what, is refused",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "genericNotes",
+          "value": {
+            "on": true,
+            "notSpecificTo": "Contoso",
+            "ask": "your delivery lead"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "push",
+          "file": "course.json",
+          "path": "modules.0.lessons.0.blocks",
+          "value": {
+            "type": "generic",
+            "about": "",
             "ask": "Ask someone."
           }
         }
@@ -2145,36 +2384,23 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-label-shape",
-            "framework-label-ask"
+            "generic-note-shape",
+            "generic-note-ask"
           ]
         }
       ]
     },
     {
-      "id": "label-extra-framework",
-      "what": "The brief can add a framework the built-in list does not know",
+      "id": "generic-off-for-general-audience",
+      "what": "A course for a general audience, or one built before v1.9, needs no judgement and no notes",
       "mutate": [
-        {
-          "op": "set",
-          "file": "course.json",
-          "path": "frameworkLabels",
-          "value": {
-            "on": true,
-            "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": [
-              "Cynefin"
-            ]
-          }
-        },
         {
           "op": "push",
           "file": "course.json",
           "path": "modules.0.lessons.0.blocks",
           "value": {
             "type": "text",
-            "md": "### The Cynefin framework\n\nIt sorts problems into domains so a team can pick a fitting way to respond to each [^A1.S1]."
+            "md": "### Structured interviews\n\nAsk every candidate the same questions in the same order, then score each answer before you discuss the person [^A1.S1]."
           }
         }
       ],
@@ -2183,39 +2409,65 @@
           "args": [
             "validate"
           ],
-          "exit": 1,
-          "errors": [
-            "framework-label"
+          "exit": 0,
+          "anyErrors": false,
+          "notErrors": [
+            "scope-missing",
+            "generic-note-missing"
           ]
         }
       ]
     },
     {
-      "id": "label-check-before-assembly",
-      "what": "cf check refuses an unlabelled framework in a module file, before the course is assembled",
+      "id": "generic-gate1-shows-calls",
+      "what": "Gate 1 counts the calls, and a module file inherits them from the blueprint",
       "mutate": [
         {
           "op": "set",
           "file": "brief.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "Contoso",
-            "ask": "your delivery lead",
-            "also": []
+            "ask": "your delivery lead"
           }
         },
         {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
-          }
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.0.scope",
+          "value": "generic"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.0.lessons.1.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.1.lessons.0.scope",
+          "value": "specific"
+        },
+        {
+          "op": "set",
+          "file": "blueprint.json",
+          "path": "modules.1.lessons.1.scope",
+          "value": "specific"
         }
       ],
       "run": [
+        {
+          "args": [
+            "blueprint"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"generic\": 1",
+            "\"specific\": 3"
+          ]
+        },
         {
           "args": [
             "check",
@@ -2223,25 +2475,32 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-label"
+            "generic-note-missing"
           ]
+        },
+        {
+          "args": [
+            "check",
+            "M2"
+          ],
+          "exit": 0
         }
       ]
     },
     {
-      "id": "label-init-saves-rule",
-      "what": "A new client-specific course turns labels on and saves the rule as a style rule in course memory and a preference in factory memory",
+      "id": "generic-company-turns-it-on",
+      "what": "Naming a company turns notes on for any course type, and saves the rule in course memory and, without the name, in factory memory",
       "mutate": [
         {
           "op": "set",
           "file": "brief.json",
-          "path": "governance.clientData",
-          "value": true
+          "path": "courseType",
+          "value": "general"
         },
         {
           "op": "set",
           "file": "brief.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "notSpecificTo": "Contoso"
           }
@@ -2267,8 +2526,8 @@
           ],
           "exit": 0,
           "stdout": [
-            "Standing preferences \\(all courses\\)\\n- \\d{4}-\\d{2}-\\d{2}: Framework labels: on for every client-specific course",
-            "Style and format \\(follow these\\)\\n- \\d{4}-\\d{2}-\\d{2}: Framework labels: wherever a lesson teaches a general framework"
+            "Standing preferences \\(all courses\\)\\n- \\d{4}-\\d{2}-\\d{2}: Generic content notes: on for every course about a specific company",
+            "Style and format \\(follow these\\)\\n- \\d{4}-\\d{2}-\\d{2}: Generic content notes: judge every lesson, whatever its topic"
           ]
         },
         {
@@ -2286,50 +2545,8 @@
       ]
     },
     {
-      "id": "label-factory-off-respected",
-      "what": "A factory preference changed to off keeps labels off in the next client-specific course, and is not written again",
-      "mutate": [
-        {
-          "op": "cf",
-          "args": [
-            "note",
-            "factory",
-            "preferences",
-            "Framework labels: off",
-            "--root",
-            "{{DIR}}/scratch"
-          ],
-          "mustPass": true
-        }
-      ],
-      "run": [
-        {
-          "args": [
-            "init",
-            "{{DIR}}/brief.json",
-            "--root",
-            "{{DIR}}/scratch"
-          ],
-          "exit": 0,
-          "stdout": [
-            "\"frameworkLabels\": \"off\""
-          ]
-        },
-        {
-          "args": [
-            "memory",
-            "{{DIR}}/scratch/orion-release-readiness"
-          ],
-          "exit": 0,
-          "notStdout": [
-            "Framework labels: (on|wherever)"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "label-general-course-not-touched",
-      "what": "A general course gets no labels and no rule in memory unless its brief asks",
+      "id": "generic-init-asks-for-decision",
+      "what": "When a general brief names no company, notes stay off and cf init says to decide from the topic and notes",
       "mutate": [
         {
           "op": "set",
@@ -2348,7 +2565,8 @@
           ],
           "exit": 0,
           "stdout": [
-            "\"frameworkLabels\": \"off\""
+            "\"genericNotes\": \"off\"",
+            "about one company or a special need"
           ]
         },
         {
@@ -2358,29 +2576,61 @@
           ],
           "exit": 0,
           "notStdout": [
-            "Framework labels"
+            "Generic content notes"
           ]
         }
       ]
     },
     {
-      "id": "label-existing-course",
-      "what": "cf labels turns the rule on for a course that already exists, saves it in memory and lists the lessons to label",
+      "id": "generic-factory-off-respected",
+      "what": "A factory preference changed to off keeps notes off in the next project course, and is not written again",
       "mutate": [
         {
-          "op": "push",
-          "file": "modules/M1.json",
-          "path": "lessons.0.blocks",
-          "value": {
-            "type": "text",
-            "md": "### Severity levels\n\nA severity level says how badly an incident hurts users, from SEV1 for an outage to SEV4 for a cosmetic fault [^A1.S1]."
-          }
+          "op": "cf",
+          "args": [
+            "note",
+            "factory",
+            "preferences",
+            "Generic content notes: off",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "mustPass": true
         }
       ],
       "run": [
         {
           "args": [
-            "labels"
+            "init",
+            "{{DIR}}/brief.json",
+            "--root",
+            "{{DIR}}/scratch"
+          ],
+          "exit": 0,
+          "stdout": [
+            "\"genericNotes\": \"off\""
+          ]
+        },
+        {
+          "args": [
+            "memory",
+            "{{DIR}}/scratch/orion-release-readiness"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Generic content notes: (on|judge)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generic-existing-course",
+      "what": "cf generic-notes turns the rule on for a course that already exists, saves it in memory and lists the lessons to judge",
+      "mutate": [],
+      "run": [
+        {
+          "args": [
+            "generic-notes"
           ],
           "exit": 0,
           "stdout": [
@@ -2389,16 +2639,16 @@
         },
         {
           "args": [
-            "labels",
+            "generic-notes",
             "--on",
-            "--client",
+            "--company",
             "Contoso",
             "--ask",
             "your engagement manager"
           ],
           "exit": 0,
           "errors": [
-            "framework-label"
+            "scope-missing"
           ],
           "stdout": [
             "saved in course memory and factory memory",
@@ -2412,7 +2662,7 @@
           ],
           "exit": 0,
           "stdout": [
-            "not Contoso-specific"
+            "Contoso-specific"
           ]
         },
         {
@@ -2427,19 +2677,19 @@
           ],
           "exit": 1,
           "errors": [
-            "framework-label"
+            "scope-missing"
           ]
         }
       ]
     },
     {
-      "id": "label-settings-checked",
-      "what": "A label name too long to fit is refused in the brief and by cf labels",
+      "id": "generic-settings-checked",
+      "what": "A company name too long to fit is refused in the brief and by cf generic-notes",
       "mutate": [
         {
           "op": "set",
           "file": "brief.json",
-          "path": "frameworkLabels",
+          "path": "genericNotes",
           "value": {
             "on": true,
             "notSpecificTo": "The Extremely Long Name Of A Client Organisation Ltd"
@@ -2456,18 +2706,18 @@
           ],
           "exit": 1,
           "stdout": [
-            "frameworkLabels.notSpecificTo"
+            "genericNotes.notSpecificTo"
           ]
         },
         {
           "args": [
-            "labels",
-            "--client",
+            "generic-notes",
+            "--company",
             "The Extremely Long Name Of A Client Organisation Ltd"
           ],
           "exit": 1,
           "stdout": [
-            "fit on the label"
+            "fit on the note"
           ]
         }
       ]

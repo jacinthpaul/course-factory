@@ -1,0 +1,242 @@
+{
+  "id": "M1",
+  "title": "Shipping a release",
+  "summary": "Who approves a release, when it may ship, and the two checks that can block it.",
+  "objectives": [
+    "O1",
+    "O2"
+  ],
+  "weight": null,
+  "lessons": [
+    {
+      "id": "M1L1",
+      "title": "Approvals and release windows",
+      "minutes": 5,
+      "objectives": [
+        "O1"
+      ],
+      "sources": [
+        "A1.S1"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Every production release at Orion needs the right approvals and has to ship inside a release window. This lesson covers both rules [^A1.S1]."
+        },
+        {
+          "type": "text",
+          "md": "### Who approves\n\nA production release needs two reviewers, and at least one of them must be on the current on-call rotation [^A1.S1]. The author of a release cannot approve it, so you need two people other than yourself [^A1.S1]."
+        },
+        {
+          "type": "text",
+          "md": "### When it may ship\n\nThe policy sets these windows [^A1.S1]:\n\n| Day | Releases |\n|---|---|\n| Monday to Thursday | Any time |\n| Friday | Before 14:00 local time |\n| Public holidays | None |"
+        },
+        {
+          "type": "callout",
+          "tone": "warning",
+          "title": "Emergency fixes",
+          "md": "An emergency fix may ship outside these windows only with the on-call lead's written approval [^A1.S1]."
+        }
+      ],
+      "keyTakeaways": [
+        "Two reviewers, at least one on call, and never the author.",
+        "On Fridays, releases stop at 14:00 local time.",
+        "Outside the windows, only emergency fixes with the on-call lead's written approval."
+      ],
+      "quiz": [
+        {
+          "id": "M1L1Q1",
+          "stem": "You wrote a release, and Priya, who is on call this week, approved it. Can it ship?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, an on-call approval is enough",
+              "correct": false,
+              "why": "The policy needs two reviewers; on call is a requirement for one of them, not a replacement for the second."
+            },
+            {
+              "id": "b",
+              "text": "Yes, if you approve it as the second reviewer",
+              "correct": false,
+              "why": "The author of a release cannot approve it."
+            },
+            {
+              "id": "c",
+              "text": "No, it still needs a second reviewer",
+              "correct": true,
+              "why": "Two reviewers are required, and Priya counts as the on-call one."
+            },
+            {
+              "id": "d",
+              "text": "No, on-call engineers cannot review releases",
+              "correct": false,
+              "why": "The opposite: at least one reviewer must be on call."
+            }
+          ],
+          "objective": "O1",
+          "sources": [
+            "A1.S1"
+          ],
+          "difficulty": "medium"
+        },
+        {
+          "id": "M1L1Q2",
+          "stem": "It is Friday at 15:00. Your release is approved and its rollback is tested. What does the policy allow?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ship it now, because both approvals are already in place",
+              "correct": false,
+              "why": "Approvals do not override the release window."
+            },
+            {
+              "id": "b",
+              "text": "Ship it before 17:00 local time",
+              "correct": false,
+              "why": "The Friday cutoff is 14:00, not 17:00."
+            },
+            {
+              "id": "c",
+              "text": "Ship it if the eval suite passes at 95%",
+              "correct": false,
+              "why": "The eval gate is a separate check; it does not reopen the window."
+            },
+            {
+              "id": "d",
+              "text": "Wait until Monday unless it is an emergency",
+              "correct": true,
+              "why": "Friday releases stop at 14:00; only an emergency fix with the on-call lead's written approval can go now."
+            }
+          ],
+          "objective": "O1",
+          "sources": [
+            "A1.S1"
+          ],
+          "difficulty": "medium"
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "id": "M1L2",
+      "title": "Rollback and the eval gate",
+      "minutes": 6,
+      "objectives": [
+        "O2"
+      ],
+      "sources": [
+        "A1.S1",
+        "A1.S5"
+      ],
+      "roles": [],
+      "blocks": [
+        {
+          "type": "text",
+          "md": "Two checks decide whether a release is safe to ship: a tested rollback and, for AI changes, the eval gate. Either one can block a release on its own [^A1.S1]."
+        },
+        {
+          "type": "text",
+          "md": "### Rollback\n\nTest the rollback in staging within the 7 days before the release [^A1.S1]. A release with an untested rollback is blocked [^A1.S1]."
+        },
+        {
+          "type": "text",
+          "md": "### The eval gate\n\nAny change to a prompt, a model or a retrieval index has to pass the regression eval suite. The gate has two parts [^A1.S1]:\n\n1. The pass rate is 95% or higher.\n2. No case tagged critical fails."
+        },
+        {
+          "type": "example",
+          "title": "A high score that still fails",
+          "md": "A prompt change scores 97% on the regression suite, but one critical case fails. The release is blocked, because a failed critical case blocks it even above 95% [^A1.S1]."
+        },
+        {
+          "type": "callout",
+          "tone": "note",
+          "title": "Exceptions",
+          "md": "Any exception to these rules goes in the release ticket, with the approver's name and the reason [^A1.S1]."
+        },
+        {
+          "type": "text",
+          "md": "### Handing over the on-call shift\n\nAt Orion, the outgoing on-call engineer writes a short handover before the shift ends: open incidents, recent releases and anything to watch [^A1.S5]. The two engineers then spend 15 minutes going through it together [^A1.S5]."
+        }
+      ],
+      "keyTakeaways": [
+        "Test the rollback in staging in the 7 days before release.",
+        "AI changes need 95% or more on the regression suite and no failed critical case.",
+        "Record any exception in the release ticket."
+      ],
+      "quiz": [
+        {
+          "id": "M1L2Q1",
+          "stem": "A retrieval-index update scores 96% on the regression suite, and one case tagged critical fails. What does the policy say?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It ships, because 96% is above the 95% bar",
+              "correct": false,
+              "why": "The pass rate is only half the gate; critical cases must all pass."
+            },
+            {
+              "id": "b",
+              "text": "It ships if the on-call lead approves it",
+              "correct": false,
+              "why": "The on-call lead's approval covers emergency fixes outside the windows, not a failed eval gate."
+            },
+            {
+              "id": "c",
+              "text": "It is blocked, because index updates need 99%",
+              "correct": false,
+              "why": "The bar is 95% for prompt, model and index changes alike."
+            },
+            {
+              "id": "d",
+              "text": "It is blocked until the critical case passes",
+              "correct": true,
+              "why": "A failed critical case blocks the release even above 95%."
+            }
+          ],
+          "objective": "O2",
+          "sources": [
+            "A1.S1"
+          ],
+          "difficulty": "medium"
+        },
+        {
+          "id": "M1L2Q2",
+          "stem": "Your rollback was last tested in staging 10 days ago, and the release is otherwise ready. What do you do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ship it, since the code has not changed since then",
+              "correct": false,
+              "why": "The policy sets a 7-day limit whatever has changed."
+            },
+            {
+              "id": "b",
+              "text": "Test the rollback in staging again, then ship",
+              "correct": true,
+              "why": "The rollback test must fall within the 7 days before the release."
+            },
+            {
+              "id": "c",
+              "text": "Ship it and test the rollback right afterwards",
+              "correct": false,
+              "why": "The test has to come before the release; an untested rollback blocks it."
+            },
+            {
+              "id": "d",
+              "text": "Ship it; a rollback test is valid for 30 days",
+              "correct": false,
+              "why": "The limit is 7 days, not 30."
+            }
+          ],
+          "objective": "O2",
+          "sources": [
+            "A1.S1"
+          ],
+          "difficulty": "medium"
+        }
+      ],
+      "scope": "specific"
+    }
+  ]
+}

@@ -233,8 +233,8 @@
       }
       case 'example':
         return '<section class="box example"><div class="eyebrow">Example</div>' + (b.title && !/^(worked )?example$/i.test(b.title) ? '<p class="box-t">' + esc(b.title) + '</p>' : '') + '<div class="prose">' + md(b.md) + '</div></section>';
-      case 'practice':
-        return '<aside class="box practice"><div class="eyebrow">Industry practice, not ' + esc((C.frameworkLabels || {}).notSpecificTo || 'client') + '-specific</div><p><b>' + esc(b.framework) + '.</b> ' + inl(b.ask) + '</p></aside>';
+      case 'generic':
+        return '<aside class="box generic"><div class="eyebrow">' + esc(b.kind || 'Industry practice') + ', not ' + esc((C.genericNotes || {}).notSpecificTo || 'company') + '-specific</div><p><b>' + esc(b.about) + '.</b> ' + inl(b.ask) + '</p></aside>';
       case 'code':
         return '<figure><pre><code>' + esc(b.code) + '</code></pre>' + cap + '</figure>';
       case 'diagram':
@@ -245,21 +245,21 @@
   // A lesson's text is split into sections at its headings, so the sidebar can list them
   function lessonParts(l) {
     var parts = [{ heading: null, blocks: [] }];
-    var labels = []; // a framework label belongs to the text after it, so it goes under that text's heading
+    var notes = []; // a generic-content note belongs to the text after it, so it goes under that text's heading
     (l.blocks || []).forEach(function (b) {
-      if (b.type === 'practice') { labels.push(b); return; }
-      if (labels.length && !(b.type === 'text' && /^\s*#{1,3}\s/.test(b.md || ''))) { parts[parts.length - 1].blocks.push.apply(parts[parts.length - 1].blocks, labels); labels = []; }
+      if (b.type === 'generic') { notes.push(b); return; }
+      if (notes.length && !(b.type === 'text' && /^\s*#{1,3}\s/.test(b.md || ''))) { parts[parts.length - 1].blocks.push.apply(parts[parts.length - 1].blocks, notes); notes = []; }
       if (b.type !== 'text') { parts[parts.length - 1].blocks.push(b); return; }
       var buf = [], fence = false;
       var flush = function () { if (buf.join('').trim()) parts[parts.length - 1].blocks.push({ type: 'text', md: buf.join('\n') }); buf = []; };
       String(b.md || '').replace(/\r\n?/g, '\n').split('\n').forEach(function (line) {
         if (/^```/.test(line)) fence = !fence;
         var m = !fence && /^#{1,3}\s+(.*)$/.exec(line);
-        if (m) { flush(); parts.push({ heading: m[1].trim(), blocks: labels }); labels = []; } else buf.push(line);
+        if (m) { flush(); parts.push({ heading: m[1].trim(), blocks: notes }); notes = []; } else buf.push(line);
       });
       flush();
     });
-    parts[parts.length - 1].blocks.push.apply(parts[parts.length - 1].blocks, labels);
+    parts[parts.length - 1].blocks.push.apply(parts[parts.length - 1].blocks, notes);
     return parts;
   }
 

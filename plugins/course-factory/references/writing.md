@@ -17,15 +17,30 @@ These rules apply to every lesson-writer and verifier run.
 - A worked example cites the source for the principle it applies. Hypothetical numbers in it must be labelled as hypothetical ("Suppose…").
 - On the course site the markers become numbered references that open the lesson's Sources tab, so learners can check every claim.
 
-## Framework labels (client-specific courses)
+## Generic content (courses for one company, client or special need)
 
-When `brief.frameworkLabels.on` is true (the default for project onboarding and for client data), every lesson that teaches a general framework says that it is general. Examples: severity levels and SLAs, support tiers, SWOT, OKRs, SAFe PI planning, POC vs POV. Learners otherwise take the textbook version for the client's own.
+A learner in a course built for Contoso takes everything in it as how Contoso works. When `brief.genericNotes.on` is true, judge every lesson and say where that is not so. There is no list of topics: any subject can be generic in one course and company-specific in another. Ask of each lesson: **does this describe how this company does it, or how it is commonly done? Would someone at another company read the same text?**
 
-- Put a `practice` block directly before the text that teaches the framework: `{ "type": "practice", "framework": "Severity levels and SLAs", "ask": "Ask your delivery lead for the client's actual severity definitions and SLAs." }`. The site adds the heading "Industry practice, not Contoso-specific" from the brief. When one text block covers several headings, split it so the label sits before the right one.
-- `ask` is one sentence of 6 to 30 words: who to ask (`frameworkLabels.ask`, "your delivery lead" unless the brief says otherwise) and exactly what for. Name the thing that differs between clients: "the client's escalation path for each tier", not "more details". It states no fact, so it carries no citation.
-- One label per framework per lesson is enough. A single passing mention needs none.
-- If the lesson teaches the client's own version, from the client's own document, do not label it. List it on the lesson instead: `"clientSpecific": [{ "framework": "Severity levels", "source": "A2.S1" }]`. The source must be one of the lesson's sources and not a web page.
-- `cf check` and `cf validate` block a missing label (`framework-label`), an incomplete one (`framework-label-shape`, `framework-label-ask`) and an unproven client version (`framework-client-source`). They know the frameworks listed in `quality-rules.json` → `frameworkLabels` and in `brief.frameworkLabels.also`. Label any other general framework too: the verifier looks for them.
+Set `scope` on the lesson:
+
+| `scope` | Meaning | Needs |
+|---|---|---|
+| `generic` | It teaches common practice, a public method, a standard or a vendor's default. The company's own way may differ, or is not known from the sources. | A `generic` note |
+| `mixed` | Part is the company's own, part is generic. | A `generic` note before the generic part, and one of the company's own sources |
+| `specific` | It teaches the company's own version, taken from its own material. | One of the company's own sources |
+| `neutral` | No company would do it differently: how the course is laid out, what a term means, arithmetic. | `scopeWhy`, one sentence |
+
+The note is a block: `{ "type": "generic", "about": "…", "ask": "…" }`, placed directly before the text it covers. The site shows it under that text's heading, headed "Industry practice, not Contoso-specific".
+
+- **Word it for this lesson.** `about` names the generic content in the lesson's own words. `ask` is one sentence of 6 to 30 words: who to ask (`genericNotes.ask`, unless someone else clearly owns the subject) and exactly what may differ here. Three illustrations, not a list to match against:
+  - severity levels in a support course: "Ask your delivery lead for the client's actual severity definitions and SLAs."
+  - interview technique in a hiring course: "Ask your recruiter which questions and scorecards your team has agreed to use."
+  - branching strategy in an onboarding course: "Ask your tech lead how long branches may live in this repository."
+- **Never paste one note across lessons.** `cf validate` refuses two notes with the same `ask`.
+- `kind` replaces "Industry practice" in the heading when something else is truer: "Vendor default", "Common approach", "Public standard".
+- The note states no fact, so it carries no citation. One per generic subject is enough; do not mark a passing mention.
+- The company's own material is anything it supplied (files, folders, wiki, tracker, transcripts) or a public page of its own marked `"own": true` in its source record. A general textbook that happens to sit in their folder is generic: mark it `"own": false`.
+- `cf blueprint`, `cf check` and `cf validate` block a lesson with no judgement (`scope-missing`), a `specific` or `mixed` call with no source of the company's own (`scope-unproven`), a `neutral` call without a reason (`scope-why`), and a missing, incomplete or repeated note (`generic-note-missing`, `-shape`, `-ask`, `-repeat`). Whether the judgement is right is the verifier's to check.
 
 ## Plain style: no AI slop
 

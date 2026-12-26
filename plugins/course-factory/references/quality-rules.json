@@ -221,44 +221,15 @@
     "maxWhyWords": 45,
     "requireTrust": "high"
   },
-  "frameworkLabels": {
-    "_about": "Client-specific courses: a lesson that teaches a general framework carries the label 'Industry practice, not <client>-specific' and says who to ask for the client's own version. A framework is taught when it is named in a title, heading, takeaway or question, or used in minPassages passages. together: every pattern must appear in the same passage. Add a framework for one course with frameworkLabels.also in its brief.",
+  "genericNotes": {
+    "_about": "Courses for one company, client or special need: every lesson says whether its content is generic (scope), and a generic lesson carries a note, worded for it, with who to ask for the company's own version. Agents judge the content; there is no list of topics.",
+    "defaultKind": "Industry practice",
     "defaultAsk": "your delivery lead",
     "maxNameChars": 40,
+    "maxKindChars": 30,
     "minAskWords": 6,
     "maxAskWords": 30,
-    "minPassages": 2,
-    "frameworks": [
-      {
-        "name": "Severity levels and SLAs",
-        "patterns": [
-          "\\b(severity|priority) (levels?|matrix|definitions?|scale)\\b",
-          "\\bsev(erity)?[ -]?[0-5]\\b",
-          "\\bP[0-5]\\b[^\\n]{0,80}\\bP[0-5]\\b",
-          "\\bSLAs?\\b",
-          "\\bservice[- ]level agreements?\\b"
-        ]
-      },
-      {
-        "name": "Support tiers",
-        "patterns": [
-          "\\bsupport (tiers?|levels?|lines?)\\b",
-          "\\btiered support\\b",
-          "\\b(tier|level|line)[ -]?[0-4] support\\b",
-          "\\bL[0-4]\\b[^\\n]{0,80}\\b(support|escalat|tickets?\\b)",
-          "\\bL[0-4] support\\b"
-        ]
-      },
-      { "name": "SWOT", "patterns": ["\\bSWOT\\b"] },
-      { "name": "OKRs", "patterns": ["\\bOKRs?\\b", "\\bobjectives and key results\\b"] },
-      { "name": "SAFe and PI planning", "caseSensitive": true, "patterns": ["\\bSAFe\\b", "\\bScaled Agile\\b", "\\bPI [Pp]lanning\\b", "\\b[Pp]rogram [Ii]ncrements?\\b"] },
-      { "name": "POC vs POV", "together": true, "patterns": ["\\bPOCs?\\b|\\bproofs? of concept\\b", "\\bPOVs?\\b|\\bproofs? of value\\b"] },
-      { "name": "RACI", "patterns": ["\\bRACI\\b"] },
-      { "name": "MoSCoW prioritisation", "caseSensitive": true, "patterns": ["\\bMoSCoW\\b"] },
-      { "name": "RAID log", "patterns": ["\\bRAID logs?\\b"] },
-      { "name": "ITIL", "patterns": ["\\bITIL\\b"] },
-      { "name": "DORA metrics", "patterns": ["\\bDORA (metrics|keys)\\b"] }
-    ]
+    "minWhyWords": 4
   },
   "onboarding": {
     "_about": "Project onboarding: a time budget for the core course (lesson reading plus minutesPerQuestion per question), and primers: 101 or refresher links for the tech stack, optional and counted apart.",

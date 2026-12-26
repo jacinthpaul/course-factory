@@ -196,7 +196,7 @@ export function qualityChecks(course) {
           const before = acc.cites.length;
           citationScan(b.md, where, ls, sources, out, acc);
           acc.cites.slice(before).forEach((id) => citedHere.add(id));
-        } else if (b.type === 'practice') slopScan(b.ask, where, out, acc); // the label states no fact, so it needs no citation
+        } else if (b.type === 'generic') slopScan(b.ask, where, out, acc); // the note states no fact, so it needs no citation
         else if (b.caption) slopScan(b.caption, where, out, acc);
       });
       (l.keyTakeaways || []).forEach((t) => slopScan(t, `${l.id} takeaways`, out, acc));

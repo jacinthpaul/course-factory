@@ -24,7 +24,7 @@ Use `$ARGUMENTS` if it is a course folder. Otherwise run `CF status`, then ask w
 
 Then run `CF memory <courseDir>` and read it before anything else: Decisions say why the course is the way it is, the Roadmap lists what was planned for this review, and the Style and format rules still bind every change. Tell the person in one line what the roadmap says is due (if anything). A course from before v0.4 has no `memory.md`; `CF note` creates one, so record this review's decisions there.
 
-If the course is client-specific (project onboarding or client data), run `CF labels <courseDir>`. If it says the course predates the rule, ask the person once whether to turn labels on, with the client name to show and who learners should ask; on a yes run `CF labels <courseDir> --on --client "<name>" --ask "<who>"`. It saves the rule in memory and lists the lessons that need a label: pass that list to the change-analyst. If it finds unlabelled lessons, the review is not "no changes".
+If the course is for one company, client or special need (judge from the brief, not only its type), run `CF generic-notes <courseDir>`. If notes are off because the course predates the rule, ask the person once whether to turn them on, with the name to show and who learners should ask; on a yes run `CF generic-notes <courseDir> --on --company "<name>" --ask "<who>"`. It saves the rule in memory and lists the lessons to judge and mark: pass that list to the change-analyst. If it lists any, the review is not "no changes".
 
 ## Step 2 — Health check
 

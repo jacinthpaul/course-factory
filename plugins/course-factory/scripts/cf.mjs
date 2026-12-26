@@ -23,7 +23,7 @@ import * as dep from './lib/deploy.mjs';
 import * as onb from './lib/onboarding.mjs';
 import * as usage from './lib/usage.mjs';
 import { quizFitFindings, quizLabel, withQuizStyle } from './lib/quizfit.mjs';
-import * as fw from './lib/frameworks.mjs';
+import * as gen from './lib/generic.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = path.join(SCRIPT_DIR, '..', 'site-template');
@@ -46,10 +46,10 @@ const HELP = `Course Factory CLI
          [--text-size standard|large] [--motion full|reduced] [--site-name "Team name"] [--notes "layout wishes"]
                                                              show or change the site's look (checked for contrast);
                                                              notes go to the course memory's style rules
-  labels <courseDir> [--on | --off] [--client "Contoso"] [--ask "your delivery lead"] [--also "RICE scoring, 5 Whys"]
-                                                             show or change the framework labels: lessons that teach a general
-                                                             framework say "Industry practice, not Contoso-specific" and who
-                                                             to ask; the rule is saved in course and factory memory
+  generic-notes <courseDir> [--on | --off] [--company "Contoso"] [--ask "your delivery lead"]
+                                                             show or change the notes on generic content in a course for one
+                                                             company or need: each lesson is judged, and a generic one says
+                                                             so and who to ask; the rule is saved in memory
   build <courseDir> [--out dir] [--force] [--open [--lesson ID]]
                                                              build the static site into <courseDir>/site; --open opens it
                                                              (an open draft tab reloads by itself on every rebuild)
@@ -161,8 +161,9 @@ function cmdInit(pos, flags) {
   if (brief.courseType === 'project') brief.onboarding = onb.onboardingDefaults(brief);
   const id = flags.id ? slugify(flags.id) : slugify(brief.topic);
   const root = path.resolve(flags.root || 'courses');
-  // Framework labels: on for client-specific courses, unless the brief or factory memory says off
-  brief.frameworkLabels = fw.labelDefaults(brief, fw.labelPreference(mem.readSections(mem.factoryMemoryPath(root), mem.FACTORY_SECTIONS)?.preferences));
+  // Generic-content notes: on for a course about one company, client or need, unless the brief or factory memory says off
+  if (typeof brief.genericNotes?.on !== 'boolean' && !gen.isCompanySpecific(brief)) warnings.push('generic-content notes are off: if the topic, outcome or notes are about one company or a special need, turn them on with cf generic-notes <courseDir> --on --company "<name>"');
+  brief.genericNotes = gen.noteDefaults(brief, gen.notePreference(mem.readSections(mem.factoryMemoryPath(root), mem.FACTORY_SECTIONS)?.preferences));
   const dir = path.join(root, id);
   if (fs.existsSync(path.join(dir, 'course.json')) && !flags.force) {
     fail(`a course already exists at ${dir}. Use Review & update for it, or pass --id to start a separate course.`);
@@ -176,9 +177,9 @@ function cmdInit(pos, flags) {
   const madeFactoryMem = mem.ensureMemory(factoryMem, mem.factoryMemoryTemplate());
   // UI and layout wishes from the brief form become style rules that the ui-designer and writers follow
   if (madeCourseMem && String(brief.style?.uiNotes || '').trim()) mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `From the brief (look and layout): ${brief.style.uiNotes}`, mem.courseMemoryTemplate(brief, id));
-  if (brief.frameworkLabels.on) saveLabelRule(dir, brief, factoryMem);
+  if (brief.genericNotes.on) saveNoteRule(dir, brief, factoryMem);
   const ob = brief.onboarding ? { timeBudgetHours: brief.onboarding.timeBudgetHours, techStack: brief.onboarding.techStack, primers: brief.onboarding.primers !== false, materials: onb.materialsReport(brief) } : undefined;
-  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, design: design.designSummary(brief.style || {}), frameworkLabels: brief.frameworkLabels.on ? fw.labelText(brief.frameworkLabels) : 'off', onboarding: ob,
+  console.log(JSON.stringify({ courseDir: dir, courseId: id, depth: brief.depth, tier: TIERS[brief.depth], sampleGate: brief.governance.sampleGate, design: design.designSummary(brief.style || {}), genericNotes: brief.genericNotes.on ? gen.noteHeading(brief.genericNotes) : 'off', onboarding: ob,
     memory: { course: mem.courseMemoryPath(dir), factory: factoryMem, created: [madeCourseMem && 'course', madeFactoryMem && 'factory'].filter(Boolean) }, warnings }, null, 2));
 }
 
@@ -377,6 +378,11 @@ function cmdBlueprint(pos) {
   // Question style per lesson: scenario, direct or none, decided lesson by lesson and shown at Gate 1
   const fit = quizFitFindings((bp.modules || []).flatMap((m) => (m.lessons || []).map((l) => ({ id: l.id, title: l.title, quizStyle: l.quizStyle, quizWhy: l.quizWhy, count: Number(l.mcqs) || 0 }))), { assessments: brief.assessments || {}, requireStyle: true });
   fit.errors.forEach((e) => errors.push(`${e.where}: ${e.msg}. ${e.fix}`)); fit.warnings.forEach((w) => warnings.push(`${w.where}: ${w.msg}`));
+  // Generic or company-specific content, judged lesson by lesson and shown at Gate 1
+  const gn = brief.genericNotes?.on === true ? brief.genericNotes : null;
+  const bpLessons = (bp.modules || []).flatMap((m) => m.lessons || []);
+  gen.scopeFindings(bpLessons, sources, gn).forEach((e) => errors.push(`${e.where}: ${e.msg}. ${e.fix}`));
+  const scopeCount = Object.fromEntries(gen.SCOPES.map((s) => [s, bpLessons.filter((l) => l.scope === s).length]));
   const styleCount = { scenario: 0, direct: 0, none: 0 };
   for (const m of bp.modules || []) for (const l of m.lessons || []) if (styleCount[l.quizStyle] !== undefined) styleCount[l.quizStyle]++;
   const nMod = (bp.modules || []).length;
@@ -428,15 +434,16 @@ function cmdBlueprint(pos) {
   md += `| Type | Depth | Audience | Modules | Lessons | Lesson MCQs | Final exam | Learner time |\n|---|---|---|---|---|---|---|---|\n`;
   md += `| ${bp.courseType} | ${tier ? tier.label : bp.depth} | ${bp.audience?.role || ''} (${bp.audience?.level || ''}) | ${nMod} | ${lessons} | ${mcqs} | ${fxq || '—'} | ${minutes < 60 ? `${minutes} min` : `${Math.round(minutes / 6) / 10} h`} |\n\n`;
   md += `**Questions by lesson:** ${styleCount.scenario} scenario, ${styleCount.direct} direct, ${styleCount.none} with none. Change any lesson's style here at Gate 1.\n\n`;
+  if (gn) md += `**Generic content:** ${scopeCount.generic} lessons are generic, ${scopeCount.mixed} mix both, ${scopeCount.specific} are ${gn.notSpecificTo}-specific, ${scopeCount.neutral} need no note. Generic and mixed lessons will say "${gen.noteHeading(gn)}" (or similar) and point learners to ${gn.ask}. Change any lesson's call here at Gate 1.\n\n`;
   md += `## Learning objectives\n\n`;
   (bp.objectives || []).forEach((o) => { md += `- **${o.id}** ${o.text}\n`; });
   md += `\n## Outline\n`;
   for (const m of bp.modules || []) {
     md += `\n### ${m.id} · ${m.title}${m.weight ? ` (${m.weight}% of exam)` : ''}\n\n`;
     if (m.summary) md += `${m.summary}\n\n`;
-    md += `| Lesson | Min | Objectives | Sources | Questions${bp.courseType === 'project' ? ' | Roles' : ''} |\n|---|---|---|---|---|${bp.courseType === 'project' ? '---|' : ''}\n`;
+    md += `| Lesson | Min | Objectives | Sources | Questions${gn ? ' | Content' : ''}${bp.courseType === 'project' ? ' | Roles' : ''} |\n|---|---|---|---|---|${gn ? '---|' : ''}${bp.courseType === 'project' ? '---|' : ''}\n`;
     for (const l of m.lessons || []) {
-      md += `| ${l.id} ${l.title} | ${l.minutes || ''} | ${(l.objectives || []).join(', ')} | ${trustCount(l.sources || [])} | ${quizLabel(l)}${bp.courseType === 'project' ? ` | ${(l.roles || []).join(', ') || 'All'}` : ''} |\n`;
+      md += `| ${l.id} ${l.title} | ${l.minutes || ''} | ${(l.objectives || []).join(', ')} | ${trustCount(l.sources || [])} | ${quizLabel(l)}${gn ? ` | ${l.scope || '?'}${l.scope === 'neutral' && l.scopeWhy ? `: ${l.scopeWhy}` : ''}` : ''}${bp.courseType === 'project' ? ` | ${(l.roles || []).join(', ') || 'All'}` : ''} |\n`;
     }
     if ((m.furtherReading || []).length) {
       md += `\n**Further reading:** ${m.furtherReading.map((id) => { const s = sources.get(id); return s ? `${s.title}${s.authors ? `, ${s.authors}` : ''}${s.published ? ` (${String(s.published).slice(0, 4)})` : ''}` : id; }).join('; ')}\n`;
@@ -469,7 +476,7 @@ function cmdBlueprint(pos) {
   if (warnings.length) { md += `\n## Checks\n\n`; warnings.forEach((w) => { md += `- ${w}\n`; }); }
   md += `\nReviewer named in the brief: ${brief.governance?.gate1Reviewer || 'not set'}\n`;
   writeText(path.join(dir, 'blueprint.md'), md);
-  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, questionStyles: styleCount, finalExam: fxq, learnerMinutes: minutes,
+  console.log(JSON.stringify({ blueprint: path.join(dir, 'blueprint.md'), modules: nMod, lessons, lessonMcqs: mcqs, questionStyles: styleCount, ...(gn ? { content: scopeCount } : {}), finalExam: fxq, learnerMinutes: minutes,
     ...(ob ? { coreMinutes: coreMin, timeBudgetMinutes: Math.round((ob.timeBudgetHours || 0) * 60), primers: (bp.primers || []).length, primerMinutes: primerRes?.minutes || 0 } : {}), errors, warnings }, null, 2));
   if (errors.length) process.exitCode = 1;
   else log(dir, 'blueprint-written');
@@ -514,6 +521,7 @@ function cmdAssemble(pos, flags = {}) {
     if (mod.id !== m.id) fail(`${f} has id ${mod.id}, expected ${m.id}`);
     if (m.weight != null && mod.weight == null) mod.weight = m.weight;
     withQuizStyle(mod, m);
+    gen.withScope(mod, m);
     modules.push(mod);
   }
   const sample = sampleInfo(dir);
@@ -548,7 +556,7 @@ function cmdAssemble(pos, flags = {}) {
     assessments: brief.assessments || {},
     // uiNotes are layout wishes for the writers (copied to memory), not something the site shows
     style: Object.fromEntries(Object.entries({ theme: 'auto', ...(brief.style || {}) }).filter(([k]) => k !== 'uiNotes')),
-    ...(brief.frameworkLabels ? { frameworkLabels: brief.frameworkLabels } : {}),
+    ...(brief.genericNotes ? { genericNotes: brief.genericNotes } : {}),
     flashcards: !!(bp.extras?.flashcards || brief.assessments?.flashcards),
     hosting: g.clientData ? 'internal' : (g.hosting || 'internal'),
     clientData: !!g.clientData,
@@ -596,7 +604,7 @@ function cmdCheck(pos) {
   const bp = readJson(path.join(dir, 'blueprint.json'));
   const brief = readJson(path.join(dir, 'brief.json'), {});
   const sources = readJson(path.join(dir, 'research', 'sources.json'), []);
-  const base = { id: bp.courseId, title: bp.title, depth: bp.depth, objectives: bp.objectives, sources, assessments: brief.assessments || {}, frameworkLabels: brief.frameworkLabels, modules: [] };
+  const base = { id: bp.courseId, title: bp.title, depth: bp.depth, objectives: bp.objectives, sources, assessments: brief.assessments || {}, genericNotes: brief.genericNotes, modules: [] };
   let course;
   if (which === 'extras') {
     const ex = readJson(path.join(dir, 'extras.json'));
@@ -613,6 +621,7 @@ function cmdCheck(pos) {
       [...want].filter((x) => !have.has(x)).forEach((x) => console.log(`! lesson ${x} is in the blueprint but not in the module`));
       [...have].filter((x) => !want.has(x)).forEach((x) => console.log(`! lesson ${x} is not in the blueprint`));
       withQuizStyle(mod, planned);
+      gen.withScope(mod, planned);
     }
     course = { ...base, modules: [mod] };
   }
@@ -1174,61 +1183,61 @@ function cmdDesign(pos, flags) {
   }
 }
 
-// ---------- framework labels ----------
-// Saves the rule where later sessions look for it: the course's style rules, and factory memory for client-specific courses.
+// ---------- generic-content notes ----------
+// Saves the rule where later sessions look for it: the course's style rules, and factory memory for company-specific courses.
 // A rule already there is left alone, so a line the person edited wins.
-function saveLabelRule(dir, brief, factoryFile) {
+function saveNoteRule(dir, brief, factoryFile) {
   const courseFile = mem.courseMemoryPath(dir);
-  const rule = fw.courseRule(brief.frameworkLabels);
+  const rule = gen.courseRule(brief.genericNotes);
   const saved = [];
-  const before = fw.latestRule(mem.readSections(courseFile, mem.COURSE_SECTIONS)?.style);
+  const before = gen.latestRule(mem.readSections(courseFile, mem.COURSE_SECTIONS)?.style);
   if (!before?.startsWith(rule)) {
     mem.addNote(courseFile, mem.COURSE_SECTIONS, 'style', before ? `${rule} (Replaces the earlier rule.)` : rule, mem.courseMemoryTemplate(brief, path.basename(dir)));
     saved.push('course memory');
   }
-  if (fw.isClientSpecific(brief) && !fw.labelPreference(mem.readSections(factoryFile, mem.FACTORY_SECTIONS)?.preferences)) {
-    mem.addNote(factoryFile, mem.FACTORY_SECTIONS, 'preferences', fw.FACTORY_RULE, mem.factoryMemoryTemplate());
+  if (!gen.notePreference(mem.readSections(factoryFile, mem.FACTORY_SECTIONS)?.preferences)) {
+    mem.addNote(factoryFile, mem.FACTORY_SECTIONS, 'preferences', gen.FACTORY_RULE, mem.factoryMemoryTemplate());
     saved.push('factory memory');
   }
   return saved;
 }
-function cmdLabels(pos, flags) {
+function cmdGenericNotes(pos, flags) {
   const dir = courseDirArg(pos);
   const briefFile = path.join(dir, 'brief.json');
   const brief = readJson(briefFile);
   if (flags.on && flags.off) fail('use --on or --off, not both');
-  for (const f of ['client', 'ask', 'also']) if (flags[f] === true) fail(`--${f} needs a value`);
-  const changed = ['on', 'off', 'client', 'ask', 'also'].some((f) => flags[f] !== undefined);
-  if (changed) {
-    const given = { ...(brief.frameworkLabels || {}) };
+  for (const f of ['company', 'ask']) if (flags[f] === true) fail(`--${f} needs a value`);
+  if (['on', 'off', 'company', 'ask'].some((f) => flags[f] !== undefined)) {
+    const given = { ...(brief.genericNotes || {}) };
     if (flags.off) given.on = false;
     else if (flags.on || given.on === undefined) given.on = true;
-    if (flags.client !== undefined) given.notSpecificTo = String(flags.client);
+    if (flags.company !== undefined) given.notSpecificTo = String(flags.company);
     if (flags.ask !== undefined) given.ask = String(flags.ask);
-    if (flags.also !== undefined) given.also = String(flags.also).split(',');
-    const next = fw.labelDefaults({ ...brief, frameworkLabels: given });
-    const bad = fw.labelSettingErrors(next);
+    const next = gen.noteDefaults({ ...brief, genericNotes: given });
+    const bad = gen.noteSettingErrors(next);
     if (bad.length) fail(bad.join('\n  - '));
-    brief.frameworkLabels = next;
+    brief.genericNotes = next;
     writeJson(briefFile, brief);
     let saved = [];
-    if (next.on) saved = saveLabelRule(dir, brief, mem.factoryMemoryPath(path.dirname(dir)));
-    else if (fw.latestRule(mem.readSections(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS)?.style)) {
-      mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `${fw.MEMORY_KEY} off for this course (replaces the earlier rule).`, mem.courseMemoryTemplate(brief, path.basename(dir)));
+    if (next.on) saved = saveNoteRule(dir, brief, mem.factoryMemoryPath(path.dirname(dir)));
+    else if (gen.latestRule(mem.readSections(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS)?.style)) {
+      mem.addNote(mem.courseMemoryPath(dir), mem.COURSE_SECTIONS, 'style', `${gen.MEMORY_KEY} off for this course (replaces the earlier rule).`, mem.courseMemoryTemplate(brief, path.basename(dir)));
       saved = ['course memory'];
     }
-    log(dir, 'labels', next.on ? fw.labelText(next) : 'off');
-    console.log(`✔ framework labels updated${saved.length ? `; saved in ${saved.join(' and ')}` : ''}`);
+    log(dir, 'generic-notes', next.on ? gen.noteHeading(next) : 'off');
+    console.log(`✔ generic-content notes updated${saved.length ? `; saved in ${saved.join(' and ')}` : ''}`);
   }
-  const fl = brief.frameworkLabels;
-  if (!fl?.on) { console.log(`Framework labels: off${!fl && fw.isClientSpecific(brief) ? ' (this course is client-specific and predates the rule: turn it on with --on)' : ''}`); return; }
-  console.log(`Framework labels: on\n  label: ${fw.labelText(fl)}\n  who to ask: ${fl.ask}\n  frameworks: ${[...QRULES.frameworkLabels.frameworks.map((f) => f.name), ...(fl.also || [])].join(', ')}`);
+  const gn = brief.genericNotes;
+  if (!gn?.on) { console.log(`Generic-content notes: off${!gn && gen.isCompanySpecific(brief) ? ' (this course is company-specific and predates the rule: turn it on with --on)' : ''}`); return; }
+  console.log(`Generic-content notes: on\n  heading: ${gen.noteHeading(gn)}\n  who to ask: ${gn.ask}`);
   const mods = path.join(dir, 'modules');
   const sources = readJson(path.join(dir, 'research', 'sources.json'), []);
+  const planned = new Map((readJson(path.join(dir, 'blueprint.json'), {}).modules || []).map((m) => [m.id, m]));
   const modules = fs.existsSync(mods) ? fs.readdirSync(mods).filter((f) => /^M\d+\.json$/.test(f)).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((f) => readJson(path.join(mods, f))) : [];
-  const todo = fw.frameworkFindings({ frameworkLabels: fl, sources, modules });
+  modules.forEach((m) => gen.withScope(m, planned.get(m.id)));
+  const todo = gen.genericFindings({ genericNotes: gn, sources, modules });
   if (todo.length) printIssues({ errors: todo, warnings: [] });
-  else if (modules.length) console.log('✔ every general framework taught so far is labelled');
+  else if (modules.length) console.log('✔ every lesson written so far is judged, and the generic ones carry a note');
 }
 
 function cmdNote(pos, flags) {
@@ -1374,7 +1383,7 @@ const run = {
   usage: () => cmdUsage(pos, flags),
   eval: () => cmdEval(pos, flags),
   note: () => cmdNote(pos, flags),
-  labels: () => cmdLabels(pos, flags),
+  'generic-notes': () => cmdGenericNotes(pos, flags),
   'deploy-check': () => cmdDeployCheck(pos, flags),
   bundle: () => cmdBundle(pos, flags),
   intake: () => cmdIntake(pos, flags),

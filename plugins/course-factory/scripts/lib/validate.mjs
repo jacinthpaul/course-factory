@@ -3,7 +3,7 @@ import { qualityChecks } from './quality.mjs';
 import { designFindings } from './design.mjs';
 import { checkPrimers, coreMinutesFromCourse, budgetCheck } from './onboarding.mjs';
 import { quizFitFindings } from './quizfit.mjs';
-import { frameworkFindings } from './frameworks.mjs';
+import { genericFindings } from './generic.mjs';
 
 const BANNED_OPTION = /\b(all|none) of the (above|options)\b|\bboth [a-d] and [a-d]\b/i;
 const RAW_HTML = /<\s*(script|iframe|object|embed|style)\b/i;
@@ -72,7 +72,7 @@ function checkBlock(b, where, out) {
     if (!String(b.code || '').trim()) errors.push({ code: 'block-empty', where, msg: 'code block is empty' });
   } else if (b.type === 'diagram') {
     if (!String(b.mermaid || '').trim()) errors.push({ code: 'block-empty', where, msg: 'diagram block has no mermaid source' });
-  } else if (b.type !== 'practice') { // a practice label is checked by frameworkFindings
+  } else if (b.type !== 'generic') { // a generic-content note is checked by genericFindings
     if (!String(b.md || '').trim()) errors.push({ code: 'block-empty', where, msg: `${b.type} block is empty` });
     if (RAW_HTML.test(b.md || '')) warnings.push({ code: 'raw-html', where, msg: 'contains raw HTML; it will be shown as text' });
   }
@@ -168,8 +168,8 @@ export function validateCourse(course) {
   const fit = quizFitFindings(modules.flatMap((m) => (m.lessons || []).map((l) => ({ id: l.id, title: l.title, quizStyle: l.quizStyle, quizWhy: l.quizWhy, count: (l.quiz || []).length }))), { assessments: course.assessments || {} });
   errors.push(...fit.errors); warnings.push(...fit.warnings);
 
-  // Client-specific courses: general frameworks are labelled as industry practice
-  errors.push(...frameworkFindings(course));
+  // Courses for one company or need: every lesson is judged generic or specific, and generic ones say so
+  errors.push(...genericFindings(course));
 
   if (tier) {
     const sizeOut = tier.strict ? errors : warnings;
