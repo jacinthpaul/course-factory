@@ -62,7 +62,7 @@ Write the same into `verify/gate2.md`. Ask with AskUserQuestion: **Approve and p
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cf.mjs" log <courseDir> gate2-approved "<their notes>"
 ```
 
-In Review & update mode there is no Sample gate, and the other gates show only the changes: Gate 1 becomes the change-plan review, Gate 2 shows findings on changed lessons only.
+In Review & update mode there is no Sample gate, and the other gates show only the changes. The person decides on each reader contribution before the plan is written (accept, decline with a reason, or later). Gate 1 becomes the change-plan review, naming the reader whose suggestion each change uses, Gate 2 shows findings on changed lessons only.
 
 ## Who approves
 

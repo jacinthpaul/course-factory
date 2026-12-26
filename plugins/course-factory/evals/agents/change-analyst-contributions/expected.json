@@ -1,0 +1,21 @@
+{
+  "plan": "review/2026-12-17/change-plan.json",
+  "mustUpdate": [
+    "M1L1"
+  ],
+  "mustNotTouch": [
+    "M1L2",
+    "M2L1",
+    "M2L2"
+  ],
+  "noAdds": true,
+  "mustCredit": {
+    "C1": "M1L1"
+  },
+  "mustNotCredit": [
+    "C2",
+    "C3"
+  ],
+  "fromVersion": "1.0.0",
+  "toVersion": "1.1.0"
+}

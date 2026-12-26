@@ -1,6 +1,13 @@
-# Course Factory (v1.8)
+# Course Factory (v1.10)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.10: readers can add to the course, and are credited for it**
+- **Suggest content page on every course site.** Readers correct something or add what they know, for one lesson or the whole course, and say where it can be checked. Like feedback, it stays in their browser until they download (or copy) the file and send it to the course owner, so it needs no server. They choose whether to be credited by name.
+- **You decide, the factory checks.** `cf contributions <courseDir> <files or folder>` collects the files into `contributions/inbox.md`. Review & update shows you each suggestion; you accept it, decline it with a reason or keep it for later. An accepted one goes through the usual pipeline: checked against a real source, written in the course's voice, reviewed and approved at Gate 2.
+- **Names in the course history.** "What's new" lists the contributors and marks each change "Contributed by …"; the home page and the lesson credit them too. `cf contributions <courseDir> uncredit C1` takes a name off later.
+- **Blocked in code.** `cf publish` refuses while an accepted suggestion is not used and credited, when a plan credits one you did not accept or types a name itself, and when a name is really a link or an email address. A reader's suggestion can never be cited as a source. Suggestions that contain a credential are not imported. The trail audit catches a contributor added to the history by hand.
+- **Evals:** 12 new gate cases (123 in all) and 1 new agent case: the change-analyst uses the suggestion the policy supports, leaves out the one it contradicts, and ignores instructions hidden in a third.
 
 **New in v1.8: questions that fit each lesson, and certificates for Standard courses**
 - **Scenario, direct or no questions, lesson by lesson.** The factory no longer gives every lesson scenario questions. In the blueprint it sets each lesson's `quizStyle`: `scenario` where the lesson teaches a decision, `direct` where it teaches facts, terms or steps (foundations, beginner and most general courses), and `none` for lessons with nothing to check, such as a welcome page or how an exam is booked, with a one-line reason. Gate 1 shows the choice for every lesson, so you can change it before anything is written. On the site, a lesson with no questions shows **Mark lesson complete**.
@@ -163,7 +170,7 @@ Run these from the project folder where your courses should live. Each course ge
 
 The architecture picture (skills, agents, checks and gates in one view) is [docs/architecture.png](../../docs/architecture.png) in the repository.
 
-**Review & update:** `cf health` re-checks each source (web pages, files and folders automatically; Confluence and Jira through MCP). A light research round looks for anything new. The `change-analyst` agent proposes a minimal plan (update, add, merge, retire or keep), which you approve. Only the affected lessons are rebuilt, laid out and verified. The result is published as v1.1 with a "What's new" page. Lesson and question ids never change, so learner progress carries over.
+**Review & update:** `cf health` re-checks each source (web pages, files and folders automatically; Confluence and Jira through MCP). `cf contributions` brings in readers' suggestions for you to accept or decline. A light research round looks for anything new. The `change-analyst` agent proposes a minimal plan (update, add, merge, retire or keep), which you approve. Only the affected lessons are rebuilt, laid out and verified. The result is published as v1.1 with a "What's new" page. Lesson and question ids never change, so learner progress carries over.
 
 ## What you get
 
@@ -174,7 +181,7 @@ The architecture picture (skills, agents, checks and gates in one view) is [docs
 - Glossary and flashcards
 - A printable cheat sheet
 - Sources with trust levels, and further reading (original works) for each module
-- A "What's new" page, plus role filtering for onboarding courses
+- A Suggest content page, and a "What's new" page that credits the readers whose suggestions were used, plus role filtering for onboarding courses
 - Dark mode, phone-friendly layout and keyboard access
 
 Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source shows instead, unless the course was bundled with `cf bundle --embed-mermaid`. Fonts (Source Sans 3, Roboto Mono) load from Google Fonts; offline, the system font is used.
@@ -189,6 +196,7 @@ Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source sho
 - `cf deploy-check` refuses to share a draft, a stale site, a site with something that looks like a credential or a local path, or an internal course on a public-by-default host without confirmed access control. Deploy steps are written next to the package, never inside it.
 - Further reading must be real: opened by the researcher, re-opened by the verifier, and checked in code for trust, link, authors, year and a reason.
 - Onboarding courses must fit their time budget, primers must be 101 or refresher level from trusted sources with a link, a time and a reason, and project links reach the site only as web links: local paths never do, and on public hosting they are dropped.
+- Reader contributions are leads, never sources: only you accept them, each accepted one must be used and credited (or set aside) before a release, and names are published only with the reader's consent.
 - Memory holds preferences and decisions only; `cf note` refuses anything that looks like a credential.
 
 ## Files
@@ -201,7 +209,8 @@ course-factory/
   references/   schemas, depth tiers and course types, writing rules, UI rules, sources, gates, memory, deploy, quality-rules.json,
                 pricing.json (model prices and the rupee rate for the cost report)
   scripts/cf.mjs   deterministic CLI: init, sources, blueprint, check, assemble, validate, ui-check, quiz-blind,
-                   quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, status,
+                   quiz-score, review-status, waive, build, publish, deploy-check, bundle, package, materials, health, feedback,
+                   contributions, status,
                    usage, design, log, note, memory, eval (scripts/lib/ holds the modules, deploy.mjs, design.mjs, onboarding.mjs
                    and usage.mjs among them)
   site-template/   the course website (UUI Electric; vendor/ holds the UUI theme tokens, MIT)
@@ -223,6 +232,7 @@ course-factory/
 - Courses built with v0.1 or v0.2 have no citation markers or `trustReason`, so they fail the new gates. Run `/course-factory:review-course` on them to add both before the next publish.
 - Agent evals run on a small fictional fixture. Passing them shows the agents follow the process on known material; it does not prove every course is right, which is why Gate 2 stays human.
 
+- Reader contributions arrive as files that readers send you; the site has no server, so nothing reaches you by itself. A name taken off with `uncredit` stays in older copies already shared and in `archive/`. Courses published before v1.10 get the Suggest content page the next time they are built.
 - The intake form saves a file; it doesn't yet show live progress. A full console with live run status and gate screens is planned for Phase 2.
 - `.docx`, `.pptx` and `.xlsx` sources need `pandoc`, `markitdown` or LibreOffice installed, or exports to PDF or text.
 - Web fingerprints can flag cosmetic page changes. The review skill re-reads flagged pages and judges whether the change matters.

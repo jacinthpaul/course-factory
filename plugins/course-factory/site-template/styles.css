@@ -308,6 +308,17 @@ figcaption { text-align: center; color: var(--muted); font-size: 14.5px; margin-
 .fbsum { margin: 0; padding-left: 20px; color: var(--fg-2); }
 .fbsum li { margin: 4px 0; }
 .cel-fb { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.lfb-more { margin: 14px 0 0; }
+
+/* suggest content, and credits in What's new */
+.rate.wide span { width: auto; padding: 0 16px; }
+.fbsel, .fbline { max-width: none; }
+.ct-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 15px; color: var(--fg-2); cursor: pointer; }
+.ct-check input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent); }
+.ct-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.people { gap: 8px; margin-top: 4px; }
+.items .by { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--fg-2); }
+.items .by svg { flex: none; color: var(--accent); }
 
 /* certificate */
 .seal { width: 96px; height: 120px; display: block; filter: drop-shadow(0 6px 14px rgba(60, 70, 200, 0.18)); }

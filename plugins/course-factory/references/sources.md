@@ -2,6 +2,8 @@
 
 Researcher agents follow this. Record every source you use in `research/sources-<area>.json` (shape in `schemas.md`), and tag every claim in `research/notes-<area>.md` with its source id, like `[A2.S3]`.
 
+**Reader contributions are leads, never sources.** A suggestion sent from a course's Suggest content page may point to a source: open that source, rate it like any other and cite it. `cf sources` and `cf validate` refuse a contribution file as a source.
+
 ## Where to look, by kind
 
 | Kind | How | What to record |

@@ -22,6 +22,7 @@ import * as mem from './lib/memory.mjs';
 import * as dep from './lib/deploy.mjs';
 import * as onb from './lib/onboarding.mjs';
 import * as usage from './lib/usage.mjs';
+import * as contrib from './lib/contributions.mjs';
 import { quizFitFindings, quizLabel, withQuizStyle } from './lib/quizfit.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -55,6 +56,11 @@ const HELP = `Course Factory CLI
   health <courseDir> [--offline] [--base dir]                check sources for changes (Review & update)
   feedback <courseDir> [file.json|folder …]                  add learners' feedback files (from the site's "Give feedback"
                                                              page) and write feedback/summary.md for Review & update
+  contributions <courseDir> [file.json|folder …]             add readers' suggestions (from the site's "Suggest content" page)
+                                                             and list them; writes contributions/inbox.md
+  contributions <courseDir> accept|decline|later C1 ["why"]  record the person's decision (declining needs a reason)
+  contributions <courseDir> check --plan change-plan.json    is every accepted suggestion used and credited? (publish runs it too)
+  contributions <courseDir> uncredit C1                      take a contributor's name off, also from released versions' history
   status [root]                                              list courses and when each is due for review
   usage <courseDir> [--inr-rate 92] [--since ISO] [--until ISO] [--claude-dir dir] [--json]
                                                              tokens used and approximate cost (USD and INR) for this build,
@@ -306,6 +312,7 @@ function cmdSources(pos) {
       for (const k of ['id', 'title', 'kind', 'location', 'trust']) if (!s[k]) problems.push(`${f}: source ${s.id || '?'} has no ${k}`);
       if (s.kind === 'transcript' && s.trust !== 'low') { s.trust = 'low'; capped.push(`${s.id}: transcript set to low trust`); }
       if (isBlocked(s.location)) { problems.push(`${f}: ${s.id} comes from a blocked site (${s.location}); remove it`); continue; }
+      if (contrib.isContributionSource(s.location)) { problems.push(`${f}: ${s.id} is a reader's contribution (${s.location}); find the source behind it and cite that`); continue; }
       const cap = trustCap(s);
       const rank = { low: 0, medium: 1, high: 2 };
       if (cap && rank[s.trust] > rank[cap]) { capped.push(`${s.id}: ${s.trust} → ${cap} (${s.location})`); s.trust = cap; }
@@ -841,6 +848,10 @@ async function cmdPublish(pos, flags) {
   }
   const res = validateCourse(course);
   if (res.errors.length) { printIssues(res); fail('validation errors: not publishing'); }
+  const plan = flags.plan ? readJson(path.resolve(flags.plan)) : null;
+  const ledger = contrib.loadLedger(dir);
+  const credit = contrib.planFindings(ledger, plan);
+  if (credit.length) { printIssues({ errors: credit, warnings: [] }); fail('reader contributions are not settled: not publishing'); }
   if (!flags.force && fs.existsSync(path.join(dir, 'blueprint.json'))) {
     const rs = reviewState(dir, readJson(path.join(dir, 'blueprint.json')));
     const bad = rs.rows.filter((r) => r.status !== 'ok');
@@ -877,8 +888,7 @@ async function cmdPublish(pos, flags) {
   }
   const prev = course.publishedVersion;
   const version = flags.version || (prev ? semverBump(prev, flags.bump || 'minor') : '1.0.0');
-  const plan = flags.plan ? readJson(path.resolve(flags.plan)) : null;
-  const changes = plan ? (plan.items || []).filter((i) => i.action !== 'keep') : [];
+  const changes = contrib.creditChanges(ledger, plan ? (plan.items || []).filter((i) => i.action !== 'keep') : []);
   const date = today();
   const months = reviewMonths(course.reviewEvery);
   course.version = version;
@@ -894,9 +904,12 @@ async function cmdPublish(pos, flags) {
   fs.rmSync(arch, { recursive: true, force: true });
   copyDir(target, path.join(arch, 'site'));
   writeJson(path.join(arch, 'course.json'), course);
+  contrib.markPublished(dir, course, changes, version);
+  const credited = changes.flatMap((c) => c.contributors || []);
   log(dir, 'published', `v${version}`);
   console.log(`✔ published v${version}: ${path.join(target, 'index.html')}`);
   console.log(`  archived to ${arch}`);
+  if (credited.length) console.log(`  credited in What's new: ${credited.map((c) => `${c.name || 'a reader'} (${c.id})`).join(', ')}`);
   console.log(`  next review: ${course.nextReviewAt || 'when sources change'}`);
   if (offline) console.log('  ! offline: web sources were not fingerprinted, so the next health check cannot spot their changes');
   notes.forEach((n) => console.log(`  ! ${n}`));
@@ -925,6 +938,53 @@ function cmdUsage(pos, flags) {
   usageReport(dir, flags);
 }
 
+// The .json files named on the command line, and those directly inside any folder named
+function jsonFiles(inputs) {
+  const files = [];
+  for (const p of inputs.map((x) => path.resolve(x))) {
+    if (!fs.existsSync(p)) { console.log(`  ! not found: ${p}`); continue; }
+    if (fs.statSync(p).isDirectory()) fs.readdirSync(p).filter((f) => /\.json$/i.test(f)).forEach((f) => files.push(path.join(p, f)));
+    else files.push(p);
+  }
+  return files;
+}
+
+// ---------- contributions: readers' corrections and additions from the site's "Suggest content" page ----------
+function cmdContributions(pos, flags) {
+  const dir = courseDirArg(pos);
+  const course = readJson(path.join(dir, 'course.json'));
+  const [action, id, ...rest] = pos.slice(1);
+  if (contrib.DECISIONS[action]) {
+    if (!id) fail(`which one? e.g. cf contributions <courseDir> ${action} C1`);
+    const it = contrib.decide(dir, course, action, id, rest.join(' '));
+    log(dir, `contribution-${it.status}`, `${id}${rest.length ? ` | ${rest.join(' ')}` : ''}`);
+    console.log(`✔ ${id} ${it.status}${it.status === 'accepted' ? `: add "contributions": ["${id}"] to the change-plan item that uses it, ${it.name ? `so ${it.name} is credited` : "so the history says a reader suggested it"}` : ''}`);
+    return;
+  }
+  if (action === 'uncredit') {
+    if (!id) fail('which one? e.g. cf contributions <courseDir> uncredit C1');
+    const published = contrib.uncredit(dir, course, id);
+    log(dir, 'contribution-uncredited', id);
+    console.log(`✔ ${id}: name removed${published ? '. Run cf build and share the site again to take it off the live copy; archive/ and copies already shared still hold it' : ''}`);
+    return;
+  }
+  if (action === 'check') {
+    if (flags.plan === true) fail('give the plan file: --plan review/<date>/change-plan.json');
+    const errors = contrib.planFindings(contrib.loadLedger(dir), flags.plan ? readJson(path.resolve(flags.plan)) : null);
+    printIssues({ errors, warnings: [] });
+    if (errors.length) { console.log('✘ contributions are not settled'); process.exitCode = 1; } else console.log('✔ every accepted contribution is used and credited');
+    return;
+  }
+  const inputs = pos.slice(1);
+  const r = contrib.importFiles(dir, course, jsonFiles(inputs));
+  r.skipped.forEach((x) => console.log(`  ! ${x}`));
+  if (r.added || r.updated) log(dir, 'contributions', `${r.added} new, ${r.updated} updated`);
+  const n = (s) => r.ledger.items.filter((x) => x.status === s).length;
+  console.log(`✔ contributions: ${r.ledger.items.length}${inputs.length ? ` (${r.added} new, ${r.updated} updated)` : ''}: ${n('new')} to decide, ${n('accepted')} accepted, ${n('later')} for later, ${n('published')} published, ${n('declined')} declined`);
+  for (const c of r.ledger.items.filter((x) => x.status === 'new')) console.log(`  ${c.id} ${c.type}${c.lesson ? ` ${c.lesson}` : ''} from ${c.name || 'a reader (no credit asked)'}: ${c.text.replace(/\s+/g, ' ').slice(0, 100)}`);
+  console.log(`  read them in ${path.join(dir, 'contributions', 'inbox.md')}`);
+}
+
 // ---------- feedback: learners' feedback files from the site's "Give feedback" page ----------
 // cf feedback <courseDir> [file.json|folder …]: copy new files into feedback/responses/, then summarise them all
 function cmdFeedback(pos, flags) {
@@ -932,13 +992,8 @@ function cmdFeedback(pos, flags) {
   const course = readJson(path.join(dir, 'course.json'));
   const respDir = path.join(dir, 'feedback', 'responses');
   fs.mkdirSync(respDir, { recursive: true });
-  const inputs = pos.slice(1).map((p) => path.resolve(p));
-  const files = [];
-  for (const p of inputs) {
-    if (!fs.existsSync(p)) { console.log(`  ! not found: ${p}`); continue; }
-    if (fs.statSync(p).isDirectory()) fs.readdirSync(p).filter((f) => /\.json$/i.test(f)).forEach((f) => files.push(path.join(p, f)));
-    else files.push(p);
-  }
+  const inputs = pos.slice(1);
+  const files = jsonFiles(inputs);
   let added = 0, updated = 0;
   const skipped = [];
   for (const f of files) {
@@ -1313,6 +1368,7 @@ const run = {
   intake: () => cmdIntake(pos, flags),
   open: () => cmdOpen(pos, flags),
   feedback: () => cmdFeedback(pos, flags),
+  contributions: () => cmdContributions(pos, flags),
   materials: () => cmdMaterials(pos),
   package: () => cmdPackage(pos, flags),
   memory: () => cmdMemory(pos, flags),

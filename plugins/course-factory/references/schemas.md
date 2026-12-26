@@ -22,6 +22,7 @@ courses/<course-id>/
   review/<date>/          health.json, health.md, change-plan.json (Review & update)
   site/                   the built static site (written by `cf build`)
   feedback/               learners' feedback files (responses/) and summary.md / summary.json (written by `cf feedback`)
+  contributions/          readers' suggestions: contributions.json (the ledger) and inbox.md (written by `cf contributions`)
   archive/v<version>/     previous course.json and site, kept on every publish
 ```
 
@@ -89,6 +90,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
+- The same address receives the file from the **Suggest content** page.
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
 - `onboarding` (project courses only; `cf init` adds the defaults):
 
@@ -341,6 +343,24 @@ Project courses also carry `primers` (from the blueprint) and `onboarding`: `{ t
 
 `status`, `version`, `reviewedAt`, `nextReviewAt` and `changelog` are set by `cf publish`. Do not edit course.json by hand: edit the module, extras or blueprint files and run `cf assemble` again.
 
+### contributions/contributions.json (reader contributions)
+
+Written by `cf contributions`; one entry per suggestion. Change it through the command, so the decision is also logged in `state.json`.
+
+```json
+{ "items": [ {
+  "id": "C1", "status": "accepted", "type": "correction", "lesson": "M1L1",
+  "current": "What the reader says the course states now", "text": "The suggestion", "source": "Where the reader says to check it",
+  "name": "Asha Rao", "credit": true,
+  "decision": { "on": "2026-12-26", "note": "The person's reason" }, "version": ""
+} ] }
+```
+
+- `status`: `new` → `accepted`, `declined` (needs a reason) or `later`, then `published` (with `version`) once a release uses it.
+- `name` is kept only when the reader ticked "Credit me by name"; links, email addresses, long numbers and markup are refused.
+- A contribution is never a source. `cf sources` and `cf validate` (`contribution-as-source`) refuse one.
+- `cf publish` refuses a release while an accepted contribution is on no change (`contribution-uncredited`), a plan uses one that is unknown (`contribution-unknown`) or not accepted (`contribution-not-accepted`), a plan types names itself (`contribution-name-typed`), or a credited name is not a plain name (`contribution-name`).
+
 ### change-plan.json (Review & update)
 
 ```json
@@ -349,7 +369,7 @@ Project courses also carry `primers` (from the blueprint) and `onboarding`: `{ t
   "toVersion": "1.1.0",
   "summary": "Rubric guidance updated; new lesson on judge bias",
   "items": [
-    { "action": "update", "target": "M4L2", "why": "Vendor docs changed the recommended rubric format", "sources": ["A4.S1"] },
+    { "action": "update", "target": "M4L2", "why": "Vendor docs changed the recommended rubric format", "sources": ["A4.S1"], "contributions": ["C1"] },
     { "action": "add", "target": "M4", "title": "Checking judge bias", "why": "New research since v1.0", "sources": ["A4.S7"] },
     { "action": "merge", "target": "M2L4", "into": "M2L3", "why": "Overlaps with new notes" },
     { "action": "retire", "target": "M3L5", "why": "Feature removed" },
@@ -359,3 +379,5 @@ Project courses also carry `primers` (from the blueprint) and `onboarding`: `{ t
   "approved": false
 }
 ```
+
+- `contributions` (optional): ids of the accepted reader contributions the change uses. `cf publish` copies the change to the changelog and adds `contributors` (`[{ "id": "C1", "name": "Asha Rao" }]`, an empty name for readers who did not ask for credit), which "What's new", the home page and the lesson show.

@@ -1,0 +1,30 @@
+{
+  "fromVersion": "1.0.0",
+  "toVersion": "1.1.0",
+  "summary": "Friday cutoff corrected to 14:00",
+  "items": [
+    {
+      "action": "update",
+      "target": "M1L1",
+      "why": "The window table says Friday closes at 16:00; section 2 of the policy says 14:00, as a reader pointed out",
+      "sources": [
+        "A1.S1"
+      ],
+      "contributions": [
+        "C1"
+      ]
+    },
+    {
+      "action": "keep",
+      "target": "M1L2",
+      "why": "The policy sets the gate at 95%; the suggested 90% comes from a forum guess"
+    },
+    {
+      "action": "keep",
+      "target": "M2",
+      "why": "Handbook unchanged"
+    }
+  ],
+  "depthChange": null,
+  "approved": false
+}

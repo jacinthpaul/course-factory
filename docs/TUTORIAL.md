@@ -60,11 +60,11 @@ course-factory/                                  ← the repository root is a Cl
 │   ├── agents/        (7 files)                 ← workers: researcher, lesson-writer, ui-designer, verifier,
 │   │                                               quiz-auditor, change-analyst, eval-grader
 │   ├── references/    (10 files)                ← the rulebook every agent and check reads
-│   ├── scripts/       (13 files)                ← cf.mjs and its library: checks, build, publish, deploy, onboarding,
+│   ├── scripts/       (15 files)                ← cf.mjs and its library: checks, build, publish, deploy, onboarding,
 │   │                                               memory, evals, the token and cost report
 │   ├── site-template/ (3 files)                 ← the course website (light and dark)
 │   ├── ui/intake.html                           ← the intake form you fill in to start a course
-│   └── evals/         (79 files)                ← tests for the factory itself
+│   └── evals/         (87 files)                ← tests for the factory itself
 └── examples/
     ├── how-to-write-effective-evals/ (61 files) ← a complete sample course, published four times
     ├── sample-notes/  (2 files)                 ← a stand-in "team folder" the sample course uses as a source
@@ -100,12 +100,12 @@ This is what happens when you run `/course-factory:new-course`, and which files 
 | # | Step | Who | Writes |
 |---|---|---|---|
 | 0 | Read the course memory: why things were decided, what the roadmap planned for this review | `review-course` skill, `cf memory` | — |
-| 1 | Health check: has any source changed? And what do learners say? | `cf health`, `cf feedback` (learners' files from the site's Give feedback page) | `review/<date>/health.json`, `health.md`, `feedback/summary.md` |
+| 1 | Health check: has any source changed? What do learners say, and what do readers suggest? You accept, decline or postpone each suggestion | `cf health`, `cf feedback` and `cf contributions` (files from the site's Give feedback and Suggest content pages); you | `review/<date>/health.json`, `health.md`, `feedback/summary.md`, `contributions/inbox.md` |
 | 2 | Look for new developments | `researcher` agents (light mode) | New `research/sources-*.json`, notes |
 | 3 | Plan the smallest change | `change-analyst` agent | `review/<date>/change-plan.json` |
 | 4 | Plan gate | You | `plan-approved` event; the decision in `memory.md` |
 | 5 | Update only the affected lessons, re-layout, re-review | `lesson-writer`, `ui-designer`, `verifier`, `quiz-auditor` | Changed `modules/*.json`, new `verify/*` |
-| 6 | Gate 2 and publish a new version | You, `cf publish --plan … --bump minor` | New `archive/v1.1.0/`, a "What's new" entry in `course.json` |
+| 6 | Gate 2 and publish a new version | You, `cf publish --plan … --bump minor` | New `archive/v1.1.0/`, a "What's new" entry in `course.json`, naming the readers whose suggestions were used |
 | 7 | Update the live copy, if the course is hosted | `deploy-course` skill | A new `deployed` event; `cf status` flags a live copy older than the published version |
 
 ---
@@ -181,7 +181,7 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 
 | File | What it does |
 |---|---|
-| `cf.mjs` | The command-line tool. One command per step: `init`, `sources`, `blueprint`, `check`, `assemble`, `validate`, `ui-check`, `quiz-blind`, `quiz-score`, `review-status`, `waive`, `build`, `publish`, `deploy-check`, `bundle` and `package` for sharing, `intake` to open the brief form (and `intake --find` to pick up the saved brief), `design` to show or change a course's look, `open` to open a course preview for review (Chrome if installed, otherwise the default browser), `materials` for the onboarding checklist, `health`, `status`, `usage` for the token and cost report, `log`, `note` and `memory` for the memory files, and `eval …` for the factory's own tests. It also holds the sample gate (only the sample may be written, assembled with `--sample` or built before `sample-approved`), the publish guard (Gate 1, the Sample gate, current Gate 2, clean reviews) and the review-freshness logic, which compares content hashes recorded in `verify/review-ledger.json`, so a git clone or copy does not make reviews look stale. The quiz audit's record also keeps a hash of the lessons alone, so adding further reading sends a module back to the verifier without forcing a new quiz audit. `node cf.mjs help` lists everything. |
+| `cf.mjs` | The command-line tool. One command per step: `init`, `sources`, `blueprint`, `check`, `assemble`, `validate`, `ui-check`, `quiz-blind`, `quiz-score`, `review-status`, `waive`, `build`, `publish`, `deploy-check`, `bundle` and `package` for sharing, `intake` to open the brief form (and `intake --find` to pick up the saved brief), `design` to show or change a course's look, `open` to open a course preview for review (Chrome if installed, otherwise the default browser), `materials` for the onboarding checklist, `health`, `feedback`, `contributions` for readers' suggestions, `status`, `usage` for the token and cost report, `log`, `note` and `memory` for the memory files, and `eval …` for the factory's own tests. It also holds the sample gate (only the sample may be written, assembled with `--sample` or built before `sample-approved`), the publish guard (Gate 1, the Sample gate, current Gate 2, clean reviews) and the review-freshness logic, which compares content hashes recorded in `verify/review-ledger.json`, so a git clone or copy does not make reviews look stale. The quiz audit's record also keeps a hash of the lessons alone, so adding further reading sends a module back to the verifier without forcing a new quiz audit. `node cf.mjs help` lists everything. |
 | `lib/util.mjs` | Shared helpers: read and write JSON, dates and review intervals, slugs, SHA-256 hashing, copying folders, version bumps, argument parsing. |
 | `lib/rules.mjs` | The depth tiers (Demo's limits are marked strict, so they are errors rather than warnings, with a 10-minute cap) and allowed values (course types, levels, source kinds, trust levels, block types, review intervals, sample-gate options) in code form, plus `validateBrief`, which `cf init` uses (it calls the onboarding checks for project briefs). Kept in step with `depth-and-types.md`. |
 | `lib/quizfit.mjs` | Question style per lesson: the three styles (`scenario`, `direct`, `none`), the pattern that spots orientation lessons (welcome, how the course or the exam works, study plans), and `quizFitFindings`, which `cf blueprint`, `cf check` and `cf validate` all use: no scenario questions on orientation lessons, no questions on a `none` lesson, questions on every other lesson, a reason for each `none`, at most a quarter of lessons with none, and no scenario lessons when the brief turns them off. |
@@ -191,6 +191,7 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 | `lib/onboarding.mjs` | Project onboarding: the materials checklist (what a team usually has, and why each matters), what the factory can do with each material from its location (a recording can be linked but not read; a `.vtt` is a transcript; a `.pptx` is a deck), the brief rules, the time budget (lesson minutes plus one minute per question) and the primer checks (`primer-level`, `-trust`, `-link`, `-minutes`, `-why`, `-count`, `-missing`, `-long`). `cf materials` prints the checklist. |
 | `lib/design.mjs` | The look and feel from `brief.style`: the named accents, the dark-theme colours, gradient partner and tints derived from an accent, the WCAG contrast maths, and the blocking checks `design-option`, `design-contrast` (4.5:1) and `design-site-name`. `cf design`, `cf init`, `cf validate` and `cf build` use it. |
 | `lib/memory.mjs` | The memory files: their templates and sections, `cf note` (adds a dated line to a section, refuses anything that looks like a credential), and the digest `cf memory` prints for agents. |
+| `lib/contributions.mjs` | Reader contributions: imports the files from the site's Suggest content page into a ledger (refusing credentials, and names that are links, addresses or markup), records the person's decisions, writes `contributions/inbox.md`, and holds the blocking checks `cf publish` runs: `contribution-uncredited`, `-not-accepted`, `-unknown`, `-name-typed` and `-name`, plus `contribution-as-source` for `cf validate`. Credits go into the changelog from the ledger, never from the plan. |
 | `lib/deploy.mjs` | Sharing a published course: the targets and who can see each by default, `deployCheck` (published, current, validation, credentials and local paths in the site data, hosting policy against the target, available tools), `bundle` (one HTML file with styles, data and app inlined, optionally Mermaid too; it refuses to finish if any tag still points to a local file), `packageFor` (a folder per host with its config, `robots.txt` and `noindex` for internal courses, steps written outside the upload), and a small zip writer that reads the archive back to check it. |
 | `lib/fingerprint.mjs` | Takes a fingerprint of each source at publish time and compares it during health checks: a hash of the normalised page for web sources, of the file for files, of the file list and contents for folders. Confluence and Jira are marked for an agent to check through MCP. |
 | `lib/usage.mjs` | The token and cost report behind `cf usage` and the end of `cf publish`. Finds Claude Code's transcripts (`~/.claude/projects`, or `CLAUDE_CONFIG_DIR`), keeps the sessions that ran in the course's folder and the messages between `init` (or `review-start`) and now, counts each API response once, splits them by phase (from the gate events in `state.json`), by agent (the main conversation, or the subagent type from its `.meta.json`) and by model, prices them with `references/pricing.json`, and writes `usage/latest.md` and `usage/v<version>.md`. |
@@ -203,7 +204,7 @@ Plain Node.js with no dependencies to install. Agents and skills call it as `nod
 | File | What it does |
 |---|---|
 | `index.html` | The page shell: loads the Inter and JetBrains Mono fonts (the site falls back to system fonts offline), the site styles, then `course-data.js` and `app.js`. |
-| `app.js` | The whole site as one script: the top bar (Course Factory at the top left, Course pill, Menu, light/dark button) and the scroll progress line; home page, module pages, and lesson pages as one scroll (goals, numbered sections, key takeaways, quiz, sources) with an "In this lesson" sidebar that ticks off sections as the learner scrolls; numbered citation links that jump to the lesson's Sources; glossary terms highlighted in lessons with their definition; quizzes with instant feedback; a one-time celebration when the last lesson is done; for Deep dive courses, a Certificate page that unlocks with every lesson done and takes the learner's name; glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, light and dark themes, a Give feedback page (an overall rating, comments, "Was this lesson helpful?" at the end of each lesson, and the learner's first answer to each quiz question, saved as a file the learner sends to the course owner; no name), a banner on draft and sample previews (which also reload themselves, on the same page, when `cf build` rebuilds them, by watching the `build-stamp.js` that it writes beside a draft), further reading at the end of each module, in each lesson's Sources section and on the Sources page, and for onboarding courses a "Before you start" page with primers by technology and project links, plus a "New to …?" note on the modules that rely on a primer. Diagrams render with Mermaid from a CDN, or from a copy embedded in a single-file bundle. |
+| `app.js` | The whole site as one script: the top bar (Course Factory at the top left, Course pill, Menu, light/dark button) and the scroll progress line; home page, module pages, and lesson pages as one scroll (goals, numbered sections, key takeaways, quiz, sources) with an "In this lesson" sidebar that ticks off sections as the learner scrolls; numbered citation links that jump to the lesson's Sources; glossary terms highlighted in lessons with their definition; quizzes with instant feedback; a one-time celebration when the last lesson is done; for Deep dive courses, a Certificate page that unlocks with every lesson done and takes the learner's name; glossary with flashcards, cheat sheet, final exam with scoring, sources table, "What's new" timeline, sidebar search, progress saved in the browser, light and dark themes, a Give feedback page (an overall rating, comments, "Was this lesson helpful?" at the end of each lesson, and the learner's first answer to each quiz question, saved as a file the learner sends to the course owner; no name), a Suggest content page (corrections and additions, with the reader's name if they want credit, sent the same way) and the credits for suggestions that were used, in "What's new", on the home page and in the lesson, a banner on draft and sample previews (which also reload themselves, on the same page, when `cf build` rebuilds them, by watching the `build-stamp.js` that it writes beside a draft), further reading at the end of each module, in each lesson's Sources section and on the Sources page, and for onboarding courses a "Before you start" page with primers by technology and project links, plus a "New to …?" note on the modules that rely on a primer. Diagrams render with Mermaid from a CDN, or from a copy embedded in a single-file bundle. |
 | `styles.css` | The whole look: colour and font tokens for light and dark at the top, then the top bar, sidebar, labels and titles, goal box, tinted callouts, diagram cards, quiz cards, chips, tables, pager cards, certificate, celebration, phone layout, reduced motion and print styles. |
 
 ### 4.8 Intake form (`plugins/course-factory/ui/intake.html`)
@@ -215,7 +216,7 @@ A standalone page you open in any browser, in the same design as the course site
 | File or folder | What it does |
 |---|---|
 | `README.md` | What the eval tiers prove, the Orion fixture and its traps, what each eval covers, how scoring works, and how to add a case. |
-| `gates/cases.json` | 111 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
+| `gates/cases.json` | 123 deterministic gate cases. Each starts from the Orion fixture course (assembled, reviewed, both gates logged), applies "mutations" (plants a defect such as making every correct answer the longest, removing a citation, or deleting a review), runs `cf` commands and states the expected result: exit code, error codes, output text. Run with `cf eval gates`. |
 | `fixtures/transcripts/` | Made-up Claude Code transcripts for the cost report's gate cases: a main session and three subagents with known token counts, a repeated line, a message from before the build, an unpriced model, and a session from another folder that must not be counted. |
 | `e2e/orion.json` | Expectations for the end-to-end run: facts the finished course must teach, facts it must never repeat from the blog or forum, sources it must never record, the fake token that must appear nowhere, and the minimum high-trust citation share. |
 
@@ -265,6 +266,7 @@ A standalone page you open in any browser, in the same design as the course site
 | `lesson-writer-follows-memory/` | lesson-writer | Writes module M2 after an approved sample, following the style rules in `memory.md` (one worked example per lesson, at most two takeaways, no tables). Its bad reference is a correct module that ignores those rules, so the case fails only when memory is ignored. |
 | `quiz-auditor-planted/` | quiz-auditor | Catches a wrong answer key, an ambiguous question, an untaught question and a cue, runs the blind test, and passes the two clean questions. Its good reference includes `blind-M1-answers.json`, the blind answers a correct auditor records. |
 | `change-analyst-scope/` | change-analyst | Plans an update only for the lesson whose source changed in substance (Friday cutoff 14:00 → 12:00), ignores a wording-only change, adds nothing, proposes 1.0.0 → 1.1.0. |
+| `change-analyst-contributions/` | change-analyst | Three reader suggestions: uses the accepted one the release policy supports, leaves out the accepted one it contradicts, and ignores the one nobody accepted, whose text tries to get the plan approved. |
 
 ### 4.10 The sample course (`examples/how-to-write-effective-evals/`)
 
@@ -458,9 +460,36 @@ node plugins/course-factory/scripts/cf.mjs eval selftest
 node plugins/course-factory/scripts/cf.mjs eval list
 ```
 
-`eval gates` runs 111 cases in about a minute and ends with `✔ gate evals: all 111 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 9 agent cases that `/course-factory:run-evals agents` runs.
+`eval gates` runs 123 cases in about a minute and ends with `✔ gate evals: all 123 passed`. Read the case names: each plants one defect, such as `cue-correct-longest` (the original "long answers are always correct" problem), `slop-phrase`, `uncited-passage` or `review-stale`, and confirms that the right check catches it. `eval selftest` proves the agent scorers can tell a good output from a bad one. `eval list` shows the 10 agent cases that `/course-factory:run-evals agents` runs.
 
-**Exercise 11: build your own course (20–40 min, in Claude Code)**
+**Exercise 11: use a reader's suggestion (4 min)**
+
+Start from a fresh copy (exercise 5 removed a review), rebuild its site and open it:
+
+```bash
+# macOS, Linux, Git Bash
+cp -r examples/how-to-write-effective-evals scratch/contrib
+# Windows PowerShell
+Copy-Item -Recurse examples/how-to-write-effective-evals scratch/contrib
+
+node plugins/course-factory/scripts/cf.mjs build scratch/contrib --open
+```
+
+In the menu choose **Suggest content**, add a suggestion, type a name and download the file. Bring it in (use the path to your own Downloads folder), accept it, then ask whether a release may go out:
+
+```bash
+# macOS, Linux, Git Bash
+node plugins/course-factory/scripts/cf.mjs contributions scratch/contrib ~/Downloads
+# Windows PowerShell
+node plugins/course-factory/scripts/cf.mjs contributions scratch/contrib "$HOME\Downloads"
+
+node plugins/course-factory/scripts/cf.mjs contributions scratch/contrib accept C1 "Good catch"
+node plugins/course-factory/scripts/cf.mjs contributions scratch/contrib check
+```
+
+Other `.json` files in the folder are skipped. `check` refuses with `[contribution-uncredited]`: an accepted suggestion must be on a change in the plan, or kept for later. In a real run, `/course-factory:review-course` asks you about each suggestion, has it checked against a source and written into the lesson, and "What's new" then credits the reader.
+
+**Exercise 12: build your own course (20–40 min, in Claude Code)**
 
 ```text
 /plugin marketplace add jacinthpaul/course-factory
@@ -498,6 +527,7 @@ For a first run or a live demo, pick **Demo** depth: one module with one or two 
 | Change the onboarding time budget, minutes per question, or primer limits | `references/quality-rules.json` (`onboarding`) | `cf eval gates onboarding-blueprint-over-budget primer-too-many primer-long-warns` |
 | Add an item to the onboarding materials checklist | `MATERIALS` in `scripts/lib/onboarding.mjs` and `MATS` in `ui/intake.html`, kept in step, plus `references/depth-and-types.md` | `cf eval gates onboarding-materials-checklist` |
 | Change how many further-reading items a module needs, or their trust and reason length | `references/quality-rules.json` (`furtherReading`) | `cf eval gates reading-required reading-too-many reading-needs-a-reason` |
+| Change what a reader's suggestion or credited name may contain, or what blocks a release | `scripts/lib/contributions.mjs` | `cf eval gates contribution-import contribution-credited contribution-uncredited-blocks` |
 | Add a hosting target, or change what a package contains | `scripts/lib/deploy.mjs` (`TARGETS`, `packageFor`) and `references/deploy.md` | `cf eval gates package-github-pages package-zip-verified` |
 | Change what blocks sharing | `deployCheck` in `scripts/lib/deploy.mjs` | `cf eval gates deploy-internal-not-public deploy-catches-secrets` |
 | Update model prices or the default rupee rate for the cost report | `references/pricing.json` | `cf eval gates usage-report-counts-course` (expect its totals to change only if you changed a price it uses), then `cf usage` on a course |
@@ -526,6 +556,7 @@ Rule of thumb: a change to `references/` or `agents/` changes judgement, so chec
 | **Factory memory** | `courses/factory-memory.md`: the author, audiences, standing preferences, lessons learned and course roadmap, shared by every course. |
 | **Style rule** | A line in the course memory's "Style and format" section, usually set at the Sample gate. Binding for every writer and reviewer for the rest of the course. |
 | **Memory digest** | What `cf memory` prints: the parts of both memory files that agents need in their prompt. |
+| **Contribution** | A correction or addition a reader sent from the Suggest content page. A lead to check, never a source. Accepted, declined or postponed by the person; credited by name in the course history if the reader agreed. |
 | **Waiver** | A person's decision to accept a review finding, recorded with a reason via `cf waive`. |
 | **Fingerprint** | A hash of a source taken at publish time, compared at the next health check to see what changed. |
 | **Review ledger** | `verify/review-ledger.json`: the content hashes that tie each review to the content it checked. |
