@@ -90,7 +90,7 @@ Produced by the intake form (`ui/intake.html`) or by the interview in the `new-c
 - `governance.reviewEvery`: `3m` | `6m` | `12m` | `on-change`
 - `governance.sampleGate`: `module` (default for new briefs) | `lesson` | `off`. What the person reviews at the Sample gate, after Gate 1 and before the rest of the course is written. A brief without the field (built before v0.4) behaves as `off`.
 - `feedback.email` (optional): where learners send the feedback file from the site's **Give feedback** page; shown on that page. Without it, the page tells learners to send the file to whoever shared the course. `cf feedback <courseDir> <files>` collects the files into `feedback/summary.md` for Review & update.
-- The same address receives the file from the **Suggest content** page.
+- The same address receives the file from the **Suggest content** form on the same page.
 - `purpose`: why the course exists, in the person's words. Copied into `memory.md`.
 - `onboarding` (project courses only; `cf init` adds the defaults):
 

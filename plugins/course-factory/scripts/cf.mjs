@@ -56,7 +56,7 @@ const HELP = `Course Factory CLI
   health <courseDir> [--offline] [--base dir]                check sources for changes (Review & update)
   feedback <courseDir> [file.json|folder …]                  add learners' feedback files (from the site's "Give feedback"
                                                              page) and write feedback/summary.md for Review & update
-  contributions <courseDir> [file.json|folder …]             add readers' suggestions (from the site's "Suggest content" page)
+  contributions <courseDir> [file.json|folder …]             add readers' suggestions (the site's "Suggest content" form)
                                                              and list them; writes contributions/inbox.md
   contributions <courseDir> accept|decline|later C1 ["why"]  record the person's decision (declining needs a reason)
   contributions <courseDir> check --plan change-plan.json    is every accepted suggestion used and credited? (publish runs it too)
@@ -949,7 +949,7 @@ function jsonFiles(inputs) {
   return files;
 }
 
-// ---------- contributions: readers' corrections and additions from the site's "Suggest content" page ----------
+// ---------- contributions: readers' corrections and additions from the site's "Suggest content" form ----------
 function cmdContributions(pos, flags) {
   const dir = courseDirArg(pos);
   const course = readJson(path.join(dir, 'course.json'));

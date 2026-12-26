@@ -1,4 +1,4 @@
-// Reader contributions: corrections and additions sent from a course site's "Suggest content" page.
+// Reader contributions: corrections and additions sent from a course site's "Suggest content" form.
 //   contributions/contributions.json   the ledger: every suggestion, the person's decision, and the version that used it
 //   contributions/inbox.md             the same, readable, for the person and the change-analyst
 // A contribution is a lead, never a source: the lesson still cites a real one. Names reach the site only from the ledger,

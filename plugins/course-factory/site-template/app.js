@@ -373,7 +373,6 @@
     if (hasCert) nav.push(['certificate', 'Certificate']);
     nav.push(['sources', 'Sources']);
     if ((C.changelog || []).length) nav.push(['whats-new', "What's new"]);
-    nav.push(['contribute', 'Suggest content']);
     nav.push(['feedback', 'Give feedback']);
     return nav;
   }
@@ -479,7 +478,7 @@
     if (C.capstone) h += '<div class="card"><div class="row between"><div><h2>Capstone</h2><p class="muted small" style="margin:0">' + esc(C.capstone.title) + '</p></div><a class="btn" href="#/capstone">' + icon('flag', 'sm') + 'Open the capstone</a></div></div>';
     h += '<div class="card"><div class="row between"><div style="flex:1;min-width:240px"><h2>' + (readers.length ? 'Improved by readers' : 'Help build this course') + '</h2><p class="muted small" style="margin:0">' +
       (readers.length ? readerCredit(readers, 'With content from ') + '. <a href="#/whats-new">See what they added</a>.' : 'Spotted a mistake, or know something worth adding? If your suggestion is used, you are credited by name in the course history.') +
-      '</p></div><a class="btn" href="#/contribute">' + icon('pencil', 'sm') + 'Suggest content</a></div></div>';
+      '</p></div><a class="btn" href="#/feedback/suggest">' + icon('pencil', 'sm') + 'Suggest content</a></div></div>';
     return shell('', h + '</article>');
   }
 
@@ -697,7 +696,7 @@
     var log = (C.changelog || []).slice().reverse();
     var h = '<article>' + metaLine(["What's new", log.length + ' versions']) + '<h1 class="title">What\'s new</h1><p class="lede">How this course has changed between versions.</p>';
     if (readers.length) h += '<div class="card"><div class="eyebrow">Contributors</div>' + (readerNames.length ? '<div class="row people">' + readerNames.map(function (n) { return '<span class="chip blue">' + esc(n) + '</span>'; }).join('') + '</div>' : '') +
-      '<p class="muted small" style="margin:10px 0 0">' + (readerNames.length ? 'Thank you. ' : '') + readers.length + ' reader suggestion' + (readers.length === 1 ? ' is' : 's are') + ' part of this course so far. <a href="#/contribute">Add yours</a>.</p></div>';
+      '<p class="muted small" style="margin:10px 0 0">' + (readerNames.length ? 'Thank you. ' : '') + readers.length + ' reader suggestion' + (readers.length === 1 ? ' is' : 's are') + ' part of this course so far. <a href="#/feedback/suggest">Add yours</a>.</p></div>';
     h += '<ol class="timeline">';
     log.forEach(function (c, i) {
       h += '<li><div class="row"><span class="chip' + (i === 0 ? ' blue' : '') + '">v' + esc(c.version) + '</span><span class="muted small">' + esc(c.date) + '</span></div><p style="margin:8px 0 6px;font-size:17px">' + inl(c.summary || '') + '</p>';
@@ -787,8 +786,11 @@
         '<textarea class="filter fbtext" id="lfc-' + esc(lid) + '" data-lfc="' + esc(lid) + '" rows="2" maxlength="1000">' + esc(f.comment || '') + '</textarea>' +
         '<p class="muted small" style="margin:8px 0 0">Saved in this browser. <a href="#/feedback">Send your feedback</a> to the course owner when you are ready.</p>';
     }
-    h += '<p class="muted small lfb-more">' + (readersOf[lid] ? readerCredit(readersOf[lid], 'This lesson includes content from ') + '. ' : '') +
-      '<a href="#/contribute/' + esc(lid) + '">Suggest a correction or an addition</a></p>';
+    if (readersOf[lid]) h += '<p class="muted small lfb-more">' + readerCredit(readersOf[lid], 'This lesson includes content from ') + '.</p>';
+    var open = ui.suggestFor === lid, n = S.contrib.items.filter(function (x) { return x.lesson === lid; }).length;
+    h += '<div class="lfb-more"><button type="button" class="btn ghost" data-ct-open="' + esc(lid) + '" aria-expanded="' + open + '">' + icon('pencil', 'sm') + (n ? 'Suggest something else' : 'Suggest a correction or an addition') + '</button></div>';
+    if (open) h += suggestForm(lid);
+    if (n) h += '<p class="muted small" role="status" style="margin:10px 0 0">' + n + ' suggestion' + (n === 1 ? '' : 's') + ' for this lesson saved in this browser. <a href="#/feedback/suggest">Send ' + (n === 1 ? 'it' : 'them') + ' to the course owner</a> when you are ready.</p>';
     return h + '</section>';
   }
   function respondentId() { if (!S.rid) { S.rid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); save(); } return S.rid; }
@@ -809,7 +811,7 @@
   function pageFeedback() {
     var d = feedbackData(), FB = C.feedback || {}, rated = Object.keys(d.lessons).filter(function (k) { return d.lessons[k].helpful !== null; }).length;
     var h = '<article>' + metaLine(['Feedback', 'about 2 minutes']) + '<h1 class="title">Help improve this course</h1>' +
-      '<p class="lede">Tell the course owner what worked and what to change. Your answers stay in this browser until you send them, and they never include your name.</p>';
+      '<p class="lede">Tell the course owner what worked and what to change. Your feedback stays in this browser until you send it, and it never includes your name.</p>';
     h += '<form class="card stackf" data-fb-form><fieldset class="fbrate"><legend class="eyebrow">Overall, how useful was the course?</legend><div class="row">' +
       [1, 2, 3, 4, 5].map(function (n) { return '<label class="rate"><input type="radio" name="rating" value="' + n + '"' + (S.fb.rating === n ? ' checked' : '') + '><span>' + n + '</span></label>'; }).join('') +
       '<span class="muted small">1 = not useful, 5 = very useful</span></div></fieldset>' +
@@ -823,10 +825,11 @@
       '<button type="button" class="btn" data-fb-copy>Copy it instead</button>' +
       (FB.email ? '<a class="btn ghost" href="mailto:' + esc(FB.email) + '?subject=' + encodeURIComponent('Course feedback: ' + C.title) + '&body=' + encodeURIComponent('Hi,\n\nMy feedback file for "' + C.title + '" is attached (' + feedbackFileName() + ').\n') + '">Email the course owner</a>' : '') +
       '</div><p class="muted small" id="fb-status" role="status" style="margin:10px 0 0">' + (FB.email ? 'Download the file, then attach it to an email to ' + esc(FB.email) + '.' : 'Download the file and send it to whoever shared this course with you.') + '</p></div>';
+    h += suggestSection();
     return shell('feedback', h + '</article>');
   }
 
-  // ---------- suggest content: corrections and additions, sent as a file like feedback but with the reader's name if they want credit ----------
+  // ---------- suggest content, beside feedback: corrections and additions, sent as a file of their own, with the reader's name if they want credit ----------
   // The file has its own random id, so it cannot be matched to the same reader's anonymous feedback file.
   function contributionData() {
     var c = S.contrib;
@@ -837,51 +840,52 @@
   }
   function contributionFileName() { return 'course-contribution-' + C.id + '-' + today() + '.json'; }
   function lessonLabel(id) { var e = lessonById[id]; return e ? 'Module ' + (e.mi + 1) + ': ' + e.l.title : 'The whole course, or a new lesson'; }
-  function pageContribute(lid) {
-    var c = S.contrib, d = c.draft, FB = C.feedback || {}, n = c.items.length;
-    if (lessonById[lid] && ui.contribFor !== lid) { d.lesson = lid; ui.contribFor = lid; save(); }
-    var fix = d.type === 'correction';
-    var h = '<article>' + metaLine(['Suggest content']) + '<h1 class="title">Add to this course</h1>' +
-      '<p class="lede">Correct something, or add what you know. The course owner checks every suggestion, and the ones they use are credited to you in the course history.</p>';
-    h += '<form class="card stackf" data-contrib-form><fieldset class="fbrate"><legend class="eyebrow">What are you suggesting?</legend><div class="row">' +
+  // In a lesson the form belongs to that lesson; on the feedback page the reader picks one
+  function suggestForm(lid) {
+    var d = S.contrib.draft, fix = d.type === 'correction';
+    return '<form class="stackf' + (lid ? ' sg-in' : ' card') + '" data-contrib-form' + (lid ? ' data-lesson="' + esc(lid) + '"' : '') + '><fieldset class="fbrate"><legend class="eyebrow">What are you suggesting?</legend><div class="row">' +
       [['addition', 'An addition'], ['correction', 'A correction']].map(function (t) { return '<label class="rate wide"><input type="radio" name="type" value="' + t[0] + '"' + ((fix ? 'correction' : 'addition') === t[0] ? ' checked' : '') + '><span>' + t[1] + '</span></label>'; }).join('') + '</div></fieldset>' +
-      '<label class="eyebrow" for="ct-lesson">Where does it belong?</label><select class="filter fbsel" id="ct-lesson" name="lesson"><option value="">The whole course, or a new lesson</option>' +
-      lessons.map(function (e) { return '<option value="' + esc(e.l.id) + '"' + (d.lesson === e.l.id ? ' selected' : '') + '>' + esc(lessonLabel(e.l.id)) + '</option>'; }).join('') + '</select>' +
+      (lid ? '' : '<label class="eyebrow" for="ct-lesson">Where does it belong?</label><select class="filter fbsel" id="ct-lesson" name="lesson"><option value="">The whole course, or a new lesson</option>' +
+      lessons.map(function (e) { return '<option value="' + esc(e.l.id) + '"' + (d.lesson === e.l.id ? ' selected' : '') + '>' + esc(lessonLabel(e.l.id)) + '</option>'; }).join('') + '</select>') +
       '<div data-ct-current' + (fix ? '' : ' hidden') + '><label class="eyebrow" for="ct-current">What does the course say now? (optional)</label><textarea class="filter fbtext" id="ct-current" name="current" rows="2" maxlength="2000">' + esc(d.current || '') + '</textarea></div>' +
       '<label class="eyebrow" for="ct-text">Your suggestion</label><textarea class="filter fbtext" id="ct-text" name="text" rows="5" maxlength="4000" aria-describedby="ct-err">' + esc(d.text || '') + '</textarea>' +
       '<p class="err" id="ct-err" role="alert" hidden>Write your suggestion first.</p>' +
       '<label class="eyebrow" for="ct-source">Where can the owner check it? (optional)</label><input class="filter fbline" id="ct-source" name="source" maxlength="500" placeholder="A link, document or standard" value="' + esc(d.source || '') + '">' +
       '<p class="muted small" style="margin:8px 0 0">Every claim in the course cites a source, so a suggestion with one is easier to use.</p>' +
       '<div class="cta" style="margin-top:16px"><button type="submit" class="btn primary">Add suggestion</button></div></form>';
+  }
+  function suggestSection() {
+    var c = S.contrib, FB = C.feedback || {}, n = c.items.length;
+    var h = '<section class="sec" id="sec-suggest"><h2 class="sec-h">Suggest content</h2><p class="muted">Correct something, or add what you know. The course owner checks every suggestion, and the ones they use are credited to you in the course history.</p>' + suggestForm('');
     if (n) {
-      h += '<h2 class="sec-h" style="margin-top:44px">Your suggestions</h2><ul class="items" style="margin-bottom:26px">' + c.items.map(function (it) {
+      h += '<h3 style="margin:30px 0 4px;font-size:1.1rem">Your suggestions</h3><ul class="items" style="margin-bottom:26px">' + c.items.map(function (it) {
         return '<li><span class="chip ' + (it.type === 'correction' ? 'amber' : 'green') + '">' + esc(it.type) + '</span><div style="flex:1;min-width:0"><div class="it">' + esc(lessonLabel(it.lesson)) + '</div><p class="iw ct-text">' + esc(it.text) + '</p>' + (it.source ? '<div class="im ct-text">Source: ' + esc(it.source) + '</div>' : '') + '</div>' +
           '<button type="button" class="btn ghost" data-ct-remove="' + esc(it.id) + '" aria-label="Remove the suggestion for ' + esc(lessonLabel(it.lesson)) + '">Remove</button></li>';
       }).join('') + '</ul>';
-      h += '<div class="card stackf" data-contrib-who><h2>Send them to the course owner</h2><label class="eyebrow" for="ct-name">Your name, as it should appear in the course history</label>' +
+      h += '<div class="card stackf" data-contrib-who><h3 style="margin:0;font-size:1.1rem">Send ' + (n === 1 ? 'it' : 'them') + ' to the course owner</h3><label class="eyebrow" for="ct-name">Your name, as it should appear in the course history</label>' +
         '<input class="filter fbline" id="ct-name" name="name" maxlength="80" autocomplete="name" value="' + esc(c.name || '') + '">' +
         '<label class="ct-check"><input type="checkbox" name="credit"' + (c.credit === false ? '' : ' checked') + '><span>Credit me by name. Anyone who can open the course will see it. Untick this and your name is left out of the file.</span></label>' +
         '<p class="muted small" style="margin:12px 0 0">By sending, you confirm that you may share this content and that the owner may edit and publish it in the course.</p>' +
         '<div class="cta" style="margin-top:16px"><button type="button" class="btn primary" data-ct-download>Download ' + (n === 1 ? 'suggestion' : n + ' suggestions') + '</button><button type="button" class="btn" data-ct-copy>Copy instead</button>' +
         (FB.email ? '<a class="btn ghost" href="mailto:' + esc(FB.email) + '?subject=' + encodeURIComponent('Course suggestions: ' + C.title) + '&body=' + encodeURIComponent('Hi,\n\nMy suggestions for "' + C.title + '" are attached (' + contributionFileName() + ').\n') + '">Email the course owner</a>' : '') +
-        '</div><p class="muted small" id="fb-status" role="status" style="margin:10px 0 0">' + (FB.email ? 'Download the file, then attach it to an email to ' + esc(FB.email) + '.' : 'Download the file and send it to whoever shared this course with you.') + ' Nothing is sent until you do.</p></div>';
+        '</div><p class="muted small" id="ct-status" role="status" style="margin:10px 0 0">' + (FB.email ? 'Download the file, then attach it to an email to ' + esc(FB.email) + '.' : 'Download the file and send it to whoever shared this course with you.') + ' Nothing is sent until you do.</p></div>';
     }
-    return shell('contribute', h + '</article>');
+    return h + '</section>';
   }
-  function saveFile(data, name) {
+  function saveFile(data, name, statusId) {
     try {
       var blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }), a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      fbStatus('Saved as ' + name + ' (usually in your Downloads folder). ' + ((C.feedback || {}).email ? 'Attach it to an email to ' + C.feedback.email + '.' : 'Send it to whoever shared this course with you.'));
-    } catch (e) { fbStatus('This page cannot save files here. Copy it instead and paste it into an email.'); }
+      fbStatus('Saved as ' + name + ' (usually in your Downloads folder). ' + ((C.feedback || {}).email ? 'Attach it to an email to ' + C.feedback.email + '.' : 'Send it to whoever shared this course with you.'), statusId);
+    } catch (e) { fbStatus('This page cannot save files here. Copy it instead and paste it into an email.', statusId); }
   }
-  function copyText(txt) {
-    var done = function () { fbStatus('Copied. Paste it into an email or a message to the course owner.'); };
-    var fallback = function () { var ta2 = document.createElement('textarea'); ta2.value = txt; document.body.appendChild(ta2); ta2.select(); try { document.execCommand('copy'); done(); } catch (e) { fbStatus('Copy did not work in this browser.'); } ta2.remove(); };
+  function copyText(txt, statusId) {
+    var done = function () { fbStatus('Copied. Paste it into an email or a message to the course owner.', statusId); };
+    var fallback = function () { var ta2 = document.createElement('textarea'); ta2.value = txt; document.body.appendChild(ta2); ta2.select(); try { document.execCommand('copy'); done(); } catch (e) { fbStatus('Copy did not work in this browser.', statusId); } ta2.remove(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
   }
-  function fbStatus(msg) { var el = document.getElementById('fb-status'); if (el) el.textContent = msg; }
+  function fbStatus(msg, id) { var el = document.getElementById(id || 'fb-status'); if (el) el.textContent = msg; }
 
   function pageMissing() { return shell('missing', '<article><h1 class="title">Page not found</h1><p class="lede"><a href="#/">Back to the course</a></p></article>'); }
 
@@ -913,7 +917,7 @@
     var parts = location.hash.replace(/^#\/?/, '').split('/');
     var page = parts[0] || '', arg = decodeURIComponent(parts[1] || '');
     var routeKey = page + '/' + arg;
-    if (routeKey !== lastRoute) { ui.menuOpen = false; if (page !== 'certificate') ui.editName = false; }
+    if (routeKey !== lastRoute) { ui.menuOpen = false; ui.suggestFor = ''; if (page !== 'certificate') ui.editName = false; }
     currentLesson = page === 'lesson' ? arg : null;
     var html;
     switch (page) {
@@ -929,7 +933,6 @@
       case 'capstone': html = pageCapstone(); break;
       case 'certificate': html = hasCert ? pageCertificate() : pageMissing(); break;
       case 'feedback': html = pageFeedback(); break;
-      case 'contribute': html = pageContribute(arg); break;
       default: html = pageMissing();
     }
     var keepScroll = routeKey === lastRoute ? window.scrollY : 0;
@@ -941,6 +944,7 @@
       document.title = (h1 && page ? h1.textContent + ' · ' : '') + C.title;
       if (lastRoute !== null) { var mainEl = document.getElementById('main'); if (mainEl) mainEl.focus({ preventScroll: true }); }
     }
+    if (page === 'feedback' && arg === 'suggest' && routeKey !== lastRoute) { var sg = document.getElementById('sec-suggest'); if (sg) sg.scrollIntoView({ block: 'start' }); }
     lastRoute = routeKey;
     onScroll();
     renderDiagrams();
@@ -1009,8 +1013,12 @@
       var ta = document.getElementById('lfc-' + flid); if (ta) ta.focus();
     } else if (t.hasAttribute('data-fb-download')) { saveFile(feedbackData(), feedbackFileName()); }
     else if (t.hasAttribute('data-fb-copy')) { copyText(JSON.stringify(feedbackData(), null, 2)); }
-    else if (t.hasAttribute('data-ct-download')) { saveFile(contributionData(), contributionFileName()); }
-    else if (t.hasAttribute('data-ct-copy')) { copyText(JSON.stringify(contributionData(), null, 2)); }
+    else if (t.hasAttribute('data-ct-download')) { saveFile(contributionData(), contributionFileName(), 'ct-status'); }
+    else if (t.hasAttribute('data-ct-copy')) { copyText(JSON.stringify(contributionData(), null, 2), 'ct-status'); }
+    else if (t.hasAttribute('data-ct-open')) {
+      var sl = t.getAttribute('data-ct-open'); ui.suggestFor = ui.suggestFor === sl ? '' : sl; render();
+      var sf = ui.suggestFor ? document.getElementById('ct-text') : app.querySelector('[data-ct-open]'); if (sf) sf.focus();
+    }
     else if (t.hasAttribute('data-ct-remove')) {
       S.contrib.items = S.contrib.items.filter(function (x) { return x.id !== t.getAttribute('data-ct-remove'); }); save(); render();
       var fc2 = document.getElementById('ct-text'); if (fc2) fc2.focus({ preventScroll: true });
@@ -1021,9 +1029,10 @@
       ev.preventDefault();
       var d = S.contrib.draft, txt = String(d.text || '').trim();
       if (!txt) { document.getElementById('ct-err').hidden = false; document.getElementById('ct-text').focus(); return; }
-      var type = d.type === 'correction' ? 'correction' : 'addition';
-      S.contrib.items.push({ id: Math.random().toString(36).slice(2, 10), type: type, lesson: d.lesson || '', current: type === 'correction' ? String(d.current || '').trim() : '', text: txt, source: String(d.source || '').trim() });
-      S.contrib.draft = { type: type, lesson: d.lesson || '' }; save(); render();
+      var type = d.type === 'correction' ? 'correction' : 'addition', here = ev.target.getAttribute('data-lesson');
+      S.contrib.items.push({ id: Math.random().toString(36).slice(2, 10), type: type, lesson: here || d.lesson || '', current: type === 'correction' ? String(d.current || '').trim() : '', text: txt, source: String(d.source || '').trim() });
+      S.contrib.draft = {}; ui.suggestFor = ''; save(); render();
+      var again = here && app.querySelector('[data-ct-open]'); if (again) again.focus();
       var who = app.querySelector('[data-contrib-who]'); if (who) { who.scrollIntoView({ block: 'nearest' }); document.getElementById('ct-name').focus({ preventScroll: true }); }
       return;
     }

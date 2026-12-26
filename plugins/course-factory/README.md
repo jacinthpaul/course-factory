@@ -3,7 +3,7 @@
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
 
 **New in v1.10: readers can add to the course, and are credited for it**
-- **Suggest content page on every course site.** Readers correct something or add what they know, for one lesson or the whole course, and say where it can be checked. Like feedback, it stays in their browser until they download (or copy) the file and send it to the course owner, so it needs no server. They choose whether to be credited by name.
+- **Suggest content, right beside feedback.** Under "Was this lesson helpful?" and on the Give feedback page, readers correct something or add what they know, for one lesson or the whole course, and say where it can be checked. Like feedback, it stays in their browser until they download (or copy) the file and send it to the course owner, so it needs no server. They choose whether to be credited by name.
 - **You decide, the factory checks.** `cf contributions <courseDir> <files or folder>` collects the files into `contributions/inbox.md`. Review & update shows you each suggestion; you accept it, decline it with a reason or keep it for later. An accepted one goes through the usual pipeline: checked against a real source, written in the course's voice, reviewed and approved at Gate 2.
 - **Names in the course history.** "What's new" lists the contributors and marks each change "Contributed by …"; the home page and the lesson credit them too. `cf contributions <courseDir> uncredit C1` takes a name off later.
 - **Blocked in code.** `cf publish` refuses while an accepted suggestion is not used and credited, when a plan credits one you did not accept or types a name itself, and when a name is really a link or an email address. A reader's suggestion can never be cited as a source. Suggestions that contain a credential are not imported. The trail audit catches a contributor added to the history by hand.
@@ -181,7 +181,7 @@ The architecture picture (skills, agents, checks and gates in one view) is [docs
 - Glossary and flashcards
 - A printable cheat sheet
 - Sources with trust levels, and further reading (original works) for each module
-- A Suggest content page, and a "What's new" page that credits the readers whose suggestions were used, plus role filtering for onboarding courses
+- Feedback questions with a place to suggest content beside them, and a "What's new" page that credits the readers whose suggestions were used, plus role filtering for onboarding courses
 - Dark mode, phone-friendly layout and keyboard access
 
 Diagrams render with Mermaid, loaded from a CDN. Offline, the diagram source shows instead, unless the course was bundled with `cf bundle --embed-mermaid`. Fonts (Source Sans 3, Roboto Mono) load from Google Fonts; offline, the system font is used.
@@ -232,7 +232,7 @@ course-factory/
 - Courses built with v0.1 or v0.2 have no citation markers or `trustReason`, so they fail the new gates. Run `/course-factory:review-course` on them to add both before the next publish.
 - Agent evals run on a small fictional fixture. Passing them shows the agents follow the process on known material; it does not prove every course is right, which is why Gate 2 stays human.
 
-- Reader contributions arrive as files that readers send you; the site has no server, so nothing reaches you by itself. A name taken off with `uncredit` stays in older copies already shared and in `archive/`. Courses published before v1.10 get the Suggest content page the next time they are built.
+- Reader contributions arrive as files that readers send you; the site has no server, so nothing reaches you by itself. A name taken off with `uncredit` stays in older copies already shared and in `archive/`. Courses published before v1.10 get the Suggest content option the next time they are built.
 - The intake form saves a file; it doesn't yet show live progress. A full console with live run status and gate screens is planned for Phase 2.
 - `.docx`, `.pptx` and `.xlsx` sources need `pandoc`, `markitdown` or LibreOffice installed, or exports to PDF or text.
 - Web fingerprints can flag cosmetic page changes. The review skill re-reads flagged pages and judges whether the change matters.
