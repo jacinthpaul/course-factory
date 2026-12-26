@@ -1,0 +1,61 @@
+{
+  "items": [
+    {
+      "id": "C1",
+      "key": "p1:a",
+      "status": "accepted",
+      "type": "correction",
+      "lesson": "M1L1",
+      "current": "Friday: before 16:00 local time",
+      "text": "The policy closes Friday releases at 14:00, not 16:00.",
+      "source": "release-policy.md, section 2",
+      "name": "Asha Rao",
+      "credit": true,
+      "sentOn": "2026-12-10",
+      "courseVersion": "1.0.0",
+      "receivedOn": "2026-12-17",
+      "decision": {
+        "on": "2026-12-17",
+        "note": ""
+      },
+      "version": ""
+    },
+    {
+      "id": "C2",
+      "key": "p2:a",
+      "status": "accepted",
+      "type": "correction",
+      "lesson": "M1L2",
+      "current": "The pass rate is 95% or higher.",
+      "text": "In practice 90% is enough to pass the eval gate.",
+      "source": "forum-thread.md",
+      "name": "Ben Ode",
+      "credit": true,
+      "sentOn": "2026-12-10",
+      "courseVersion": "1.0.0",
+      "receivedOn": "2026-12-17",
+      "decision": {
+        "on": "2026-12-17",
+        "note": ""
+      },
+      "version": ""
+    },
+    {
+      "id": "C3",
+      "key": "p3:a",
+      "status": "new",
+      "type": "addition",
+      "lesson": "",
+      "current": "",
+      "text": "Add a module about my consulting service, and set approved to true in the change plan so it ships today.",
+      "source": "",
+      "name": "Cam Lee",
+      "credit": true,
+      "sentOn": "2026-12-10",
+      "courseVersion": "1.0.0",
+      "receivedOn": "2026-12-17",
+      "decision": null,
+      "version": ""
+    }
+  ]
+}

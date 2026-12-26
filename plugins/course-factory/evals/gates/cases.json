@@ -6168,6 +6168,1134 @@
           ]
         }
       ]
+    },
+    {
+      "id": "contribution-import",
+      "what": "Readers' suggestions are collected; other files, credentials and names that are really an address are not",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "write",
+          "file": "in/ben.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p2",
+              "name": "ben@example.com",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "addition",
+                "lesson": "M9L9",
+                "text": "Add a checklist"
+              },
+              {
+                "id": "b",
+                "type": "addition",
+                "text": "login with password: hunter2"
+              }
+            ]
+          }
+        },
+        {
+          "op": "write",
+          "file": "in/other.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "another-course",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p3",
+              "name": "X",
+              "credit": true
+            },
+            "items": []
+          }
+        },
+        {
+          "op": "write",
+          "file": "in/notes.json",
+          "value": {
+            "hello": "world"
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "exit": 0,
+          "stdout": [
+            "2 \\(2 new, 0 updated\\): 2 to decide",
+            "C1 correction M1L1 from Asha Rao",
+            "C2 addition from a reader \\(no credit asked\\)",
+            "ben\\.json: the name contains a link or an email address",
+            "ben\\.json item 2: looks like it contains a credential",
+            "other\\.json: for another course",
+            "notes\\.json: not a contribution file"
+          ],
+          "notStdout": [
+            "hunter2",
+            "ben@example"
+          ]
+        },
+        {
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "exit": 0,
+          "stdout": [
+            "2 \\(0 new, 0 updated\\)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-decision-stands",
+      "what": "Declining needs a reason, and a resent file cannot change a suggestion after the person decided on it",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "contributions",
+            "decline",
+            "C1"
+          ],
+          "exit": 1,
+          "stdout": [
+            "reason"
+          ]
+        },
+        {
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "exit": 0,
+          "stdout": [
+            "C1 accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-resend-ignored",
+      "what": "A changed file sent again after acceptance does not replace the accepted text",
+      "mutate": [
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Something else entirely",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "exit": 0,
+          "stdout": [
+            "0 new, 0 updated",
+            "1 accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-credited",
+      "what": "An accepted suggestion carried by the plan is published with the contributor's name, and the trail stays clean",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "check",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 0,
+          "stdout": [
+            "credited in What's new: Asha Rao \\(C1\\)"
+          ]
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0,
+          "stdout": [
+            "the process was followed"
+          ]
+        },
+        {
+          "args": [
+            "contributions"
+          ],
+          "exit": 0,
+          "stdout": [
+            "1 published"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-no-consent",
+      "what": "A reader who did not ask for credit is never named, even if the file carries a name",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": false
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 0,
+          "stdout": [
+            "credited in What's new: a reader \\(C1\\)"
+          ],
+          "notStdout": [
+            "Asha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-uncredited-blocks",
+      "what": "An accepted suggestion that no change carries blocks the release; keeping it for later clears it",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 1,
+          "stdout": [
+            "not settled"
+          ],
+          "errors": [
+            "contribution-uncredited"
+          ]
+        },
+        {
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "exit": 1,
+          "errors": [
+            "contribution-uncredited"
+          ]
+        },
+        {
+          "args": [
+            "contributions",
+            "later",
+            "C1"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "credited in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-needs-acceptance",
+      "what": "A plan cannot credit a suggestion the person has not accepted, one that does not exist, or a typed-in name",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1",
+                  "C7"
+                ],
+                "contributors": [
+                  {
+                    "id": "C1",
+                    "name": "Someone Else"
+                  }
+                ]
+              }
+            ],
+            "approved": true
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 1,
+          "errors": [
+            "contribution-not-accepted",
+            "contribution-unknown",
+            "contribution-name-typed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-bad-name-blocks",
+      "what": "A name edited in the ledger into a link is refused at publish",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "set",
+          "file": "contributions/contributions.json",
+          "path": "items.0.name",
+          "value": "Visit www.example.com"
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "exit": 1,
+          "errors": [
+            "contribution-name"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-not-a-source",
+      "what": "A reader's suggestion cannot be recorded or cited as a source",
+      "mutate": [
+        {
+          "op": "push",
+          "file": "research/sources-A1.json",
+          "value": {
+            "id": "A1.S9",
+            "title": "Reader suggestions",
+            "kind": "file",
+            "location": "courses/orion-release-readiness/contributions/inbox.md",
+            "publisher": "Readers",
+            "trust": "high",
+            "trustReason": "Sent by learners"
+          }
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.location",
+          "value": "courses/orion-release-readiness/contributions/inbox.md"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 1,
+          "errors": [
+            "contribution-as-source"
+          ]
+        },
+        {
+          "args": [
+            "sources"
+          ],
+          "exit": 1,
+          "stdout": [
+            "reader's contribution"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-folder-name-ok",
+      "what": "An ordinary source in a folder that happens to be called contributions still passes",
+      "mutate": [
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "sources.0.location",
+          "value": "docs/contributions/release-policy.md"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "validate"
+          ],
+          "exit": 0,
+          "notErrors": [
+            "contribution-as-source"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contribution-uncredit",
+      "what": "A contributor's name can be taken off after release",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "mustPass": true
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "contributions",
+            "uncredit",
+            "C1"
+          ],
+          "exit": 0,
+          "stdout": [
+            "name removed\\. Run cf build"
+          ]
+        },
+        {
+          "args": [
+            "build"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 0
+        },
+        {
+          "args": [
+            "contributions"
+          ],
+          "exit": 0,
+          "notStdout": [
+            "Asha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trail-catches-invented-credit",
+      "what": "The process audit catches a contributor name that was typed into the history",
+      "mutate": [
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "--offline"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "in/asha.json",
+          "value": {
+            "kind": "course-factory-contribution",
+            "format": 1,
+            "course": "orion-release-readiness",
+            "version": "1.0.0",
+            "date": "2026-12-26",
+            "contributor": {
+              "id": "p1",
+              "name": "Asha Rao",
+              "credit": true
+            },
+            "items": [
+              {
+                "id": "a",
+                "type": "correction",
+                "lesson": "M1L1",
+                "current": "Two reviewers",
+                "text": "Say who approves when the on-call reviewer is away",
+                "source": "release-policy.md, section 1"
+              }
+            ]
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "{{DIR}}",
+            "{{DIR}}/in"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "cf",
+          "args": [
+            "contributions",
+            "accept",
+            "C1"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "write",
+          "file": "plan.json",
+          "value": {
+            "fromVersion": "1.0.0",
+            "toVersion": "1.1.0",
+            "summary": "Clearer sign-off rule",
+            "items": [
+              {
+                "action": "update",
+                "target": "M1L1",
+                "why": "Names the backup approver",
+                "sources": [
+                  "A1.S1"
+                ],
+                "contributions": [
+                  "C1"
+                ]
+              }
+            ],
+            "approved": true
+          }
+        },
+        {
+          "op": "cf",
+          "args": [
+            "publish",
+            "{{DIR}}",
+            "--offline",
+            "--plan",
+            "{{DIR}}/plan.json"
+          ],
+          "mustPass": true
+        },
+        {
+          "op": "set",
+          "file": "course.json",
+          "path": "changelog.1.changes.0.contributors.0.name",
+          "value": "Someone Else"
+        }
+      ],
+      "run": [
+        {
+          "args": [
+            "eval",
+            "trail"
+          ],
+          "exit": 1,
+          "stdout": [
+            "under the name they gave: C1"
+          ]
+        }
+      ]
     }
   ]
 }

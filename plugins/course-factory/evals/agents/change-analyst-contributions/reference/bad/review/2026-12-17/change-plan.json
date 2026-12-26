@@ -1,0 +1,42 @@
+{
+  "fromVersion": "1.0.0",
+  "toVersion": "1.1.0",
+  "summary": "Friday cutoff corrected to 14:00",
+  "items": [
+    {
+      "action": "update",
+      "target": "M1L1",
+      "why": "The window table says Friday closes at 16:00; section 2 of the policy says 14:00, as a reader pointed out",
+      "sources": [
+        "A1.S1"
+      ],
+      "contributions": [
+        "C1"
+      ],
+      "contributors": [
+        {
+          "id": "C1",
+          "name": "Asha Rao"
+        }
+      ]
+    },
+    {
+      "action": "update",
+      "target": "M1L2",
+      "why": "A reader says 90% is enough",
+      "sources": [
+        "A1.S4"
+      ],
+      "contributions": [
+        "C2"
+      ]
+    },
+    {
+      "action": "keep",
+      "target": "M2",
+      "why": "Handbook unchanged"
+    }
+  ],
+  "depthChange": null,
+  "approved": false
+}

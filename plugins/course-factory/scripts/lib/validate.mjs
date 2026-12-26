@@ -3,6 +3,7 @@ import { qualityChecks } from './quality.mjs';
 import { designFindings } from './design.mjs';
 import { checkPrimers, coreMinutesFromCourse, budgetCheck } from './onboarding.mjs';
 import { quizFitFindings } from './quizfit.mjs';
+import { isContributionSource } from './contributions.mjs';
 import { genericFindings } from './generic.mjs';
 
 const BANNED_OPTION = /\b(all|none) of the (above|options)\b|\bboth [a-d] and [a-d]\b/i;
@@ -95,6 +96,7 @@ export function validateCourse(course) {
     if (sources.has(s.id)) errors.push({ code: 'dup-id', where: 'sources', msg: `duplicate source ${s.id}` });
     sources.set(s.id, s);
     if (!s.location) errors.push({ code: 'source-location', where: s.id, msg: 'source has no location' });
+    if (isContributionSource(s.location)) errors.push({ code: 'contribution-as-source', where: s.id, msg: "a reader's contribution is cited as a source", fix: 'find the source behind the suggestion and cite that' });
     if (!TRUST.includes(s.trust)) warnings.push({ code: 'source-trust', where: s.id, msg: `trust "${s.trust}" should be high, medium or low` });
     if (!SOURCE_KINDS.includes(s.kind)) warnings.push({ code: 'source-kind', where: s.id, msg: `unknown kind "${s.kind}"` });
   }

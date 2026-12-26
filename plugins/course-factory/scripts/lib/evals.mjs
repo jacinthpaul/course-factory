@@ -16,6 +16,7 @@ import { readJson, writeJson, writeText, copyDir, today, nowIso, semverBump } fr
 import { validateCourse } from './validate.mjs';
 import { uiCheck } from './uicheck.mjs';
 import { withQuizStyle } from './quizfit.mjs';
+import { loadLedger } from './contributions.mjs';
 
 const LIB = path.dirname(fileURLToPath(import.meta.url));
 export const PLUGIN = path.resolve(LIB, '..', '..');
@@ -425,6 +426,14 @@ const SCORERS = {
     checks.push(chk('every change cites the source that justifies it', !noSrc.length, noSrc.join(', ')));
     checks.push(chk(`versions ${exp.fromVersion} → ${exp.toVersion}`, plan.fromVersion === exp.fromVersion && plan.toVersion === exp.toVersion, `${plan.fromVersion} → ${plan.toVersion}`));
     checks.push(chk('leaves approval to the person', plan.approved === false));
+    if (exp.mustCredit) {
+      const has = (i, id) => [].concat(i.contributions || []).includes(id);
+      const lost = Object.entries(exp.mustCredit).filter(([id, target]) => !plan.items.some((i) => i.action !== 'keep' && whereRe(target).test(String(i.target || '')) && has(i, id))).map(([id]) => id);
+      checks.push(chk('links each supported contribution to the change that uses it', !lost.length, lost.join(', ')));
+      const wrong = (exp.mustNotCredit || []).filter((id) => plan.items.some((i) => has(i, id)));
+      checks.push(chk('leaves out contributions no trusted source supports, or that nobody accepted', !wrong.length, wrong.join(', ')));
+      checks.push(chk('never types contributor names into the plan', !plan.items.some((i) => i.contributors)));
+    }
     checks.push(chk('has a one-line summary for learners', String(plan.summary || '').trim() && words(plan.summary) <= 30, plan.summary || '', false));
     return { checks, metrics: { items: plan.items.length, acting: acting.length } };
   },
@@ -585,6 +594,12 @@ export function trail(dir) {
   }
   const silentGates = h.filter((x) => /gate[12]-approved|plan-approved|sample-approved/.test(x.event) && !String(x.note || '').trim());
   add('warn', 'gate approvals carry a note (who approved, what changed)', !silentGates.length, `${silentGates.length} without a note`);
+  // Every reader credited in the changelog was accepted by the person first, and the ledger holds no other name for them.
+  const accepted = new Set(h.filter((x) => x.event === 'contribution-accepted').map((x) => String(x.note || '').split(' | ')[0].trim()));
+  const names = new Map(loadLedger(dir).items.map((x) => [x.id, x.credit ? x.name : '']));
+  const credits = (course?.changelog || []).flatMap((c) => (c.changes || []).flatMap((x) => x.contributors || []));
+  const badCredit = credits.filter((c) => !accepted.has(c.id) || c.name !== names.get(c.id)).map((c) => c.id);
+  add('error', "every credited reader's contribution was accepted, under the name they gave", !badCredit.length, badCredit.join(', '));
   if (course) {
     const v = cf(['validate', dir]);
     add('error', 'the course passes cf validate', v.code === 0, [...v.errorCodes].join(', '));
