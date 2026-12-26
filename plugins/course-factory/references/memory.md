@@ -15,6 +15,10 @@ The factory keeps two plain Markdown files so that what the person tells you is 
 - What learners and reviewers said, and what changed because of it.
 - What is planned next: additions for the next version, courses to build after this one.
 
+## The generic-content rule
+
+`cf init` saves one rule by itself when a course is for one company, client or need: "Generic content notes: judge every lesson, whatever its topic…". It goes into the course's **Style and format** section, so writers, reviewers and every later update follow it, and into factory memory's **Standing preferences** in general wording, without the company's name. Changing the factory line to "Generic content notes: off" keeps notes off in new courses; the brief can still turn them on. For a course that already exists, `cf generic-notes <courseDir> --on --company "Contoso"` saves the same rule and lists the lessons still to be judged.
+
 ## What never goes in
 
 - **Facts for lessons.** Every claim in a lesson comes from a cited source, never from memory. If the person states a fact, ask for a source or record it as an open question.

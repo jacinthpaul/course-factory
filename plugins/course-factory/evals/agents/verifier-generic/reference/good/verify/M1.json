@@ -1,0 +1,26 @@
+{
+  "target": "M1",
+  "checkedAt": "{{DATE}}",
+  "claims": {
+    "checked": 13,
+    "supported": 13,
+    "partial": 0,
+    "unsupported": 0,
+    "contradicted": 0
+  },
+  "findings": [
+    {
+      "severity": "error",
+      "code": "generic-unmarked",
+      "where": "M1L2 block 6",
+      "issue": "Presents the on-call handover as Orion's rule, but the cited guide describes common practice for any team.",
+      "evidence": "A1.S5 introduction",
+      "fix": "Set scope to mixed, drop 'At Orion' and add a generic note that says to ask the release manager how Orion hands over a shift."
+    }
+  ],
+  "summary": {
+    "error": 1,
+    "warn": 0,
+    "info": 0
+  }
+}

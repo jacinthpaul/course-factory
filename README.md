@@ -9,7 +9,7 @@
 
 <p>
   <a href="https://jacinthpaul.github.io/course-factory/"><img alt="website" src="https://img.shields.io/badge/website-live-2f63f0?style=flat-square"></a>
-  <a href="plugins/course-factory/.claude-plugin/plugin.json"><img alt="version" src="https://img.shields.io/badge/plugin-v1.8.0-7a4bea?style=flat-square"></a>
+  <a href="plugins/course-factory/.claude-plugin/plugin.json"><img alt="version" src="https://img.shields.io/badge/plugin-v1.9.0-7a4bea?style=flat-square"></a>
   <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757?style=flat-square">
   <img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518-339933?style=flat-square">
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square"></a>
@@ -156,9 +156,10 @@ Run these from the folder where your courses should live. Each course gets its o
 - **Safe to share.** Publishing builds a static site; `deploy-course` checks it before it goes anywhere and keeps internal courses off public hosting unless you confirm access control. When there is no host, the whole course becomes one HTML file.
 - **No giveaway answers, no AI slop.** The checks fail a course where the correct option is usually the longest (or the shortest), where it is the only hedged option ("usually", "may"), where a trailing "a" or "an" in the question fits only the answer, or where a question repeats another one, and they flag stock phrases, vague attributions and emoji.
 - **Questions that fit the lesson.** The factory decides lesson by lesson: scenario questions where a lesson teaches a decision, direct questions for facts and foundations, and none for a welcome or exam-logistics page. You see every choice at the blueprint review, and the checks refuse scenario questions on orientation lessons.
+- **Generic content says so.** In a course for one company, client or special need, the factory judges every lesson, whatever the topic. Where the content is common practice rather than the company's own, it adds a short note worded for that lesson ("Industry practice, not Contoso-specific") and says who to ask. The checks refuse a lesson nobody judged and a generic lesson without its note.
 - **Independent reviews.** A verifier checks each claim against its source; a quiz-auditor answers every question without the lesson to catch guessable ones, then checks the key. Publishing is refused while any review is missing, out of date or has open errors.
 - **What it cost, at a glance.** When a course is published, you get a table of the tokens it used and the approximate cost in USD and INR, by phase (research, sample, writing and reviews, publish), by agent and by model. It is read from Claude Code's own transcripts on your machine, so nothing is estimated and nothing is sent anywhere. Run `cf usage courses/<id>` any time for the running total.
-- **Evals for the factory.** 111 deterministic gate cases, 9 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
+- **Evals for the factory.** 129 deterministic gate cases, 10 agent cases on a fictional fixture with known answers, an end-to-end run on a folder of traps, and a trail audit for real courses. See [plugins/course-factory/evals/README.md](plugins/course-factory/evals/README.md).
 
 ## Courses built with it
 

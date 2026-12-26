@@ -1,6 +1,14 @@
-# Course Factory (v1.8)
+# Course Factory (v1.9)
 
 A Claude Code plugin that turns a topic into a static course website: modules, lessons, MCQs with explanations, glossary, flashcards, cheat sheet and final exam. It researches the web, Confluence, Jira, local folders and meeting transcripts, stops for your approval on the plan, on a sample module, and before publishing, and remembers what you told it. Months later, **Review & update** checks every source for changes and rebuilds only the lessons affected.
+
+**New in v1.9: generic content says that it is generic**
+- **The factory judges every lesson.** In a course for one company, client or special need, it decides lesson by lesson whether the content is the company's own or common practice, whatever the topic. There is no fixed list of subjects. You see every call at Gate 1 and can change it.
+- **A note worded for that content.** A generic lesson carries a short strip such as "Industry practice, not Contoso-specific", with what may differ and who to ask. In a support course that might be "Ask your delivery lead for the client's actual severity definitions and SLAs"; in a hiring course it would be about interview scorecards.
+- **When it applies.** Name the company, client or need in the brief form and it is on. It is also on for project onboarding and client data, and the new-course skill reads the topic and notes for a company it should ask you about. Courses for a general audience are unchanged.
+- **Blocked in code.** `cf blueprint`, `cf check` and `cf validate` refuse a lesson with no judgement, a "specific" call that cites none of the company's own material, a generic lesson with no note, a note that does not say who to ask and for what, and the same note pasted on two lessons. The verifier judges each lesson independently and compares.
+- **Remembered.** The rule is saved as a style rule in the course's memory and as a standing preference for every company-specific course. Change the factory line to "Generic content notes: off" to stop. `cf generic-notes <courseDir> --on --company "Contoso"` turns it on for a course you already have.
+- **Evals:** 18 new gate cases (129 in all) and 1 new agent case.
 
 **New in v1.8: questions that fit each lesson, and certificates for Standard courses**
 - **Scenario, direct or no questions, lesson by lesson.** The factory no longer gives every lesson scenario questions. In the blueprint it sets each lesson's `quizStyle`: `scenario` where the lesson teaches a decision, `direct` where it teaches facts, terms or steps (foundations, beginner and most general courses), and `none` for lessons with nothing to check, such as a welcome page or how an exam is booked, with a one-line reason. Gate 1 shows the choice for every lesson, so you can change it before anything is written. On the site, a lesson with no questions shows **Mark lesson complete**.

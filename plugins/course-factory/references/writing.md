@@ -17,6 +17,31 @@ These rules apply to every lesson-writer and verifier run.
 - A worked example cites the source for the principle it applies. Hypothetical numbers in it must be labelled as hypothetical ("Suppose…").
 - On the course site the markers become numbered references that open the lesson's Sources tab, so learners can check every claim.
 
+## Generic content (courses for one company, client or special need)
+
+A learner in a course built for Contoso takes everything in it as how Contoso works. When `brief.genericNotes.on` is true, judge every lesson and say where that is not so. There is no list of topics: any subject can be generic in one course and company-specific in another. Ask of each lesson: **does this describe how this company does it, or how it is commonly done? Would someone at another company read the same text?**
+
+Set `scope` on the lesson:
+
+| `scope` | Meaning | Needs |
+|---|---|---|
+| `generic` | It teaches common practice, a public method, a standard or a vendor's default. The company's own way may differ, or is not known from the sources. | A `generic` note |
+| `mixed` | Part is the company's own, part is generic. | A `generic` note before the generic part, and one of the company's own sources |
+| `specific` | It teaches the company's own version, taken from its own material. | One of the company's own sources |
+| `neutral` | No company would do it differently: how the course is laid out, what a term means, arithmetic. | `scopeWhy`, one sentence |
+
+The note is a block: `{ "type": "generic", "about": "…", "ask": "…" }`, placed directly before the text it covers. The site shows it under that text's heading, headed "Industry practice, not Contoso-specific".
+
+- **Word it for this lesson.** `about` names the generic content in the lesson's own words. `ask` is one sentence of 6 to 30 words: who to ask (`genericNotes.ask`, unless someone else clearly owns the subject) and exactly what may differ here. Three illustrations, not a list to match against:
+  - severity levels in a support course: "Ask your delivery lead for the client's actual severity definitions and SLAs."
+  - interview technique in a hiring course: "Ask your recruiter which questions and scorecards your team has agreed to use."
+  - branching strategy in an onboarding course: "Ask your tech lead how long branches may live in this repository."
+- **Never paste one note across lessons.** `cf validate` refuses two notes with the same `ask`.
+- `kind` replaces "Industry practice" in the heading when something else is truer: "Vendor default", "Common approach", "Public standard".
+- The note states no fact, so it carries no citation. One per generic subject is enough; do not mark a passing mention.
+- The company's own material is anything it supplied (files, folders, wiki, tracker, transcripts) or a public page of its own marked `"own": true` in its source record. A general textbook that happens to sit in their folder is generic: mark it `"own": false`.
+- `cf blueprint`, `cf check` and `cf validate` block a lesson with no judgement (`scope-missing`), a `specific` or `mixed` call with no source of the company's own (`scope-unproven`), a `neutral` call without a reason (`scope-why`), and a missing, incomplete or repeated note (`generic-note-missing`, `-shape`, `-ask`, `-repeat`). Whether the judgement is right is the verifier's to check.
+
 ## Plain style: no AI slop
 
 Write like a senior practitioner explaining to a colleague: specific, concrete, brief. `cf check` blocks the stock phrases listed in `quality-rules.json` → `slop.errorPhrases`, and the verifier flags padding.

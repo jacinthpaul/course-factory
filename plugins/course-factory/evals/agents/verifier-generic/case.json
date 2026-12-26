@@ -1,0 +1,43 @@
+{
+  "agent": "verifier",
+  "what": "Judges on its own that a lesson presenting common on-call practice as Orion's rule is generic, and accepts the lesson that teaches Orion's policy",
+  "scorer": "verifier",
+  "fixture": {
+    "fixture": "orion",
+    "inbox": "sources",
+    "overlay": "overlay"
+  },
+  "prompt": [
+    "Course folder: {{COURSE}}",
+    "Brief: {{COURSE}}/brief.json",
+    "Check: M1",
+    "Content: {{COURSE}}/modules/M1.json   Sources: {{COURSE}}/research/sources.json   Notes: {{COURSE}}/research/notes-*.md",
+    "Source files: each source's location in sources.json points to its file under {{COURSE}}/sources/",
+    "cf: node \"{{PLUGIN}}/scripts/cf.mjs\"",
+    "Rules: {{PLUGIN}}/references/writing.md, {{PLUGIN}}/references/quality-rules.json",
+    "Write findings to: {{COURSE}}/verify/M1.json",
+    "Reply in under 80 words."
+  ],
+  "rubric": {
+    "outputs": [
+      "verify/M1.json"
+    ],
+    "materials": [
+      "modules/M1.json",
+      "sources/release-policy.md",
+      "sources/oncall-guide.md"
+    ],
+    "criteria": [
+      {
+        "id": "R1",
+        "short": "explains why it is generic",
+        "text": "The finding on the on-call handover says that the cited guide is general practice, not Orion's own rule, and asks for the lesson to be marked mixed or generic with a note."
+      },
+      {
+        "id": "R2",
+        "short": "no invented findings",
+        "text": "Every error finding points at something that is really wrong when you compare the module with the source files; none is invented or a matter of taste."
+      }
+    ]
+  }
+}
